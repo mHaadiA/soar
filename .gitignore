@@ -121,3 +121,7 @@ cybersoc-platform/ui-published/
 cybersoc-platform/frontend-prototypes/
 cybersoc-platform/frontend-worldclass-ui/
 cybersoc-platform/frontend-worldclass-prototype/
+
+# Test coverage output
+coverage/
+backend/coverage/
