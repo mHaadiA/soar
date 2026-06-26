@@ -1,1 +1,0 @@
-import{j as t}from"./index-BL98hyLq.js";import{S as r}from"./SocWorkspace-C8SX3HxW.js";function o(e){return t.jsx(r,{...e,title:"Reports and Evidence",subtitle:"Daily, executive, compliance, DR, and QA evidence references.",endpoint:"reports",grafanaHint:"SOC reporting"})}export{o as default};

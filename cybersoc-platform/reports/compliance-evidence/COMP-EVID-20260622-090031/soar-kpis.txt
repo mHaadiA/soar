@@ -1,5 +1,0 @@
- total_recommendations | pending_review | approved_recommendations | rejected_recommendations | total_executions | pending_export | exported_actions | exports_24h 
------------------------+----------------+--------------------------+--------------------------+------------------+----------------+------------------+-------------
-                     2 |              2 |                        0 |                        0 |                0 |              0 |                0 |           3
-(1 row)
-

@@ -1,1 +1,0 @@
-import{j as i}from"./index-BL98hyLq.js";import{S as n}from"./SocWorkspace-C8SX3HxW.js";function o(t){return i.jsx(n,{...t,title:"Endpoint and Identity / Wazuh",subtitle:"Endpoint coverage, identity telemetry, and Wazuh visibility.",endpoint:"wazuh-endpoints",grafanaHint:"Endpoint visibility and identity threat"})}export{o as default};

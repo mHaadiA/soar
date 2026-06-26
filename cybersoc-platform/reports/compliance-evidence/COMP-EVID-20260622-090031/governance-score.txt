@@ -1,5 +1,0 @@
- active_cadences | cadence_due_items | open_governance_actions | exception_attention_items | audit_evidence_items | pending_management_signoffs | open_improvement_items 
------------------+-------------------+-------------------------+---------------------------+----------------------+-----------------------------+------------------------
-               5 |                 4 |                       0 |                         0 |                   29 |                           4 |                      6
-(1 row)
-

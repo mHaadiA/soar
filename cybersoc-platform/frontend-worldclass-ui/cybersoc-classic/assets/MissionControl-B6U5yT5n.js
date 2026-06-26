@@ -1,1 +1,0 @@
-import{j as t}from"./index-B2tZ-o1e.js";import{S as e}from"./SocWorkspace-BZRSITz6.js";import"./WorkspaceShell-CRToXM2C.js";function n(o){return t.jsx(e,{...o,title:"Mission Control",subtitle:"Unified mission status, source health, and executive-operational posture from real backend views.",endpoint:"summary",grafanaHint:"Executive overview"})}export{n as default};

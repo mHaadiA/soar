@@ -1,1 +1,0 @@
-import{j as i}from"./index-B2tZ-o1e.js";import{S as r}from"./SocWorkspace-BZRSITz6.js";import"./WorkspaceShell-CRToXM2C.js";function a(e){return i.jsx(r,{...e,title:"Backup, Restore, and DR Resilience",subtitle:"Latest backup, restore drills, RTO/RPO evidence, and resilience queue.",endpoint:"dr-resilience",grafanaHint:"Day 28 DR resilience"})}export{a as default};

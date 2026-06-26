@@ -1,1 +1,0 @@
-import{j as r}from"./index-BL98hyLq.js";import{S as e}from"./SocWorkspace-C8SX3HxW.js";function n(t){return r.jsx(e,{...t,title:"Integrations and Log Sources",subtitle:"Telemetry source register, parser status, and onboarding truth.",endpoint:"log-sources",grafanaHint:"Integration health"})}export{n as default};

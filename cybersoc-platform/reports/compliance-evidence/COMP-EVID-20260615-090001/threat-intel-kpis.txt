@@ -1,5 +1,0 @@
- total_iocs | active_iocs | observed_iocs | critical_iocs | high_iocs | expired_iocs | expiring_soon | matches_24h | ioc_alerts_24h | pending_block_requests 
-------------+-------------+---------------+---------------+-----------+--------------+---------------+-------------+----------------+------------------------
-          6 |           5 |             1 |             2 |         2 |            1 |             4 |           0 |              0 |                      0
-(1 row)
-

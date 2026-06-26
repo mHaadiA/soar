@@ -108,3 +108,16 @@ soc-platform/
 # Secret-bearing config files (rotate any real values; do not commit)
 **/users_database.yml
 **/permanent_data.env
+
+# Machine-generated artifacts (timestamped reports, exports, test output) —
+# kept on disk, removed from version control. Archive offline if retention
+# is required; do not version append-only generated output.
+cybersoc-platform/reports/
+cybersoc-platform/exports/
+cybersoc-platform/audit-artifacts/
+cybersoc-platform/ui-published/
+
+# Built UI bundles (content-hashed Vite output) — rebuild from source.
+cybersoc-platform/frontend-prototypes/
+cybersoc-platform/frontend-worldclass-ui/
+cybersoc-platform/frontend-worldclass-prototype/
