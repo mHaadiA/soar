@@ -8,3 +8,13 @@ backend/uploads
 backend/temp
 wazuh-certs
 *.log
+# Keep the frontend image build context lean (it only needs dist/ + nginx.conf).
+cybersoc-platform
+archive
+soc-platform
+soc-command-center
+design
+coverage
+.github
+*.tar.gz
+*.tar.gz.sha256

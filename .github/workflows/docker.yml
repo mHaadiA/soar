@@ -1,0 +1,35 @@
+name: Docker
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: docker-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-images:
+    name: Build images (no push)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      # The frontend image (Dockerfile.frontend) serves a prebuilt dist/, so build it first.
+      - name: Build frontend bundle
+        run: |
+          npm ci
+          npm run build
+
+      - name: Build frontend image
+        run: docker build -f Dockerfile.frontend -t cybersoc-frontend:ci .
+
+      - name: Build backend image
+        run: docker build -t cybersoc-backend:ci ./backend

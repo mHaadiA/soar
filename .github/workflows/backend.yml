@@ -1,0 +1,70 @@
+name: Backend
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: backend-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Unit + integration tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+
+    services:
+      postgres:
+        image: postgres:15-alpine
+        env:
+          POSTGRES_USER: cybersoc
+          POSTGRES_PASSWORD: cybersoc
+          POSTGRES_DB: cybersoc_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U cybersoc -d cybersoc_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      NODE_ENV: test
+      DATABASE_URL: postgresql://cybersoc:cybersoc@localhost:5432/cybersoc_test
+      REDIS_URL: redis://localhost:6379
+      JWT_SECRET: ci-integration-jwt-secret-please-change
+      INITIAL_ADMIN_PASSWORD: CiIntegrationAdminPw123!
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run migrations against the service Postgres
+        run: npm run migrate
+
+      - name: Unit tests (mocked DB/Redis)
+        run: npm test
+
+      - name: Integration tests (real Postgres + Redis)
+        run: npm run test:integration
