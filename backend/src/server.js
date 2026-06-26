@@ -13,6 +13,7 @@ const database = require('./config/database');
 const redis = require('./config/redis');
 const auth = require('./middleware/auth');
 const errorHandler = require('./middleware/errorHandler');
+const { validateEnv } = require('./config/validateEnv');
 
 // Import routes
 const authRoutes = require('./routes/auth');
@@ -170,6 +171,9 @@ app.use('*', (req, res) => {
 });
 
 function startServer(port = process.env.PORT || 3001) {
+  // Fail fast on missing/placeholder secrets before accepting any traffic.
+  validateEnv();
+
   server.listen(port, () => {
     logger.info(`CyberSOC Backend Server running on port ${port}`);
     logger.info(`Environment: ${process.env.NODE_ENV || 'development'}`);

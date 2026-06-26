@@ -6,7 +6,7 @@ services:
     environment:
       - POSTGRES_DB=${POSTGRES_DB:-cybersoc_db}
       - POSTGRES_USER=${POSTGRES_USER:-cybersoc}
-      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-cybersoc_password}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set in .env (see .env.example)}
     volumes:
       - postgres-data:/var/lib/postgresql/data
     networks:
@@ -50,24 +50,27 @@ services:
     environment:
       - NODE_ENV=production
       - PORT=3001
-      - DATABASE_URL=postgresql://${POSTGRES_USER:-cybersoc}:${POSTGRES_PASSWORD:-cybersoc_password}@postgres:5432/${POSTGRES_DB:-cybersoc_db}
+      - FRONTEND_URL=${FRONTEND_URL:?FRONTEND_URL must be set in .env (CORS / cookie origin)}
+      - COOKIE_SECURE=${COOKIE_SECURE:-true}
+      - DATABASE_URL=postgresql://${POSTGRES_USER:-cybersoc}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set in .env}@postgres:5432/${POSTGRES_DB:-cybersoc_db}
       - DB_HOST=postgres
       - DB_PORT=5432
       - DB_USER=${POSTGRES_USER:-cybersoc}
-      - DB_PASSWORD=${POSTGRES_PASSWORD:-cybersoc_password}
+      - DB_PASSWORD=${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set in .env}
       - DB_NAME=${POSTGRES_DB:-cybersoc_db}
       - SUPABASE_URL=${SUPABASE_URL}
       - SUPABASE_ANON_KEY=${SUPABASE_ANON_KEY}
-      - JWT_SECRET=${JWT_SECRET}
-      - INITIAL_ADMIN_PASSWORD=${INITIAL_ADMIN_PASSWORD:-}
+      - JWT_SECRET=${JWT_SECRET:?JWT_SECRET must be set in .env (generate with openssl rand -base64 48)}
+      - SESSION_SECRET=${SESSION_SECRET:?SESSION_SECRET must be set in .env (generate with openssl rand -base64 48)}
+      - INITIAL_ADMIN_PASSWORD=${INITIAL_ADMIN_PASSWORD:?INITIAL_ADMIN_PASSWORD must be set in .env for first-run admin seeding}
       - REDIS_URL=redis://redis:6379
       - WAZUH_API_URL=https://wazuh-manager:55000
-      - WAZUH_API_USER=wazuh
-      - WAZUH_API_PASSWORD=wazuh
+      - WAZUH_API_USER=${WAZUH_API_USER:-wazuh}
+      - WAZUH_API_PASSWORD=${WAZUH_API_PASSWORD:?WAZUH_API_PASSWORD must be set in .env}
       - WAZUH_API_VERIFY_TLS=false
       - WAZUH_INDEXER_URL=https://wazuh-indexer:9200
-      - WAZUH_INDEXER_USER=admin
-      - WAZUH_INDEXER_PASSWORD=admin
+      - WAZUH_INDEXER_USER=${WAZUH_INDEXER_USER:-admin}
+      - WAZUH_INDEXER_PASSWORD=${WAZUH_INDEXER_PASSWORD:?WAZUH_INDEXER_PASSWORD must be set in .env}
       - WAZUH_INDEXER_VERIFY_TLS=false
       - WAZUH_INDEX_PATTERN_ALERTS=wazuh-alerts-*
       - WAZUH_INDEX_PATTERN_ARCHIVES=wazuh-archives-*
@@ -120,8 +123,8 @@ services:
       - "127.0.0.1:55000:55000"
     environment:
       - INDEXER_URL=https://wazuh-indexer:9200
-      - INDEXER_USERNAME=admin
-      - INDEXER_PASSWORD=admin
+      - INDEXER_USERNAME=${WAZUH_INDEXER_USER:-admin}
+      - INDEXER_PASSWORD=${WAZUH_INDEXER_PASSWORD:?WAZUH_INDEXER_PASSWORD must be set in .env}
       - FILEBEAT_SSL_VERIFICATION_MODE=full
       - SSL_CERTIFICATE_AUTHORITIES=/etc/ssl/root-ca.pem
       - SSL_CERTIFICATE=/etc/ssl/filebeat.pem
@@ -191,16 +194,16 @@ services:
     ports:
       - "127.0.0.1:5601:5601"
     environment:
-      - INDEXER_USERNAME=admin
-      - INDEXER_PASSWORD=admin
+      - INDEXER_USERNAME=${WAZUH_INDEXER_USER:-admin}
+      - INDEXER_PASSWORD=${WAZUH_INDEXER_PASSWORD:?WAZUH_INDEXER_PASSWORD must be set in .env}
       - WAZUH_API_URL=https://wazuh-manager
-      - API_USERNAME=wazuh
-      - API_PASSWORD=wazuh
+      - API_USERNAME=${WAZUH_API_USER:-wazuh}
+      - API_PASSWORD=${WAZUH_API_PASSWORD:?WAZUH_API_PASSWORD must be set in .env}
       - SERVER_PORT=5601
       - SERVER_HOST=0.0.0.0
       - OPENSEARCH_HOSTS=https://wazuh-indexer:9200
-      - DASHBOARD_USERNAME=kibanaserver
-      - DASHBOARD_PASSWORD=kibanaserver
+      - DASHBOARD_USERNAME=${WAZUH_DASHBOARD_USER:-kibanaserver}
+      - DASHBOARD_PASSWORD=${WAZUH_DASHBOARD_PASSWORD:?WAZUH_DASHBOARD_PASSWORD must be set in .env}
       - SERVER_SSL_CERTIFICATE=/usr/share/wazuh-dashboard/config/certs/dashboard.pem
       - SERVER_SSL_KEY=/usr/share/wazuh-dashboard/config/certs/dashboard-key.pem
       - OPENSEARCH_SSL_CERTIFICATE_AUTHORITIES=/usr/share/wazuh-dashboard/config/certs/root-ca.pem
@@ -233,9 +236,9 @@ services:
       - MYSQL_HOST=misp-db
       - MYSQL_DATABASE=misp
       - MYSQL_USER=misp
-      - MYSQL_PASSWORD=misp_password
-      - MISP_ADMIN_EMAIL=admin@cybersoc.local
-      - MISP_ADMIN_PASSPHRASE=admin_password
+      - MYSQL_PASSWORD=${MISP_DB_PASSWORD:?MISP_DB_PASSWORD must be set in .env}
+      - MISP_ADMIN_EMAIL=${MISP_ADMIN_EMAIL:-admin@cybersoc.local}
+      - MISP_ADMIN_PASSPHRASE=${MISP_ADMIN_PASSWORD:?MISP_ADMIN_PASSWORD must be set in .env}
       - MISP_BASEURL=https://localhost:8443
       - CRON_USER_ID=1
       - ENV_CRON_USER_ID=1
@@ -254,8 +257,8 @@ services:
     environment:
       - MYSQL_DATABASE=misp
       - MYSQL_USER=misp
-      - MYSQL_PASSWORD=misp_password
-      - MYSQL_ROOT_PASSWORD=root_password
+      - MYSQL_PASSWORD=${MISP_DB_PASSWORD:?MISP_DB_PASSWORD must be set in .env}
+      - MYSQL_ROOT_PASSWORD=${MISP_DB_ROOT_PASSWORD:?MISP_DB_ROOT_PASSWORD must be set in .env}
     volumes:
       - misp-db-data:/var/lib/mysql
     networks:
@@ -267,7 +270,7 @@ services:
     ports:
       - "127.0.0.1:9000:9000"
     environment:
-      - TH_SECRET=SuperSecretForTheHive
+      - TH_SECRET=${THEHIVE_SECRET:?THEHIVE_SECRET must be set in .env (generate with openssl rand -base64 48)}
       - TH_DB_PROVIDER=janusgraph
       - TH_DB_JANUSGRAPH_HOSTNAME=cassandra
       - TH_INDEX_BACKEND=elasticsearch
@@ -313,8 +316,8 @@ services:
     ports:
       - "127.0.0.1:3000:3000"
     environment:
-      - GF_SECURITY_ADMIN_PASSWORD=admin
-      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_USER=${GRAFANA_ADMIN_USER:-admin}
+      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_ADMIN_PASSWORD:?GRAFANA_ADMIN_PASSWORD must be set in .env}
       - GF_INSTALL_PLUGINS=grafana-clock-panel,grafana-simple-json-datasource
     volumes:
       - grafana-data:/var/lib/grafana

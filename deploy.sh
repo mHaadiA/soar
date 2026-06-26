@@ -319,13 +319,40 @@ create_env_file() {
     database_url="$(get_existing_env_value DATABASE_URL)"
     initial_admin_password="$(get_existing_env_value INITIAL_ADMIN_PASSWORD)"
 
-    [ -n "$jwt_secret" ] || jwt_secret="$(openssl rand -base64 32)"
-    [ -n "$session_secret" ] || session_secret="$(openssl rand -base64 32)"
+    [ -n "$jwt_secret" ] || jwt_secret="$(openssl rand -base64 48)"
+    [ -n "$session_secret" ] || session_secret="$(openssl rand -base64 48)"
     postgres_db="${POSTGRES_DB:-${postgres_db:-cybersoc_db}}"
     postgres_user="${POSTGRES_USER:-${postgres_user:-cybersoc}}"
     postgres_password="${POSTGRES_PASSWORD:-${postgres_password:-$(openssl rand -base64 24 | tr -d '/+=')}}"
     initial_admin_password="${INITIAL_ADMIN_PASSWORD:-${initial_admin_password:-$(openssl rand -base64 18 | tr -d '/+=')}}"
     database_url="postgresql://${postgres_user}:${postgres_password}@postgres:5432/${postgres_db}"
+
+    # Bundled third-party tool secrets. Grafana/MISP/TheHive accept env-provided
+    # secrets at first init, so we generate strong random values for them.
+    local grafana_admin_password misp_admin_password misp_db_password misp_db_root_password thehive_secret
+    local wazuh_api_password wazuh_indexer_password wazuh_dashboard_password
+    grafana_admin_password="$(get_existing_env_value GRAFANA_ADMIN_PASSWORD)"
+    misp_admin_password="$(get_existing_env_value MISP_ADMIN_PASSWORD)"
+    misp_db_password="$(get_existing_env_value MISP_DB_PASSWORD)"
+    misp_db_root_password="$(get_existing_env_value MISP_DB_ROOT_PASSWORD)"
+    thehive_secret="$(get_existing_env_value THEHIVE_SECRET)"
+    wazuh_api_password="$(get_existing_env_value WAZUH_API_PASSWORD)"
+    wazuh_indexer_password="$(get_existing_env_value WAZUH_INDEXER_PASSWORD)"
+    wazuh_dashboard_password="$(get_existing_env_value WAZUH_DASHBOARD_PASSWORD)"
+
+    [ -n "$grafana_admin_password" ] || grafana_admin_password="$(openssl rand -base64 24 | tr -d '/+=')"
+    # MISP enforces password complexity, so append guaranteed upper/lower/digit/special.
+    [ -n "$misp_admin_password" ] || misp_admin_password="$(openssl rand -base64 18 | tr -d '/+=')Aa1!"
+    [ -n "$misp_db_password" ] || misp_db_password="$(openssl rand -base64 24 | tr -d '/+=')"
+    [ -n "$misp_db_root_password" ] || misp_db_root_password="$(openssl rand -base64 24 | tr -d '/+=')"
+    [ -n "$thehive_secret" ] || thehive_secret="$(openssl rand -base64 48 | tr -d '/+=')"
+
+    # Wazuh indexer/API/dashboard passwords are baked into the Wazuh security config,
+    # so they cannot be randomised here without re-running Wazuh's securityadmin tool.
+    # Default to the bundled-image values and flag them for rotation (SECRETS_MANAGEMENT.md).
+    [ -n "$wazuh_api_password" ] || wazuh_api_password="wazuh"
+    [ -n "$wazuh_indexer_password" ] || wazuh_indexer_password="admin"
+    [ -n "$wazuh_dashboard_password" ] || wazuh_dashboard_password="kibanaserver"
 
     if [ -n "$(get_existing_env_value DATABASE_URL)" ]; then
         database_url="$(get_existing_env_value DATABASE_URL)"
@@ -360,6 +387,25 @@ PORT=3001
 JWT_SECRET=$jwt_secret
 SESSION_SECRET=$session_secret
 INITIAL_ADMIN_PASSWORD=$initial_admin_password
+# Auth cookie "Secure" flag (true for https production deployments)
+COOKIE_SECURE=true
+
+# Bundled tools — Grafana / MISP / TheHive (generated strong secrets)
+GRAFANA_ADMIN_USER=admin
+GRAFANA_ADMIN_PASSWORD=$grafana_admin_password
+MISP_ADMIN_EMAIL=admin@cybersoc.local
+MISP_ADMIN_PASSWORD=$misp_admin_password
+MISP_DB_PASSWORD=$misp_db_password
+MISP_DB_ROOT_PASSWORD=$misp_db_root_password
+THEHIVE_SECRET=$thehive_secret
+
+# Wazuh bundled-image credentials — ROTATE via Wazuh tooling (see SECRETS_MANAGEMENT.md)
+WAZUH_API_USER=wazuh
+WAZUH_API_PASSWORD=$wazuh_api_password
+WAZUH_INDEXER_USER=admin
+WAZUH_INDEXER_PASSWORD=$wazuh_indexer_password
+WAZUH_DASHBOARD_USER=kibanaserver
+WAZUH_DASHBOARD_PASSWORD=$wazuh_dashboard_password
 
 # Redis
 REDIS_URL=redis://redis:6379
@@ -500,11 +546,12 @@ print_post_install() {
     echo "  - TheHive:         http://127.0.0.1:9000 from the server only"
     echo "  - Grafana:         http://127.0.0.1:3000 from the server only"
     echo ""
-    print_info "Default Credentials:"
-    echo "  - Grafana:  admin / admin"
-    echo "  - Wazuh:    admin / SecretPassword"
-    echo "  - MISP:     admin@cybersoc.local / admin_password"
-    echo "  - CyberSOC: admin@cybersoc.local / see INITIAL_ADMIN_PASSWORD in $INSTALL_DIR/.env"
+    print_info "Generated credentials (stored in $INSTALL_DIR/.env, chmod 600 — never commit):"
+    echo "  - CyberSOC: admin@cybersoc.local   -> INITIAL_ADMIN_PASSWORD"
+    echo "  - Grafana:  admin                  -> GRAFANA_ADMIN_PASSWORD"
+    echo "  - MISP:     admin@cybersoc.local   -> MISP_ADMIN_PASSWORD"
+    echo "  - Wazuh:    bundled-image defaults -> WAZUH_* (ROTATE — see SECRETS_MANAGEMENT.md)"
+    echo "  Read a value with: grep '^<VAR>=' $INSTALL_DIR/.env   |  Rotate with: scripts/rotate-secrets.sh"
     echo ""
     print_warning "IMPORTANT NEXT STEPS:"
     echo "  1. Keep only ports 80/443 public while validating the production dashboard"
