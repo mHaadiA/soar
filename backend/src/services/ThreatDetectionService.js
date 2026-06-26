@@ -27,14 +27,14 @@ class ThreatDetectionService {
   constructor(io) {
     this.io = io;
     this.rules = new Map();
-    this.mlModels = new Map();
+    this.heuristics = new Map();
     this.correlationEngine = null;
   }
 
   async start() {
     logger.info('Starting Threat Detection Service');
     await this.loadDetectionRules();
-    await this.initializeMLModels();
+    await this.initializeHeuristics();
     this.startCorrelationEngine();
   }
 
@@ -56,21 +56,25 @@ class ThreatDetectionService {
     }
   }
 
-  async initializeMLModels() {
-    // Initialize ML models for anomaly detection
-    this.mlModels.set('network_anomaly', {
-      type: 'isolation_forest',
+  async initializeHeuristics() {
+    // Statistical anomaly-detection heuristics (NOT machine learning). Each entry
+    // is a simple variance-threshold config over a fixed feature set; scoring is
+    // plain statistics in calculateHeuristicAnomalyScore() — there is no model
+    // training or inference here.
+    // TODO(Phase 5): real UEBA/ML (model training + inference) replaces this.
+    this.heuristics.set('network_anomaly', {
+      type: 'variance_threshold',
       threshold: 0.1,
       features: ['packet_count', 'byte_count', 'connection_duration']
     });
 
-    this.mlModels.set('user_behavior', {
-      type: 'one_class_svm',
+    this.heuristics.set('user_behavior', {
+      type: 'variance_threshold',
       threshold: 0.05,
       features: ['login_time', 'access_patterns', 'data_volume']
     });
 
-    logger.info('ML models initialized');
+    logger.info('Anomaly-detection heuristics initialized');
   }
 
   startCorrelationEngine() {
@@ -258,18 +262,18 @@ class ThreatDetectionService {
     await playbookService.executePlaybook(insertedExecution);
   }
 
-  async analyzeWithML(eventData, modelType) {
-    const model = this.mlModels.get(modelType);
-    if (!model) {
+  async analyzeWithHeuristics(eventData, heuristicType) {
+    const heuristic = this.heuristics.get(heuristicType);
+    if (!heuristic) {
       return { anomaly: false, score: 0 };
     }
 
-    // Simplified ML analysis - in production, use actual ML libraries
-    const features = this.extractFeatures(eventData, model.features);
-    const score = this.calculateAnomalyScore(features, model);
-    
+    // Simple statistical heuristic (variance-based), NOT an ML model.
+    const features = this.extractFeatures(eventData, heuristic.features);
+    const score = this.calculateHeuristicAnomalyScore(features);
+
     return {
-      anomaly: score > model.threshold,
+      anomaly: score > heuristic.threshold,
       score: score,
       confidence: Math.min(score * 2, 1.0)
     };
@@ -301,12 +305,13 @@ class ThreatDetectionService {
     return features;
   }
 
-  calculateAnomalyScore(features, model) {
-    // Simplified anomaly scoring - replace with actual ML model
+  calculateHeuristicAnomalyScore(features) {
+    // Simple statistical anomaly heuristic: scaled variance of the feature
+    // values, clamped to [0,1]. This is NOT an ML model — see initializeHeuristics().
     const values = Object.values(features);
     const mean = values.reduce((a, b) => a + b, 0) / values.length;
     const variance = values.reduce((a, b) => a + Math.pow(b - mean, 2), 0) / values.length;
-    
+
     return Math.min(variance / 1000, 1.0);
   }
 
