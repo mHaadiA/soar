@@ -96,3 +96,15 @@ snap/
 .selected_editor
 .sudo_as_admin_successful
 .wget-hsts
+
+# ============================================================
+# Phase 0 consolidation (restore point: git tag pre-consolidation-archive)
+# ============================================================
+
+# Retired separate SOC stack — kept on disk, removed from version control.
+# NOTE: rotate the credentials that were committed under here before any reuse.
+soc-platform/
+
+# Secret-bearing config files (rotate any real values; do not commit)
+**/users_database.yml
+**/permanent_data.env
