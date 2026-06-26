@@ -124,6 +124,22 @@ function appendStatusHistory(existing, status, actor = 'SOC', note = '') {
   return history;
 }
 
+// jsonb columns must be serialized before insert/update: node-postgres encodes
+// raw JS arrays as Postgres array literals ("{...}"), which are invalid JSON for a
+// jsonb column. Stringify the known jsonb fields (objects are auto-encoded by pg,
+// but we normalize all of them for consistency with the other routes).
+const JSONB_FIELDS = ['tags', 'context', 'notes', 'status_history'];
+
+function serializeJsonb(payload) {
+  const out = { ...payload };
+  for (const key of JSONB_FIELDS) {
+    if (out[key] !== undefined && out[key] !== null && typeof out[key] !== 'string') {
+      out[key] = JSON.stringify(out[key]);
+    }
+  }
+  return out;
+}
+
 function buildIncidentUpdate(body = {}) {
   const update = {
     title: body.title,
@@ -198,7 +214,7 @@ router.post('/', [
     const now = new Date();
     const incidentNumber = req.body.incident_number || `INC-${now.getFullYear()}-${String(now.getTime()).slice(-6)}`;
     const [incident] = await db('incidents')
-      .insert({
+      .insert(serializeJsonb({
         id: req.body.id || `incident-${Date.now()}`,
         incident_number: incidentNumber,
         title: req.body.title,
@@ -225,7 +241,7 @@ router.post('/', [
         created_at: now,
         updated_at: now,
         closed_at: req.body.status === 'resolved' ? now : null
-      })
+      }))
       .returning('*');
 
     res.status(201).json({ success: true, data: incident, incident, message: 'Incident created successfully' });
@@ -265,7 +281,7 @@ router.patch('/:id', async (req, res) => {
 
     const [incident] = await db('incidents')
       .where('id', req.params.id)
-      .update(update)
+      .update(serializeJsonb(update))
       .returning('*');
 
     if (!incident) {
@@ -295,12 +311,12 @@ router.patch('/:id/status', [
 
     const [incident] = await db('incidents')
       .where('id', req.params.id)
-      .update({
+      .update(serializeJsonb({
         status: req.body.status,
         closed_at: req.body.status === 'resolved' ? new Date() : null,
         updated_at: new Date(),
         status_history: appendStatusHistory(existing.status_history, req.body.status, req.body.actor || existing.assigned_to || existing.owner || 'SOC', req.body.note || '')
-      })
+      }))
       .returning('*');
 
     res.json({ success: true, data: incident, incident, message: 'Incident status updated successfully' });
@@ -337,11 +353,11 @@ router.post('/:id/notes', [
 
     const [updated] = await db('incidents')
       .where('id', req.params.id)
-      .update({
+      .update(serializeJsonb({
         notes,
         status_history: appendStatusHistory(incident.status_history, incident.status, req.body.author || incident.assigned_to || incident.owner || 'SOC', 'Note added'),
         updated_at: new Date()
-      })
+      }))
       .returning('*');
 
     res.status(201).json({ success: true, data: updated, incident: updated, note, message: 'Incident note added successfully' });

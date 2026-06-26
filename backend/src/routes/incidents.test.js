@@ -130,6 +130,8 @@ describe('incidents router', () => {
     expect(response.body.success).toBe(true);
     expect(mockDb).toHaveBeenCalledWith('incidents');
     expect(mockInsertReturning).toHaveBeenCalledWith('*');
+    // jsonb columns are serialized to JSON strings before insert (node-postgres
+    // would otherwise encode raw arrays as invalid Postgres array literals).
     expect(mockDb.mock.results[0].value.insert).toHaveBeenCalledWith(
       expect.objectContaining({
         title: 'Synthetic Incident',
@@ -137,8 +139,8 @@ describe('incidents router', () => {
         severity: 'high',
         source_type: 'correlated_alert',
         source_id: 'alert-1',
-        tags: ['syslog'],
-        context: { alert_id: 'alert-1' }
+        tags: JSON.stringify(['syslog']),
+        context: JSON.stringify({ alert_id: 'alert-1' })
       })
     );
   });
