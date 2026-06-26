@@ -1,5 +1,15 @@
 # CyberSOC Platform - Quick Start Guide
 
+> **Implementation status — please read.** Quick Start brings up the UI and backend
+> quickly, but note: this build defaults to a **local PostgreSQL** database, not Supabase —
+> ignore the `SUPABASE_*` variables here and follow `FRESH_VM_DEPLOYMENT.md`. The bundled
+> Wazuh/MISP/TheHive/Cortex/Grafana containers start, but CyberSOC's connections to them go
+> through a generic poller, not tested per-tool integrations, so they are not "configured"
+> simply by starting. "Configure playbooks" and "test incident response workflows" refer to
+> UI-only flows — the **SOAR playbook engine is not implemented**, so automated playbook
+> execution will not run. Treat this as a demo/evaluation bring-up, not a production-ready
+> SOC. See `PROJECT_STATUS.md`.
+
 ## One-Command Deployment
 
 ### Prerequisites

@@ -1,5 +1,19 @@
 # CyberSOC Enterprise SIEM/SOAR API Documentation
 
+> **Implementation status — please read.** This document describes the intended API
+> surface. Auth, threats, alerts, incidents, assets, honeypots, forensics, intelligence,
+> compliance, and integration **CRUD routes exist and work**, but some behaviors are not
+> yet implemented:
+> - **SOAR playbook execution is a stub.** `POST /api/playbooks/:id/execute` records an
+>   execution and emits `playbook_started`, but no playbook steps run and
+>   `playbook_completed` is never emitted (the execution is marked `skipped`).
+> - **Integrations** are serviced by a single generic HTTP poller, so per-vendor fields,
+>   `events_received`, and `health_score` are illustrative, not vendor-validated.
+> - Example payloads/metrics (e.g. `events_per_second`, sample IOCs/timestamps) are
+>   representative sample data, not live output.
+>
+> Treat unticked features as roadmap items. See `PROJECT_STATUS.md`.
+
 ## Overview
 
 The CyberSOC Backend API provides comprehensive endpoints for security operations, threat management, and system integration. This RESTful API supports real-time communication via WebSockets and includes robust authentication and authorization mechanisms.

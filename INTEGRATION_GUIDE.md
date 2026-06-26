@@ -1,5 +1,15 @@
 # CyberSOC Integration Guide
 
+> **Implementation status — please read.** The checkmarks (✅) in "Supported Integrations"
+> indicate *configurable targets*, not individually engineered, tested vendor connectors.
+> Under the hood, all API-based integrations are handled by a **single generic poller**
+> (`IntegrationService.pollGenericApi`) that issues a configurable HTTP request and extracts
+> events from a JSON path — there is no per-vendor SDK, auth flow, or field-specific
+> normalizer. The webhook receiver, STIX/TAXII, custom-connector, and CEF per-vendor
+> normalization sections are reference examples/roadmap, not built-in features. Expect
+> integration-specific work for any listed product; read this as "compatible in principle
+> via generic REST polling," not "35 production-ready integrations." See `PROJECT_STATUS.md`.
+
 ## Overview
 
 This guide provides comprehensive instructions for integrating CyberSOC with various security tools, SIEM platforms, and enterprise systems. The platform supports both API-based integrations and real-time data streaming.

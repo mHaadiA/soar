@@ -1,5 +1,16 @@
 # CyberSOC Platform - Deployment Guide
 
+> **Implementation status — please read.** This guide mixes the current and an earlier
+> (Supabase-based) architecture. The shipping default is a **self-hosted PostgreSQL**
+> database managed by Knex migrations (`cd backend && npm run migrate`), **not** Supabase
+> auto-applied migrations — see `FRESH_VM_DEPLOYMENT.md` for the supported path. Sections
+> describing Supabase PITR backups, `supabase_migrations.schema_migrations`, and a
+> TypeScript backend build do not match the codebase. Integration "Add/Test connection"
+> flows exercise a generic HTTP poller, not validated per-vendor connectors, so
+> "integration health checks passing" reflects reachability, not vendor-certified sync.
+> Use `FRESH_VM_DEPLOYMENT.md` + `QUICK_START.md` as authoritative until this guide is
+> reconciled. See `PROJECT_STATUS.md`.
+
 ## Table of Contents
 1. [System Requirements](#system-requirements)
 2. [Prerequisites](#prerequisites)
