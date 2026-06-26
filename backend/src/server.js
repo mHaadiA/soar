@@ -14,6 +14,8 @@ const redis = require('./config/redis');
 const auth = require('./middleware/auth');
 const errorHandler = require('./middleware/errorHandler');
 const { validateEnv } = require('./config/validateEnv');
+const { parseCookies } = require('./utils/cookies');
+const { csrfProtection } = require('./middleware/csrf');
 
 // Import routes
 const authRoutes = require('./routes/auth');
@@ -86,6 +88,11 @@ app.use(cors({
 app.use(morgan('combined', { stream: { write: message => logger.info(message.trim()) } }));
 app.use(express.json({ limit: '50mb' }));
 app.use(express.urlencoded({ extended: true, limit: '50mb' }));
+
+// Cookie parsing + CSRF protection (cookie-based auth). CSRF is enforced only for
+// state-changing, cookie-authenticated requests; Bearer-token clients are exempt.
+app.use(parseCookies);
+app.use(csrfProtection);
 
 // Health check
 app.get('/health', async (req, res) => {
