@@ -1,6 +1,7 @@
 import { Shield, Lock, CheckCircle, XCircle, AlertTriangle, Plus, ChevronRight } from 'lucide-react';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback, type FormEvent } from 'react';
 import { api } from '../../services/api';
+import FormModal, { Field, TextField, SelectField, CheckboxField } from './FormModal';
 import type { ZeroTrustPolicy, ZeroTrustDevice, ShellProps } from '../../types';
 
 function trustColor(score: number) {
@@ -17,12 +18,47 @@ function StatusIcon({ status }: { status?: string }) {
 export default function ZeroTrust({ onOpenDrawer, onNavigate }: ShellProps) {
   const [policies, setPolicies] = useState<ZeroTrustPolicy[]>([]);
   const [devices, setDevices] = useState<ZeroTrustDevice[]>([]);
+  const [showCreate, setShowCreate] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const emptyForm = { name: '', description: '', policyType: 'user' as ZeroTrustPolicy['policyType'], trustScoreThreshold: '70', enabled: true };
+  const [form, setForm] = useState(emptyForm);
 
-  useEffect(() => {
-    void api.getZeroTrust()
-      .then(({ policies: p, devices: d }) => { setPolicies(p); setDevices(d); })
-      .catch(() => { setPolicies([]); setDevices([]); });
-  }, []);
+  const loadData = useCallback(
+    () =>
+      api.getZeroTrust()
+        .then(({ policies: p, devices: d }) => { setPolicies(p); setDevices(d); })
+        .catch(() => { setPolicies([]); setDevices([]); }),
+    []
+  );
+
+  useEffect(() => { void loadData(); }, [loadData]);
+
+  const submitCreate = async (event: FormEvent) => {
+    event.preventDefault();
+    if (!form.name.trim()) {
+      setError('Policy name is required.');
+      return;
+    }
+    setSubmitting(true);
+    setError(null);
+    try {
+      await api.createZeroTrustPolicy({
+        name: form.name.trim(),
+        description: form.description.trim() || undefined,
+        policyType: form.policyType,
+        trustScoreThreshold: Number(form.trustScoreThreshold) || 0,
+        enabled: form.enabled,
+      });
+      await loadData();
+      setShowCreate(false);
+      setForm(emptyForm);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to create policy.');
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
   const averageTrust = devices.length ? Math.round(devices.reduce((a, d) => a + d.trustScore, 0) / devices.length) : 0;
   const card = 'rounded-lg border border-soc-border bg-soc-container';
@@ -37,11 +73,31 @@ export default function ZeroTrust({ onOpenDrawer, onNavigate }: ShellProps) {
         </div>
         <button
           className="flex h-8 items-center gap-1.5 rounded-lg bg-soc-blue px-3 text-xs font-semibold text-soc-base transition hover:opacity-90"
-          onClick={() => onOpenDrawer?.({ kind: 'approval', title: 'Create zero trust policy', summary: 'Open the policy authoring flow.', detail: 'This opens a truthful UI drawer for policy work.', module: 'zero-trust' })}
+          onClick={() => { setError(null); setForm(emptyForm); setShowCreate(true); }}
         >
           <Plus className="h-3.5 w-3.5" /> New Policy
         </button>
       </div>
+
+      {showCreate && (
+        <FormModal
+          title="New zero trust policy"
+          description="Define a policy and its trust-score threshold."
+          submitLabel="Create policy"
+          submitting={submitting}
+          error={error}
+          onClose={() => setShowCreate(false)}
+          onSubmit={submitCreate}
+        >
+          <Field label="Policy name"><TextField value={form.name} onChange={(v) => setForm((f) => ({ ...f, name: v }))} placeholder="Require MFA for admins" required /></Field>
+          <Field label="Description"><TextField value={form.description} onChange={(v) => setForm((f) => ({ ...f, description: v }))} placeholder="Optional description" /></Field>
+          <div className="grid grid-cols-2 gap-3">
+            <Field label="Policy type"><SelectField value={form.policyType} onChange={(v) => setForm((f) => ({ ...f, policyType: v as ZeroTrustPolicy['policyType'] }))} options={['device', 'user', 'network', 'application', 'data']} /></Field>
+            <Field label="Trust score threshold"><TextField type="number" value={form.trustScoreThreshold} onChange={(v) => setForm((f) => ({ ...f, trustScoreThreshold: v }))} placeholder="70" /></Field>
+          </div>
+          <CheckboxField label="Enabled" checked={form.enabled} onChange={(c) => setForm((f) => ({ ...f, enabled: c }))} />
+        </FormModal>
+      )}
 
       {/* KPI row */}
       <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
@@ -159,7 +215,7 @@ export default function ZeroTrust({ onOpenDrawer, onNavigate }: ShellProps) {
             </div>
             <div className="space-y-1.5">
               {[
-                { label: 'Add policy', action: () => onOpenDrawer?.({ kind: 'approval', title: 'Create zero trust policy', summary: 'Open the policy authoring flow.', module: 'zero-trust' }) },
+                { label: 'Add policy', action: () => { setError(null); setForm(emptyForm); setShowCreate(true); } },
                 { label: 'Review devices', action: () => onNavigate?.('assets') },
                 { label: 'Open settings', action: () => onNavigate?.('settings') }
               ].map((item) => (

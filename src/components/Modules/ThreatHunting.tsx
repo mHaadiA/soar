@@ -1,6 +1,7 @@
 import { Target, Search, Play, CheckCircle, Plus, ChevronRight } from 'lucide-react';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback, type FormEvent } from 'react';
 import { api } from '../../services/api';
+import FormModal, { Field, TextField, SelectField } from './FormModal';
 import type { HuntingQuery, ShellProps, ThreatHunt } from '../../types';
 
 function PriorityBadge({ priority }: { priority: string }) {
@@ -15,12 +16,47 @@ function PriorityBadge({ priority }: { priority: string }) {
 export default function ThreatHunting({ onOpenDrawer, onNavigate }: ShellProps) {
   const [hunts, setHunts] = useState<ThreatHunt[]>([]);
   const [queries, setQueries] = useState<HuntingQuery[]>([]);
+  const [showCreate, setShowCreate] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const emptyForm = { huntName: '', hypothesis: '', description: '', priority: 'medium' as ThreatHunt['priority'], status: 'planning' as ThreatHunt['status'] };
+  const [form, setForm] = useState(emptyForm);
 
-  useEffect(() => {
-    void api.getThreatHunting()
-      .then(({ hunts: h, queries: q }) => { setHunts(h); setQueries(q); })
-      .catch(() => { setHunts([]); setQueries([]); });
-  }, []);
+  const loadData = useCallback(
+    () =>
+      api.getThreatHunting()
+        .then(({ hunts: h, queries: q }) => { setHunts(h); setQueries(q); })
+        .catch(() => { setHunts([]); setQueries([]); }),
+    []
+  );
+
+  useEffect(() => { void loadData(); }, [loadData]);
+
+  const submitCreate = async (event: FormEvent) => {
+    event.preventDefault();
+    if (!form.huntName.trim() || !form.hypothesis.trim()) {
+      setError('Hunt name and hypothesis are required.');
+      return;
+    }
+    setSubmitting(true);
+    setError(null);
+    try {
+      await api.createThreatHunt({
+        huntName: form.huntName.trim(),
+        hypothesis: form.hypothesis.trim(),
+        description: form.description.trim() || undefined,
+        priority: form.priority,
+        status: form.status,
+      });
+      await loadData();
+      setShowCreate(false);
+      setForm(emptyForm);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to create hunt.');
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
   const card = 'rounded-lg border border-soc-border bg-soc-container';
 
@@ -34,11 +70,31 @@ export default function ThreatHunting({ onOpenDrawer, onNavigate }: ShellProps) 
         </div>
         <button
           className="flex h-8 items-center gap-1.5 rounded-lg bg-soc-blue px-3 text-xs font-semibold text-soc-base transition hover:opacity-90"
-          onClick={() => onOpenDrawer?.({ kind: 'approval', title: 'Create hunt', summary: 'Open the hunt authoring flow.', detail: 'Use the drawer to stage a new hunt.', module: 'threat-hunting' })}
+          onClick={() => { setError(null); setForm(emptyForm); setShowCreate(true); }}
         >
           <Plus className="h-3.5 w-3.5" /> New Hunt
         </button>
       </div>
+
+      {showCreate && (
+        <FormModal
+          title="New threat hunt"
+          description="Stage a hunt with a hypothesis to investigate."
+          submitLabel="Create hunt"
+          submitting={submitting}
+          error={error}
+          onClose={() => setShowCreate(false)}
+          onSubmit={submitCreate}
+        >
+          <Field label="Hunt name"><TextField value={form.huntName} onChange={(v) => setForm((f) => ({ ...f, huntName: v }))} placeholder="Lateral movement via RDP" required /></Field>
+          <Field label="Hypothesis"><TextField value={form.hypothesis} onChange={(v) => setForm((f) => ({ ...f, hypothesis: v }))} placeholder="Adversary is pivoting using stolen credentials" required /></Field>
+          <Field label="Description"><TextField value={form.description} onChange={(v) => setForm((f) => ({ ...f, description: v }))} placeholder="Optional scope / notes" /></Field>
+          <div className="grid grid-cols-2 gap-3">
+            <Field label="Priority"><SelectField value={form.priority} onChange={(v) => setForm((f) => ({ ...f, priority: v as ThreatHunt['priority'] }))} options={['critical', 'high', 'medium', 'low']} /></Field>
+            <Field label="Status"><SelectField value={form.status} onChange={(v) => setForm((f) => ({ ...f, status: v as ThreatHunt['status'] }))} options={['planning', 'active', 'completed', 'cancelled']} /></Field>
+          </div>
+        </FormModal>
+      )}
 
       {/* KPI row */}
       <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
@@ -163,7 +219,7 @@ export default function ThreatHunting({ onOpenDrawer, onNavigate }: ShellProps) 
             </div>
             <div className="space-y-1.5">
               {[
-                { label: 'Create hunt', action: () => onOpenDrawer?.({ kind: 'approval', title: 'Create hunt', summary: 'Open the hunt authoring flow.', module: 'threat-hunting' }) },
+                { label: 'Create hunt', action: () => { setError(null); setForm(emptyForm); setShowCreate(true); } },
                 { label: 'Open reports', action: () => onNavigate?.('reports') },
                 { label: 'Open settings', action: () => onNavigate?.('settings') }
               ].map((item) => (

@@ -24,9 +24,10 @@ import {
   SlidersHorizontal,
   X
 } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import { api } from '../../services/api';
-import type { GrcDashboard, JsonObject, JsonValue, ShellProps } from '../../types';
+import FormModal, { Field, TextField, SelectField, CheckboxField } from './FormModal';
+import type { ComplianceControl, ComplianceFramework, GrcDashboard, JsonObject, JsonValue, ShellProps } from '../../types';
 
 type Row = Record<string, unknown>;
 type SortKey = 'control_id' | 'title' | 'status' | 'score' | 'evidence_count' | 'findings_count' | 'last_assessed';
@@ -159,6 +160,14 @@ export default function ComplianceCenter({ onOpenDrawer }: ShellProps) {
   const [page, setPage] = useState(1);
   const [selectedControlId, setSelectedControlId] = useState<string>('');
   const [message, setMessage] = useState('');
+  const [showFramework, setShowFramework] = useState(false);
+  const [showControl, setShowControl] = useState(false);
+  const [creating, setCreating] = useState(false);
+  const [createError, setCreateError] = useState<string | null>(null);
+  const emptyFramework = { frameworkName: '', frameworkCode: '', authority: '', version: '', category: 'industry' as NonNullable<ComplianceFramework['category']> };
+  const [fwForm, setFwForm] = useState(emptyFramework);
+  const emptyControl = { frameworkId: '', controlId: '', controlName: '', description: '', verificationType: 'manual' as NonNullable<ComplianceControl['verificationType']>, required: true, automated: false };
+  const [ctlForm, setCtlForm] = useState(emptyControl);
 
   const loadGrc = useCallback(async () => {
     setRefreshing(true);
@@ -179,6 +188,60 @@ export default function ComplianceCenter({ onOpenDrawer }: ShellProps) {
   }, []);
 
   useEffect(() => { void loadGrc(); }, [loadGrc]);
+
+  const submitFramework = async (event: FormEvent) => {
+    event.preventDefault();
+    if (!fwForm.frameworkName.trim() || !fwForm.frameworkCode.trim()) {
+      setCreateError('Framework name and code are required.');
+      return;
+    }
+    setCreating(true);
+    setCreateError(null);
+    try {
+      await api.createComplianceFramework({
+        frameworkName: fwForm.frameworkName.trim(),
+        frameworkCode: fwForm.frameworkCode.trim(),
+        authority: fwForm.authority.trim() || undefined,
+        version: fwForm.version.trim() || undefined,
+        category: fwForm.category,
+      });
+      await loadGrc();
+      setShowFramework(false);
+      setFwForm(emptyFramework);
+    } catch (err) {
+      setCreateError(err instanceof Error ? err.message : 'Failed to create framework.');
+    } finally {
+      setCreating(false);
+    }
+  };
+
+  const submitControl = async (event: FormEvent) => {
+    event.preventDefault();
+    if (!ctlForm.frameworkId.trim() || !ctlForm.controlId.trim() || !ctlForm.controlName.trim()) {
+      setCreateError('Framework, control ID and control name are required.');
+      return;
+    }
+    setCreating(true);
+    setCreateError(null);
+    try {
+      await api.createComplianceControl({
+        frameworkId: ctlForm.frameworkId.trim(),
+        controlId: ctlForm.controlId.trim(),
+        controlName: ctlForm.controlName.trim(),
+        description: ctlForm.description.trim() || undefined,
+        verificationType: ctlForm.verificationType,
+        required: ctlForm.required,
+        automated: ctlForm.automated,
+      });
+      await loadGrc();
+      setShowControl(false);
+      setCtlForm(emptyControl);
+    } catch (err) {
+      setCreateError(err instanceof Error ? err.message : 'Failed to create control.');
+    } finally {
+      setCreating(false);
+    }
+  };
 
   const summary = dashboard.summary;
   const metadata = dashboard.metadata;
@@ -310,6 +373,58 @@ export default function ComplianceCenter({ onOpenDrawer }: ShellProps) {
 
   return (
     <div className="min-w-0 space-y-5 overflow-hidden pb-8">
+      {showFramework && (
+        <FormModal
+          title="Add compliance framework"
+          description="Register a new framework that controls can be mapped to."
+          submitLabel="Create framework"
+          submitting={creating}
+          error={createError}
+          onClose={() => setShowFramework(false)}
+          onSubmit={submitFramework}
+        >
+          <Field label="Framework name"><TextField value={fwForm.frameworkName} onChange={(v) => setFwForm((f) => ({ ...f, frameworkName: v }))} placeholder="NIST CSF 2.0" required /></Field>
+          <div className="grid grid-cols-2 gap-3">
+            <Field label="Framework code"><TextField value={fwForm.frameworkCode} onChange={(v) => setFwForm((f) => ({ ...f, frameworkCode: v }))} placeholder="nist-csf" required /></Field>
+            <Field label="Category"><SelectField value={fwForm.category} onChange={(v) => setFwForm((f) => ({ ...f, category: v as NonNullable<ComplianceFramework['category']> }))} options={['regulatory', 'industry', 'internal']} /></Field>
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <Field label="Authority"><TextField value={fwForm.authority} onChange={(v) => setFwForm((f) => ({ ...f, authority: v }))} placeholder="NIST" /></Field>
+            <Field label="Version"><TextField value={fwForm.version} onChange={(v) => setFwForm((f) => ({ ...f, version: v }))} placeholder="2.0" /></Field>
+          </div>
+        </FormModal>
+      )}
+
+      {showControl && (
+        <FormModal
+          title="Add control"
+          description="Add a control under an existing framework."
+          submitLabel="Create control"
+          submitting={creating}
+          error={createError}
+          onClose={() => setShowControl(false)}
+          onSubmit={submitControl}
+        >
+          <Field label="Framework">
+            <SelectField
+              value={ctlForm.frameworkId}
+              onChange={(v) => setCtlForm((f) => ({ ...f, frameworkId: v }))}
+              options={frameworks.map((fw) => ({ value: text(fw, 'id'), label: text(fw, 'framework_name') || text(fw, 'framework_code') || text(fw, 'id') })).filter((o) => o.value)}
+            />
+          </Field>
+          <div className="grid grid-cols-2 gap-3">
+            <Field label="Control ID"><TextField value={ctlForm.controlId} onChange={(v) => setCtlForm((f) => ({ ...f, controlId: v }))} placeholder="AC-2" required /></Field>
+            <Field label="Verification"><SelectField value={ctlForm.verificationType} onChange={(v) => setCtlForm((f) => ({ ...f, verificationType: v as NonNullable<ComplianceControl['verificationType']> }))} options={['asset_inventory', 'vulnerability_management', 'integration_health', 'syslog_ingestion', 'incident_response', 'manual']} /></Field>
+          </div>
+          <Field label="Control name"><TextField value={ctlForm.controlName} onChange={(v) => setCtlForm((f) => ({ ...f, controlName: v }))} placeholder="Account management" required /></Field>
+          <Field label="Description"><TextField value={ctlForm.description} onChange={(v) => setCtlForm((f) => ({ ...f, description: v }))} placeholder="Optional" /></Field>
+          <div className="flex items-center gap-5">
+            <CheckboxField label="Required" checked={ctlForm.required} onChange={(c) => setCtlForm((f) => ({ ...f, required: c }))} />
+            <CheckboxField label="Automated" checked={ctlForm.automated} onChange={(c) => setCtlForm((f) => ({ ...f, automated: c }))} />
+          </div>
+        </FormModal>
+      )}
+
       <section className="relative overflow-hidden rounded-lg border border-white/10 bg-[radial-gradient(circle_at_top_left,rgba(34,211,238,0.18),transparent_36%),linear-gradient(135deg,rgba(15,23,42,0.98),rgba(12,18,28,0.94))] p-5 shadow-[0_0_60px_rgba(45,212,191,0.08)]">
         <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-cyan-300/60 via-emerald-300/60 to-transparent" />
         <div className="flex flex-col gap-5 xl:flex-row xl:items-center xl:justify-between">
@@ -402,6 +517,8 @@ export default function ComplianceCenter({ onOpenDrawer }: ShellProps) {
                     <div className="mt-1 text-xs text-soc-text-dim">Search, filter, sort, export and inspect evidence lineage.</div>
                   </div>
                   <div className="flex flex-wrap gap-2">
+                    <button className="inline-flex h-9 items-center gap-2 rounded-lg border border-soc-border bg-soc-surface px-3 text-xs font-semibold text-soc-text hover:border-cyan-300/50" onClick={() => { setCreateError(null); setFwForm(emptyFramework); setShowFramework(true); }}><FileCheck className="h-3.5 w-3.5" />Add framework</button>
+                    <button className="inline-flex h-9 items-center gap-2 rounded-lg border border-soc-border bg-soc-surface px-3 text-xs font-semibold text-soc-text hover:border-cyan-300/50" onClick={() => { setCreateError(null); setCtlForm({ ...emptyControl, frameworkId: text(frameworks[0] || {}, 'id') }); setShowControl(true); }}><ListChecks className="h-3.5 w-3.5" />Add control</button>
                     <button className="inline-flex h-9 items-center gap-2 rounded-lg border border-soc-border bg-soc-surface px-3 text-xs font-semibold text-soc-text hover:border-cyan-300/50" onClick={() => exportControls('csv')}><Download className="h-3.5 w-3.5" />CSV</button>
                     <button className="inline-flex h-9 items-center gap-2 rounded-lg border border-soc-border bg-soc-surface px-3 text-xs font-semibold text-soc-text hover:border-cyan-300/50" onClick={() => exportControls('json')}><Download className="h-3.5 w-3.5" />JSON</button>
                     <button className="inline-flex h-9 items-center gap-2 rounded-lg bg-cyan-300 px-3 text-xs font-semibold text-soc-base disabled:opacity-60" disabled={assessing} onClick={() => void runAssessment()}><PlayCircle className="h-3.5 w-3.5" />{assessing ? 'Assessing' : 'Run assessment'}</button>

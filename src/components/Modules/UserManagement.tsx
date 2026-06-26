@@ -1,17 +1,55 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback, type FormEvent } from 'react';
 import { Users, Shield, Lock, Plus, ChevronRight } from 'lucide-react';
 import { api } from '../../services/api';
+import FormModal, { Field, TextField, SelectField } from './FormModal';
 import type { Role, ShellProps, User } from '../../types';
 
 export default function UserManagement({ onOpenDrawer, onNavigate }: ShellProps) {
   const [users, setUsers] = useState<User[]>([]);
   const [roles, setRoles] = useState<Role[]>([]);
+  const [showCreate, setShowCreate] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const emptyForm = { email: '', password: '', fullName: '', department: 'Security', title: 'Analyst', role: 'analyst', status: 'active' as User['status'] };
+  const [form, setForm] = useState(emptyForm);
 
-  useEffect(() => {
-    void Promise.all([api.getUsers(), api.getRoles()])
-      .then(([u, r]) => { setUsers(u); setRoles(r); })
-      .catch(() => { setUsers([]); setRoles([]); });
-  }, []);
+  const loadData = useCallback(
+    () =>
+      Promise.all([api.getUsers(), api.getRoles()])
+        .then(([u, r]) => { setUsers(u); setRoles(r); })
+        .catch(() => { setUsers([]); setRoles([]); }),
+    []
+  );
+
+  useEffect(() => { void loadData(); }, [loadData]);
+
+  const submitCreate = async (event: FormEvent) => {
+    event.preventDefault();
+    if (!form.email.trim() || !form.password.trim()) {
+      setError('Email and password are required.');
+      return;
+    }
+    setSubmitting(true);
+    setError(null);
+    try {
+      await api.createUser({
+        email: form.email.trim(),
+        password: form.password,
+        fullName: form.fullName.trim() || undefined,
+        department: form.department.trim() || undefined,
+        title: form.title.trim() || undefined,
+        role: form.role || undefined,
+        status: form.status,
+      });
+      await loadData();
+      setShowCreate(false);
+      setForm(emptyForm);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to create user.');
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
   const card = 'rounded-lg border border-soc-border bg-soc-container';
 
@@ -25,11 +63,35 @@ export default function UserManagement({ onOpenDrawer, onNavigate }: ShellProps)
         </div>
         <button
           className="flex h-8 items-center gap-1.5 rounded-lg bg-soc-blue px-3 text-xs font-semibold text-soc-base transition hover:opacity-90"
-          onClick={() => onOpenDrawer?.({ kind: 'approval', title: 'Add user', summary: 'Open the user onboarding drawer.', detail: 'Stage an invite, role assignment, and onboarding checklist.', module: 'users' })}
+          onClick={() => { setError(null); setForm(emptyForm); setShowCreate(true); }}
         >
           <Plus className="h-3.5 w-3.5" /> Add User
         </button>
       </div>
+
+      {showCreate && (
+        <FormModal
+          title="Add user"
+          description="Create a user account. The password is hashed server-side (bcrypt)."
+          submitLabel="Create user"
+          submitting={submitting}
+          error={error}
+          onClose={() => setShowCreate(false)}
+          onSubmit={submitCreate}
+        >
+          <Field label="Email"><TextField type="email" value={form.email} onChange={(v) => setForm((f) => ({ ...f, email: v }))} placeholder="analyst@cybersoc.local" required /></Field>
+          <Field label="Password"><TextField type="password" value={form.password} onChange={(v) => setForm((f) => ({ ...f, password: v }))} placeholder="Temporary password" required /></Field>
+          <Field label="Full name"><TextField value={form.fullName} onChange={(v) => setForm((f) => ({ ...f, fullName: v }))} placeholder="Jane Doe" /></Field>
+          <div className="grid grid-cols-2 gap-3">
+            <Field label="Department"><TextField value={form.department} onChange={(v) => setForm((f) => ({ ...f, department: v }))} /></Field>
+            <Field label="Title"><TextField value={form.title} onChange={(v) => setForm((f) => ({ ...f, title: v }))} /></Field>
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <Field label="Role"><SelectField value={form.role} onChange={(v) => setForm((f) => ({ ...f, role: v }))} options={roles.length ? roles.map((r) => r.roleName) : ['admin', 'analyst', 'responder', 'hunter']} /></Field>
+            <Field label="Status"><SelectField value={form.status} onChange={(v) => setForm((f) => ({ ...f, status: v as User['status'] }))} options={['active', 'inactive', 'locked']} /></Field>
+          </div>
+        </FormModal>
+      )}
 
       {/* KPI row */}
       <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">

@@ -880,6 +880,40 @@ export const api = {
     }));
   },
 
+  async createUser(input: {
+    email: string;
+    password: string;
+    fullName?: string;
+    department?: string;
+    title?: string;
+    role?: string;
+    status?: User['status'];
+  }): Promise<User> {
+    const envelope = await requestJson('/users', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(input)
+    });
+
+    const payload = envelope.data ?? envelope.user ?? envelope;
+    const row = (Array.isArray(payload) ? payload[0] : payload) as ApiRow;
+
+    return {
+      id: normalizeString(field(row, 'id')),
+      email: normalizeString(field(row, 'email')),
+      fullName: normalizeString(field(row, 'fullName', 'full_name')),
+      department: normalizeString(field(row, 'department')),
+      title: normalizeString(field(row, 'title')),
+      phone: normalizeString(field(row, 'phone')),
+      status: pickEnum(field(row, 'status'), ['active', 'inactive', 'locked'] as const, 'active'),
+      lastLogin: normalizeOptionalDate(field(row, 'lastLogin', 'last_login')),
+      createdAt: normalizeDate(field(row, 'createdAt', 'created_at')),
+      updatedAt: normalizeDate(field(row, 'updatedAt', 'updated_at'))
+    };
+  },
+
   async getRoles(): Promise<Role[]> {
     const data = await fetchRows('/roles', 'roles');
 
@@ -981,6 +1015,80 @@ export const api = {
     };
   },
 
+  async createComplianceFramework(input: {
+    frameworkName: string;
+    frameworkCode: string;
+    version?: string;
+    description?: string;
+    authority?: string;
+    category?: ComplianceFramework['category'];
+    enabled?: boolean;
+  }): Promise<ComplianceFramework> {
+    const envelope = await requestJson('/compliance/frameworks', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(input)
+    });
+
+    const payload = envelope.data ?? envelope.framework ?? envelope;
+    const row = (Array.isArray(payload) ? payload[0] : payload) as ApiRow;
+
+    return {
+      id: normalizeString(field(row, 'id')),
+      frameworkName: normalizeString(field(row, 'frameworkName', 'framework_name')),
+      frameworkCode: normalizeString(field(row, 'frameworkCode', 'framework_code')),
+      version: normalizeString(field(row, 'version')),
+      description: normalizeString(field(row, 'description')),
+      authority: normalizeString(field(row, 'authority')),
+      category: pickEnum(field(row, 'category'), complianceCategories, 'industry'),
+      enabled: Boolean(field(row, 'enabled')),
+      controlsCount: normalizeNumber(field(row, 'controlsCount', 'controls_count')),
+      lastAssessment: normalizeOptionalDate(field(row, 'lastAssessment', 'last_assessment'))
+    };
+  },
+
+  async createComplianceControl(input: {
+    frameworkId: string;
+    controlId: string;
+    controlName: string;
+    description?: string;
+    category?: string;
+    verificationType?: ComplianceControl['verificationType'];
+    implementationGuidance?: string;
+    testingProcedures?: string;
+    required?: boolean;
+    automated?: boolean;
+    enabled?: boolean;
+  }): Promise<ComplianceControl> {
+    const envelope = await requestJson('/compliance/controls', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(input)
+    });
+
+    const payload = envelope.data ?? envelope.control ?? envelope;
+    const row = (Array.isArray(payload) ? payload[0] : payload) as ApiRow;
+
+    return {
+      id: normalizeString(field(row, 'id')),
+      frameworkId: normalizeString(field(row, 'frameworkId', 'framework_id')),
+      controlId: normalizeString(field(row, 'controlId', 'control_id')),
+      controlName: normalizeString(field(row, 'controlName', 'control_name')),
+      description: normalizeString(field(row, 'description')),
+      category: normalizeString(field(row, 'category')),
+      verificationType: pickEnum(field(row, 'verificationType', 'verification_type'), complianceVerificationTypes, 'manual'),
+      implementationGuidance: normalizeString(field(row, 'implementationGuidance', 'implementation_guidance')),
+      testingProcedures: normalizeString(field(row, 'testingProcedures', 'testing_procedures')),
+      required: field(row, 'required') !== false,
+      automated: Boolean(field(row, 'automated')),
+      enabled: field(row, 'enabled') !== false
+    };
+  },
+
   async runComplianceVerification(frameworkId?: string): Promise<{ controlsVerified: number; assessments: ComplianceAssessment[]; evidence: ComplianceEvidence[]; message: string }> {
     const envelope = await requestJson('/compliance/verify', {
       method: 'POST',
@@ -1056,6 +1164,39 @@ export const api = {
     };
   },
 
+  async createZeroTrustPolicy(input: {
+    name: string;
+    description?: string;
+    policyType?: ZeroTrustPolicy['policyType'];
+    trustScoreThreshold?: number;
+    enabled?: boolean;
+    conditions?: JsonObject;
+    actions?: JsonObject;
+  }): Promise<ZeroTrustPolicy> {
+    const envelope = await requestJson('/zero-trust/policies', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(input)
+    });
+
+    const payload = envelope.data ?? envelope.policy ?? envelope;
+    const row = (Array.isArray(payload) ? payload[0] : payload) as ApiRow;
+
+    return {
+      id: normalizeString(field(row, 'id')),
+      name: normalizeString(field(row, 'name')),
+      description: normalizeString(field(row, 'description')),
+      policyType: pickEnum(field(row, 'policyType', 'policy_type'), policyTypes, 'user'),
+      conditions: normalizeJsonObject(field(row, 'conditions')),
+      actions: normalizeJsonObject(field(row, 'actions')),
+      trustScoreThreshold: normalizeNumber(field(row, 'trustScoreThreshold', 'trust_score_threshold')),
+      enabled: Boolean(field(row, 'enabled')),
+      createdAt: normalizeDate(field(row, 'createdAt', 'created_at'))
+    };
+  },
+
   async getExecutiveMetrics(): Promise<ExecutiveMetric[]> {
     const envelope = await fetchEnvelope('/executive/metrics');
     const data = (envelope.metrics || envelope.data || []) as ApiRow[];
@@ -1112,6 +1253,40 @@ export const api = {
     };
   },
 
+  async createThreatHunt(input: {
+    huntName: string;
+    hypothesis: string;
+    description?: string;
+    status?: ThreatHunt['status'];
+    priority?: ThreatHunt['priority'];
+    hunterId?: string;
+  }): Promise<ThreatHunt> {
+    const envelope = await requestJson('/threat-hunting/hunts', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(input)
+    });
+
+    const payload = envelope.data ?? envelope.hunt ?? envelope;
+    const row = (Array.isArray(payload) ? payload[0] : payload) as ApiRow;
+
+    return {
+      id: normalizeString(field(row, 'id')),
+      huntName: normalizeString(field(row, 'huntName', 'hunt_name')),
+      description: normalizeString(field(row, 'description')),
+      hypothesis: normalizeString(field(row, 'hypothesis')),
+      status: pickEnum(field(row, 'status'), huntStatuses, 'planning'),
+      priority: pickEnum(field(row, 'priority'), huntPriorities, 'medium'),
+      startedAt: normalizeDate(field(row, 'startedAt', 'started_at')),
+      completedAt: normalizeOptionalDate(field(row, 'completedAt', 'completed_at')),
+      hunterId: normalizeString(field(row, 'hunterId', 'hunter_id')),
+      findingsCount: normalizeNumber(field(row, 'findingsCount', 'findings_count')),
+      queriesExecuted: normalizeNumber(field(row, 'queriesExecuted', 'queries_executed'))
+    };
+  },
+
   async getReports(): Promise<{ templates: ReportTemplate[]; reports: GeneratedReport[] }> {
     const envelope = await fetchEnvelope('/reports');
     const payload = (envelope.data && typeof envelope.data === 'object' ? envelope.data : {}) as ApiEnvelope;
@@ -1141,6 +1316,38 @@ export const api = {
         generatedAt: normalizeDate(field(report, 'generatedAt', 'generated_at')),
         parametersUsed: normalizeJsonObject(field(report, 'parametersUsed', 'parameters_used'))
       }))
+    };
+  },
+
+  async createReportTemplate(input: {
+    templateName: string;
+    description?: string;
+    reportType?: ReportTemplate['reportType'];
+    isPublic?: boolean;
+    templateContent?: JsonValue;
+    parameters?: JsonObject;
+  }): Promise<ReportTemplate> {
+    const envelope = await requestJson('/reports/templates', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(input)
+    });
+
+    const payload = envelope.data ?? envelope.template ?? envelope;
+    const row = (Array.isArray(payload) ? payload[0] : payload) as ApiRow;
+
+    return {
+      id: normalizeString(field(row, 'id')),
+      templateName: normalizeString(field(row, 'templateName', 'template_name')),
+      description: normalizeString(field(row, 'description')),
+      reportType: pickEnum(field(row, 'reportType', 'report_type'), reportTypes, 'security'),
+      templateContent: normalizeJsonObject(field(row, 'templateContent', 'template_content')),
+      parameters: normalizeJsonObject(field(row, 'parameters')),
+      createdBy: normalizeString(field(row, 'createdBy', 'created_by')),
+      createdAt: normalizeDate(field(row, 'createdAt', 'created_at')),
+      isPublic: Boolean(field(row, 'isPublic', 'is_public'))
     };
   },
 
