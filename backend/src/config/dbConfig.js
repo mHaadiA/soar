@@ -33,7 +33,7 @@ function createDbConfig() {
       tableName: 'knex_migrations'
     },
     seeds: {
-      directory: './seeds'
+      directory: './src/seeds'
     }
   };
 }

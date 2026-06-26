@@ -55,20 +55,20 @@ Routing is client-side only — no React Router. `ModuleId` is a union type; `Ap
 Background services start at boot:
 - `ThreatDetectionService` — polls for threats and emits WebSocket events
 - `IntegrationService` — polls external integrations
-- `PlaybookService` — executes SOAR playbook automations
+- `PlaybookService` — SOAR playbook runner (currently a guarded no-op stub that records executions as `skipped`; real engine is TODO Phase 1)
 - `RealTimeService` — general live-update emitter
 - `SyslogService` — listens for incoming syslog messages
 - `VulnerabilityBaselineService` — computes asset baseline deviations
 
-Database: PostgreSQL via Knex. Use `DATABASE_URL` env var or individual `DB_HOST/PORT/USER/PASSWORD/NAME` vars. Migrations live in `backend/src/migrations/`. Run `npm run migrate` inside `backend/` before first start.
+Database: PostgreSQL is **required** — the backend stores all data in Postgres via Knex; there is no in-memory/demo datastore. Use the `DATABASE_URL` env var or the individual `DB_HOST/PORT/USER/PASSWORD/NAME` vars. Migrations live in `backend/src/migrations/`; run `npm run migrate` inside `backend/` before first start. An idempotent dev seed lives in `backend/src/seeds/` — run `npm run seed` after migrating to load sample roles/assets/alerts.
 
-`DEMO_MODE=true` (default) lets the backend start without a real database — useful for UI development.
+If Postgres is unreachable the process still boots, but the connection check logs a warning, `/health` reports `degraded`, and every authenticated route fails at query time — so a working database is effectively mandatory.
 
 ## Key Environment Variables
 
 Copy `.env.example` to `.env` and set:
 - `JWT_SECRET` — required for auth to pass the `/health` check
-- `DATABASE_URL` — Postgres connection string (leave blank to use `DEMO_MODE=true`)
+- `DATABASE_URL` — Postgres connection string (required; or set the discrete `DB_HOST/PORT/USER/PASSWORD/NAME` vars instead)
 - `REDIS_URL` — defaults to `redis://redis:6379`
 - `FRONTEND_URL` — CORS origin for the backend (e.g. `http://localhost:5173`)
 - `VITE_API_URL` — API base URL seen by the browser (default `/api`)
