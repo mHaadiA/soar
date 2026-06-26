@@ -135,6 +135,14 @@ describe('backend app', () => {
     expect(response.body.success).toBe(false);
   });
 
+  it('exposes Prometheus metrics at /metrics', async () => {
+    const response = await request(app).get('/metrics');
+
+    expect(response.status).toBe(200);
+    expect(response.headers['content-type']).toMatch(/text\/plain/);
+    expect(response.text).toContain('http_request_duration_seconds');
+  });
+
   it('returns 404 for unknown routes', async () => {
     const response = await request(app).get('/no-such-route');
 

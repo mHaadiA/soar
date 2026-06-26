@@ -1,6 +1,7 @@
 const logger = require('../utils/logger');
 const db = require('../config/database');
 const redis = require('../config/redis');
+const { recordCorrelatedAlert } = require('../observability/metrics');
 
 function parseJsonField(value, fallback = {}) {
   if (value == null || value === '') {
@@ -217,7 +218,8 @@ class ThreatDetectionService {
     };
 
     const [insertedAlert] = await db('correlated_alerts').insert(alert).returning('*');
-    
+    recordCorrelatedAlert(insertedAlert.type, insertedAlert.severity);
+
     // Emit real-time alert
     this.io.emit('correlated_alert', insertedAlert);
     

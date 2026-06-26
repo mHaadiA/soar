@@ -17,6 +17,12 @@ const { validateEnv } = require('./config/validateEnv');
 const { parseCookies } = require('./utils/cookies');
 const { csrfProtection } = require('./middleware/csrf');
 const { rbac, policy, integrationsPolicy, OPERATORS, ADMIN_ONLY } = require('./middleware/rbac');
+const { requestIdMiddleware } = require('./utils/requestContext');
+const { register: metricsRegister, httpMetricsMiddleware } = require('./observability/metrics');
+const { initSentry } = require('./observability/sentry');
+
+// Initialize error tracking early (no-op unless SENTRY_DSN is set + @sentry/node installed).
+initSentry();
 
 // Import routes
 const authRoutes = require('./routes/auth');
@@ -60,6 +66,10 @@ const io = new Server(server, {
 
 app.set('trust proxy', 1);
 
+// Correlation id + request timing (must run first so every log/metric is tagged).
+app.use(requestIdMiddleware);
+app.use(httpMetricsMiddleware);
+
 // Security middleware
 app.use(helmet({
   contentSecurityPolicy: {
@@ -95,7 +105,28 @@ app.use(express.urlencoded({ extended: true, limit: '50mb' }));
 app.use(parseCookies);
 app.use(csrfProtection);
 
-// Health check
+// Prometheus metrics. Exposed outside /api so the rate limiter doesn't throttle
+// scrapes. Optionally protected by METRICS_TOKEN; otherwise rely on network
+// restriction (the backend port is bound to 127.0.0.1 in the production compose).
+app.get('/metrics', async (req, res) => {
+  const token = process.env.METRICS_TOKEN;
+  if (token) {
+    const header = req.headers.authorization || '';
+    const provided = header.startsWith('Bearer ') ? header.substring(7) : req.query.token;
+    if (provided !== token) {
+      return res.status(401).json({ error: 'Unauthorized' });
+    }
+  }
+
+  res.set('Content-Type', metricsRegister.contentType);
+  return res.end(await metricsRegister.metrics());
+});
+
+// Deep health check — the SOURCE OF TRUTH used by orchestration (compose/k8s).
+// Verifies DB, Redis and JWT config and returns 503 when degraded. NOTE: the
+// frontend nginx `/health` is a static liveness probe for the web container only;
+// readiness/observability must use THIS endpoint (proxied at /api/.. or scraped
+// directly). See README "Observability".
 app.get('/health', async (req, res) => {
   const databaseHealthy = typeof database.checkConnection === 'function'
     ? await database.checkConnection()

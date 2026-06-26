@@ -1,12 +1,20 @@
 const logger = require('../utils/logger');
+const { captureException } = require('../observability/sentry');
 
 const errorHandler = (err, req, res, next) => {
   logger.error('Error occurred:', {
     message: err.message,
     stack: err.stack,
     path: req.path,
-    method: req.method
+    method: req.method,
+    requestId: req.id
   });
+
+  // Report to Sentry when enabled (no-op otherwise). Skip expected 4xx errors.
+  const statusForReport = err.statusCode || 500;
+  if (statusForReport >= 500) {
+    captureException(err, { path: req.path, method: req.method, requestId: req.id });
+  }
 
   if (err.name === 'ValidationError') {
     return res.status(400).json({

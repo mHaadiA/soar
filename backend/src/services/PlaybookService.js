@@ -1,5 +1,6 @@
 const logger = require('../utils/logger');
 const db = require('../config/database');
+const { recordPlaybookExecution } = require('../observability/metrics');
 
 class PlaybookService {
   constructor(io) {
@@ -30,6 +31,7 @@ class PlaybookService {
       'PlaybookService.executePlaybook: playbook execution is not yet implemented; ' +
         `marking execution ${executionId || '(unknown)'} as skipped (no steps will run).`
     );
+    recordPlaybookExecution('skipped');
 
     // No persisted execution row to update (e.g. a bare object from a unit test) —
     // return a skipped result without touching the database.

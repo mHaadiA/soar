@@ -3,6 +3,7 @@ const net = require('net');
 const crypto = require('crypto');
 const logger = require('../utils/logger');
 const db = require('../config/database');
+const { recordEventIngested } = require('../observability/metrics');
 const { normalizeEvent, normalizeSeverity: normalizeVendorSeverity, normalizeVendor } = require('./LogNormalizer');
 
 const SEVERITY_MAP = {
@@ -198,6 +199,7 @@ class SyslogService {
     };
 
     const [insertedEvent] = await db('threat_events').insert(event).returning('*');
+    recordEventIngested('syslog');
     this.io?.emit('threat_event', insertedEvent);
 
     if (integration?.id) {

@@ -4,6 +4,7 @@ const IntegrationService = require('../services/IntegrationService');
 const SyslogService = require('../services/SyslogService');
 const db = require('../config/database');
 const logger = require('../utils/logger');
+const { recordEventIngested } = require('../observability/metrics');
 const { normalizeEvent } = require('../services/LogNormalizer');
 
 function parseJsonField(value, fallback = {}) {
@@ -375,6 +376,7 @@ router.post('/:id/webhook', async (req, res) => {
         updated_at: new Date()
       }).returning('*');
       inserted.push(threatEvent);
+      recordEventIngested('webhook');
     }
 
     await db('integrations').where('id', integration.id).update({
