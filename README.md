@@ -106,21 +106,89 @@ Copy `.env.example` to `.env`. Key variables:
 | `FRONTEND_URL` | CORS origin for the backend (e.g. `http://localhost:5173`) |
 | `VITE_API_URL` | API base URL seen by the browser (default `/api`) |
 | `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` | Optional, frontend-only Supabase client (disabled by default). The backend never uses Supabase. |
+| `LOG_LEVEL` | Backend log level (default `info`); logs are structured JSON in production |
+| `METRICS_TOKEN` | Optional bearer token to protect `GET /metrics` (else rely on network restriction) |
+| `SENTRY_DSN` / `VITE_SENTRY_DSN` | Optional error tracking (backend / frontend); no-op when unset |
+
+See [`SECRETS_MANAGEMENT.md`](SECRETS_MANAGEMENT.md) for the full secret inventory, rotation, and the fail-fast startup validation.
 
 ---
 
-## Building and testing
+## Testing, CI & coverage
+
+### Frontend (repo root)
 
 ```bash
-# Frontend (repo root)
-npm run build      # tsc -b + vite build
-npm run lint       # ESLint
-
-# Backend
-cd backend
-npm test           # Jest + Supertest
-npm run migrate    # knex migrate:latest
+npm run lint           # ESLint (scoped to src/)
+npm run typecheck      # tsc -b
+npm test               # Vitest (unit + component, jsdom)
+npm run test:coverage  # Vitest with v8 coverage + enforced thresholds
+npm run build          # tsc -b + vite build
+npm run ci             # lint + typecheck + coverage + build (mirrors CI)
 ```
+
+Coverage (v8) is enforced over the tested modules (`src/services`, `src/observability`,
+`ErrorBoundary`, and the covered feature modules). Current floors — raise over time — are
+**lines 45% · statements 40% · functions 33% · branches 25%**, configured in
+`vitest.config.ts`.
+
+### Backend (`backend/`)
+
+```bash
+npm test                  # unit tests (mocked DB/Redis) — fast, no services required
+npm run test:integration  # integration tests against a REAL Postgres (+ Redis)
+npm run test:all          # both
+```
+
+Unit and integration are separate Jest projects (`jest --selectProjects`). The integration
+suite runs migrations and exercises real query paths — auth login (bcrypt + JWT + cookie),
+the incident lifecycle, asset create/scan, integration create/test/delete, and the RBAC
+matrix. It needs a disposable Postgres and Redis:
+
+```bash
+docker run -d --name soc-pg -e POSTGRES_USER=cybersoc -e POSTGRES_PASSWORD=cybersoc \
+  -e POSTGRES_DB=cybersoc_test -p 5432:5432 postgres:15-alpine
+docker run -d --name soc-redis -p 6379:6379 redis:7-alpine
+
+cd backend
+DATABASE_URL=postgresql://cybersoc:cybersoc@localhost:5432/cybersoc_test \
+  REDIS_URL=redis://localhost:6379 npm run test:integration
+```
+
+The defaults in `jest.integration.env.js` already match those values, so on a clean machine
+`npm run test:integration` works once the two containers are up.
+
+### Continuous integration
+
+GitHub Actions runs on every PR and push to `main` (`.github/workflows/`):
+
+- **frontend** — install (cached), lint, typecheck, Vitest + coverage gate, build.
+- **backend** — install (cached), migrate, unit tests, then integration tests against
+  Postgres 15 + Redis 7 service containers.
+- **docker** — build the frontend and backend images (no push) to catch Dockerfile breakage.
+
+CI fails on any lint, type, test, or coverage-threshold error.
+
+---
+
+## Observability
+
+- **Metrics** — `GET /metrics` (backend) exposes Prometheus metrics: default Node/process
+  metrics plus app metrics — `http_request_duration_seconds` and the
+  `cybersoc_events_ingested_total` / `cybersoc_correlated_alerts_total` /
+  `cybersoc_playbook_executions_total` counters. It is served outside `/api` (not
+  rate-limited); set `METRICS_TOKEN` to require a bearer token, otherwise rely on the
+  `127.0.0.1` port binding in the production compose.
+- **Health checks** — the backend `GET /health` is the **source of truth**: it checks
+  Postgres, Redis, and JWT config and returns **503 when degraded** (200 when healthy), so
+  orchestration (compose/k8s) should probe it. The frontend nginx `/health` returns a
+  static string — it is only a liveness probe for the web container and does **not** reflect
+  backend or database health.
+- **Logs** — Winston emits structured JSON in production and tags every line with a
+  per-request correlation id (`requestId`, also returned as the `X-Request-Id` header).
+- **Error tracking** — Sentry is wired behind an env flag and is a no-op when unset: set
+  `VITE_SENTRY_DSN` (frontend) and `SENTRY_DSN` (backend — also `npm install @sentry/node`
+  to enable the optional backend dependency).
 
 ---
 
@@ -128,6 +196,8 @@ npm run migrate    # knex migrate:latest
 
 - [`PROJECT_STATUS.md`](PROJECT_STATUS.md) — honest, per-area implementation status
 - [`ARCHITECTURE.md`](ARCHITECTURE.md) — current architecture and data flow
+- [`RBAC.md`](RBAC.md) — role model and the per-route permission matrix
+- [`SECRETS_MANAGEMENT.md`](SECRETS_MANAGEMENT.md) — secrets, rotation, and fail-fast validation
 - [`QUICK_START.md`](QUICK_START.md) — fast bring-up
 - [`FRESH_VM_DEPLOYMENT.md`](FRESH_VM_DEPLOYMENT.md) — supported local-Postgres deployment path
 - [`DEPLOYMENT_GUIDE.md`](DEPLOYMENT_GUIDE.md) — fuller deployment notes
