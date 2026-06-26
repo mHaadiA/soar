@@ -6,7 +6,18 @@ import tseslint from 'typescript-eslint'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
 export default defineConfig([
-  globalIgnores(['dist', 'node_modules', 'backend']),
+  // Lint the canonical frontend (src/) + root config only. The parallel/non-canonical
+  // app trees and generated output are excluded (see CONSOLIDATION_PLAN.md).
+  globalIgnores([
+    'dist',
+    'coverage',
+    'node_modules',
+    'backend',
+    'cybersoc-platform',
+    'archive',
+    'soc-platform',
+    'soc-command-center',
+  ]),
   {
     files: ['**/*.{ts,tsx}'],
     extends: [
