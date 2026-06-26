@@ -16,7 +16,7 @@ placeholder, see [`PROJECT_STATUS.md`](PROJECT_STATUS.md).
 │      │  lazy-loads one module component per ModuleId                │
 │      └─ src/services/api.ts ── the only HTTP client                 │
 └───────────────┬──────────────────────────────────┬─────────────────┘
-                │ REST (JWT bearer)                 │ Socket.IO (WS)
+                │ REST (JWT cookie)                 │ Socket.IO (WS)
                 ▼                                   ▼
 ┌─────────────────────────────────────────────────────────────────────┐
 │ Backend (Express, CommonJS) — backend/src/server.js                 │
@@ -44,11 +44,14 @@ placeholder, see [`PROJECT_STATUS.md`](PROJECT_STATUS.md).
   `App.tsx` switches on it and renders the matching **lazy-loaded** module component. The
   command palette (Ctrl+K) and the detail drawer are also rendered by `App.tsx`.
 - **`src/services/api.ts`** is the single API client. Every backend call goes through it.
-  It injects the JWT (`Authorization: Bearer …`) from `localStorage` (`cybersoc_token`),
-  normalizes each response into the typed shape declared in `src/types/index.ts`
+  Auth travels in an **HttpOnly cookie** (requests use `credentials: 'include'`); the JWT
+  is never stored in `localStorage`. For state-changing requests it attaches the
+  `X-CSRF-Token` header read from the readable `csrf_token` cookie (double-submit CSRF).
+  It normalizes each response into the typed shape declared in `src/types/index.ts`
   (tolerating both camelCase and snake_case keys via a `field(row, 'camel', 'snake')`
-  helper), and surfaces auth expiry (401 → clears token, throws). The base URL defaults to
-  `/api` and is overridden by `VITE_API_URL`.
+  helper), and surfaces auth expiry (401 → clears local state, throws). `restoreSession()`
+  bootstraps from the cookie (`GET /api/auth/me`) and migrates any legacy localStorage
+  token. The base URL defaults to `/api` and is overridden by `VITE_API_URL`.
 - **`src/types/index.ts`** holds all shared types. Add types here; never duplicate them in
   component files.
 - **`src/lib/supabase.ts`** is an optional, frontend-only Supabase client. It is inert
@@ -61,8 +64,14 @@ placeholder, see [`PROJECT_STATUS.md`](PROJECT_STATUS.md).
 ## Backend (`backend/src/`)
 
 - **`server.js`** wires middleware → routes → services → Socket.IO. All routes except
-  `/api/auth` and `/health` require JWT auth (`middleware/auth.js`). Routes are mounted
-  under `/api/<module>` (e.g. `/api/users`, `/api/threat-hunting`, `/api/compliance`).
+  `/api/auth` and `/health` require JWT auth (`middleware/auth.js`, reading the cookie or a
+  Bearer fallback) **and** a role check (`middleware/rbac.js`). Routes are mounted under
+  `/api/<module>` (e.g. `/api/users`, `/api/threat-hunting`, `/api/compliance`) as
+  `requireAuth → rbac(policy) → router`. See **[`RBAC.md`](RBAC.md)** for the role model
+  and the full read/write/admin permission matrix. CSRF protection (`middleware/csrf.js`)
+  guards cookie-authenticated state changes; the backend also runs `validateEnv()` at
+  startup and refuses to boot on missing/placeholder secrets (see
+  [`SECRETS_MANAGEMENT.md`](SECRETS_MANAGEMENT.md)).
 - **Routes** (`routes/*.js`) are thin Express handlers doing CRUD and module actions
   directly against Postgres via Knex.
 - **Background services** start at boot:

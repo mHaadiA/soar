@@ -11,8 +11,10 @@ Legend: ✅ working · 🟡 partial / UI-only · 🔴 not implemented (placehold
 | Area | Status | Notes |
 |---|---|---|
 | React shell + lazy modules | ✅ | `src/App.tsx`, client-side routing via `ModuleId` |
-| Single API client | ✅ | `src/services/api.ts`, JWT in `localStorage`, response normalization |
-| JWT auth + `/health` | ✅ | All routes except `/api/auth` and `/health` require a bearer token |
+| Single API client | ✅ | `src/services/api.ts`, JWT in HttpOnly cookie (no localStorage token), CSRF header, response normalization |
+| Cookie auth + CSRF + `/health` | ✅ | JWT delivered via HttpOnly/SameSite cookie; CSRF double-submit on state changes; Bearer fallback (transitional). All routes except `/api/auth` and `/health` require auth |
+| RBAC on every route | ✅ | `middleware/rbac.js` mounts `authorize()` per route group; reads open, writes→operators, admin actions→admin. See [`RBAC.md`](RBAC.md) |
+| Fail-fast secret validation | ✅ | `config/validateEnv.js` refuses to boot on missing/placeholder secrets; see [`SECRETS_MANAGEMENT.md`](SECRETS_MANAGEMENT.md) |
 | PostgreSQL via Knex | ✅ | Migrations in `backend/src/migrations/`; dev seed in `backend/src/seeds/` |
 | Redis | ✅ | Caching / live features |
 | Socket.IO live updates | ✅ | Emits correlated alerts, playbook events, etc. |

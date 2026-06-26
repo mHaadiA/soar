@@ -16,6 +16,7 @@ const errorHandler = require('./middleware/errorHandler');
 const { validateEnv } = require('./config/validateEnv');
 const { parseCookies } = require('./utils/cookies');
 const { csrfProtection } = require('./middleware/csrf');
+const { rbac, policy, integrationsPolicy, OPERATORS, ADMIN_ONLY } = require('./middleware/rbac');
 
 // Import routes
 const authRoutes = require('./routes/auth');
@@ -115,28 +116,31 @@ app.get('/health', async (req, res) => {
   });
 });
 
-// API Routes
+// API Routes — every authenticated route is guarded by requireAuth + an explicit
+// RBAC policy (see middleware/rbac.js and RBAC.md). Reads are open to any
+// authenticated role; writes require an operator role; destructive/admin actions
+// require admin. Be explicit, not permissive-by-default.
 app.use('/api/auth', authRoutes);
-app.use('/api/threats', requireAuth, threatRoutes);
-app.use('/api/assets', requireAuth, assetRoutes);
-app.use('/api/honeypots', requireAuth, honeypotRoutes);
-app.use('/api/forensics', requireAuth, forensicsRoutes);
-app.use('/api/intelligence', requireAuth, intelligenceRoutes);
-app.use('/api/playbooks', requireAuth, playbookRoutes);
-app.use('/api/integrations', requireAuth, integrationRoutes);
-app.use('/api/users', requireAuth, userRoutes);
-app.use('/api/roles', requireAuth, roleRoutes);
-app.use('/api/compliance', requireAuth, complianceRoutes);
-app.use('/api/grc', requireAuth, complianceRoutes);
-app.use('/api/zero-trust', requireAuth, zeroTrustRoutes);
-app.use('/api/executive', requireAuth, executiveRoutes);
-app.use('/api/threat-hunting', requireAuth, threatHuntingRoutes);
-app.use('/api/reports', requireAuth, reportsRoutes);
-app.use('/api/licensing', requireAuth, licensingRoutes);
-app.use('/api/incidents', requireAuth, incidentsRoutes);
-app.use('/api/dashboard', requireAuth, dashboardRoutes);
-app.use('/api/alerts', requireAuth, alertRoutes);
-app.use('/api/cloud', requireAuth, cloudRoutes);
+app.use('/api/threats', requireAuth, rbac(policy({})), threatRoutes);
+app.use('/api/assets', requireAuth, rbac(policy({ write: OPERATORS })), assetRoutes);
+app.use('/api/honeypots', requireAuth, rbac(policy({})), honeypotRoutes);
+app.use('/api/forensics', requireAuth, rbac(policy({})), forensicsRoutes);
+app.use('/api/intelligence', requireAuth, rbac(policy({})), intelligenceRoutes);
+app.use('/api/playbooks', requireAuth, rbac(policy({})), playbookRoutes);
+app.use('/api/integrations', requireAuth, rbac(integrationsPolicy), integrationRoutes);
+app.use('/api/users', requireAuth, rbac(policy({ read: ADMIN_ONLY, write: ADMIN_ONLY })), userRoutes);
+app.use('/api/roles', requireAuth, rbac(policy({ read: ADMIN_ONLY, write: ADMIN_ONLY })), roleRoutes);
+app.use('/api/compliance', requireAuth, rbac(policy({ write: OPERATORS })), complianceRoutes);
+app.use('/api/grc', requireAuth, rbac(policy({ write: OPERATORS })), complianceRoutes);
+app.use('/api/zero-trust', requireAuth, rbac(policy({ write: OPERATORS })), zeroTrustRoutes);
+app.use('/api/executive', requireAuth, rbac(policy({})), executiveRoutes);
+app.use('/api/threat-hunting', requireAuth, rbac(policy({ write: OPERATORS })), threatHuntingRoutes);
+app.use('/api/reports', requireAuth, rbac(policy({ write: OPERATORS })), reportsRoutes);
+app.use('/api/licensing', requireAuth, rbac(policy({ write: ADMIN_ONLY })), licensingRoutes);
+app.use('/api/incidents', requireAuth, rbac(policy({ write: OPERATORS })), incidentsRoutes);
+app.use('/api/dashboard', requireAuth, rbac(policy({})), dashboardRoutes);
+app.use('/api/alerts', requireAuth, rbac(policy({})), alertRoutes);
+app.use('/api/cloud', requireAuth, rbac(policy({})), cloudRoutes);
 
 // WebSocket connection handling
 io.use(auth.socketAuth);
