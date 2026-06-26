@@ -1,0 +1,36 @@
+server:
+  address: tcp://0.0.0.0:9091/
+
+log:
+  level: info
+
+authentication_backend:
+  file:
+    path: /config/users_database.yml
+    password:
+      algorithm: argon2
+
+session:
+  name: authelia_session
+  secret: insecure_secret_dev_only_12345678901234567890
+  expiration: 3600
+  inactivity: 300
+  cookies:
+    - name: authelia_session
+      domain: soc.local
+      same_site: lax
+      secret: insecure_cookie_dev_only_12345678901234567890
+
+storage:
+  encryption_key: insecure_enc_key_dev_only_12345678901234567890
+  local:
+    path: /data/authelia.db
+
+notifier:
+  filesystem:
+    first: true
+    file_path: /tmp/notifications.txt
+
+access_control:
+  default_policy: bypass
+  rules: []

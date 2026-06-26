@@ -1,0 +1,62 @@
+{
+  "uid": "cybersoc-endpoint-visibility",
+  "title": "CyberSOC Endpoint Visibility and AD Monitoring",
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "30s",
+  "panels": [
+    {
+      "type": "table",
+      "title": "Endpoint Visibility",
+      "gridPos": {"x": 0, "y": 0, "w": 24, "h": 10},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "select hostname, ip_address, os_type, endpoint_role, criticality, agent_type, agent_status, onboarding_status, last_seen, events_24h, critical_events_24h, high_events_24h, heartbeat_status from vw_endpoint_visibility;"
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "title": "Endpoint Onboarding Status",
+      "gridPos": {"x": 0, "y": 10, "w": 12, "h": 8},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "select os_type, endpoint_role, criticality, agent_status, onboarding_status, endpoints from vw_endpoint_onboarding_status;"
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "title": "Endpoint Onboarding Task Queue",
+      "gridPos": {"x": 12, "y": 10, "w": 12, "h": 8},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "select hostname, ip_address, os_type, task_name, task_status, assigned_team, due_date, due_status from vw_endpoint_task_queue;"
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "title": "Endpoint Security Baseline Summary",
+      "gridPos": {"x": 0, "y": 18, "w": 24, "h": 8},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "select os_type, severity, controls from vw_endpoint_security_baseline_summary;"
+        }
+      ]
+    }
+  ]
+}

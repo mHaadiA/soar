@@ -1,0 +1,1 @@
+import{j as e}from"./index-BL98hyLq.js";import{S as o}from"./SocWorkspace-C8SX3HxW.js";function r(t){return e.jsx(o,{...t,title:"SOC Operations",subtitle:"Live queues for alerts, incidents, SLA, and shift operations.",endpoint:"priority-queues",grafanaHint:"Day 21 steady-state SOC operations"})}export{r as default};

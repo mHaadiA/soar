@@ -1,0 +1,15 @@
+services:
+  elasticsearch:
+    hostname: elasticsearch
+    dns:
+      - 8.8.8.8
+      - 1.1.1.1
+      - 8.8.4.4
+
+  grafana:
+    dns:
+      - 8.8.8.8
+      - 1.1.1.1
+      - 8.8.4.4
+    environment:
+      GF_INSTALL_PLUGINS: ""

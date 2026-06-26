@@ -1,0 +1,104 @@
+{
+  "uid": "cybersoc-soar-automation",
+  "title": "CyberSOC SOAR Automation and Containment",
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "30s",
+  "panels": [
+    {
+      "type": "stat",
+      "title": "Pending Review",
+      "gridPos": {"x": 0, "y": 0, "w": 4, "h": 4},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [{"refId": "A", "format": "table", "rawSql": "select pending_review from vw_soar_kpis;"}]
+    },
+    {
+      "type": "stat",
+      "title": "Approved",
+      "gridPos": {"x": 4, "y": 0, "w": 4, "h": 4},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [{"refId": "A", "format": "table", "rawSql": "select approved_recommendations from vw_soar_kpis;"}]
+    },
+    {
+      "type": "stat",
+      "title": "Pending Export",
+      "gridPos": {"x": 8, "y": 0, "w": 4, "h": 4},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [{"refId": "A", "format": "table", "rawSql": "select pending_export from vw_soar_kpis;"}]
+    },
+    {
+      "type": "stat",
+      "title": "Exported Actions",
+      "gridPos": {"x": 12, "y": 0, "w": 4, "h": 4},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [{"refId": "A", "format": "table", "rawSql": "select exported_actions from vw_soar_kpis;"}]
+    },
+    {
+      "type": "stat",
+      "title": "Exports 24h",
+      "gridPos": {"x": 16, "y": 0, "w": 4, "h": 4},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [{"refId": "A", "format": "table", "rawSql": "select exports_24h from vw_soar_kpis;"}]
+    },
+    {
+      "type": "stat",
+      "title": "Total Executions",
+      "gridPos": {"x": 20, "y": 0, "w": 4, "h": 4},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [{"refId": "A", "format": "table", "rawSql": "select total_executions from vw_soar_kpis;"}]
+    },
+    {
+      "type": "table",
+      "title": "SOAR Recommendation Queue",
+      "gridPos": {"x": 0, "y": 4, "w": 24, "h": 10},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "select id, recommendation_type, target_control, indicator_type, indicator_value, severity, confidence, status, created_by, reviewed_by, created_at from vw_soar_recommendation_queue limit 100;"
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "title": "SOAR Execution Queue",
+      "gridPos": {"x": 0, "y": 14, "w": 24, "h": 8},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "select id, action_name, execution_mode, target_control, indicator_type, indicator_value, approval_status, execution_status, output_file, created_at, executed_at from vw_soar_execution_queue limit 100;"
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "title": "Containment Export History",
+      "gridPos": {"x": 0, "y": 22, "w": 24, "h": 8},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "select export_type, target_control, export_file, total_indicators, generated_by, generated_at, status, notes from vw_containment_export_history limit 100;"
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "title": "Recent SOAR Audit",
+      "gridPos": {"x": 0, "y": 30, "w": 24, "h": 8},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "select entity_type, entity_id, action, actor, details, created_at from vw_soar_audit_recent limit 100;"
+        }
+      ]
+    }
+  ]
+}

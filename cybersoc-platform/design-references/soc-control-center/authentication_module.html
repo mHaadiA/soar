@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Authentication & Role-Based Access - SIEM & SOAR Platform</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body { background-color: #111827; color: white; }
+        .card { 
+            border-radius: 8px; 
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        }
+        
+        /* Custom scrollbar styling */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background-color: #374151; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb { background-color: #4b5563; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background-color: #6b7280; }
+        
+        /* Toggle switch for permissions */
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 44px;
+            height: 22px;
+        }
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #374151;
+            transition: .4s;
+            border-radius: 22px;
+        }
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        input:checked + .toggle-slider {
+            background-color: #3b82f6;
+        }
+        input:checked + .toggle-slider:before {
+            transform: translateX(22px);
+        }
+        
+        .audit-log-entry {
+            transition: all 0.3s ease;
+        }
+        .audit-log-entry:hover {
+            background-color: rgba(55, 65, 81, 0.7);
+        }
+        .audit-log-entry.success {
+            border-left: 4px solid #10b981;
+        }
+        .audit-log-entry.warning {
+            border-left: 4px solid #f59e0b;
+        }
+        .audit-log-entry.error {
+            border-left: 4px solid #ef4444;
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+    <div class="container mx-auto px-4 py-6">
+        <div class="flex justify-between items-center mb-6">
+            <div>
+                <h1 class="text-2xl font-bold">Authentication & Role-Based Access Controls</h1>
+                <p class="text-gray-400">Manage user authentication and permissions</p>
+            </div>
+            <div class="flex items-center space-x-3">
+                <span class="text-sm text-gray-400">Last updated: <span id="lastUpdated">12:45:32</span></span>
+                <button class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition">Save Changes</button>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- User Management -->
+            <div class="lg:col-span-1">
+                <div class="card bg-gray-800 p-4 mb-6">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-xl font-semibold">User Management</h2>
+                        <button class="bg-blue-600 text-white text-sm px-3 py-1 rounded hover:bg-blue-700 transition">Add User</button>
+                    </div>
+                    <div class="relative">
+                        <input type="text" placeholder="Search users..." class="bg-gray-900 w-full text-white p-2 pl-8 rounded mb-4">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 absolute top-2 left-2 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                        </svg>
+                    </div>
+                    <div class="space-y-2 max-h-96 overflow-y-auto">
+                        <!-- User Item -->
+                        <div class="bg-gray-900 p-3 rounded flex justify-between items-center">
+                            <div class="flex items-center">
+                                <div class="w-10 h-10 rounded-full bg-blue-800 flex items-center justify-center text-xl font-bold mr-3">
+                                    JD
+                                </div>
+                                <div>
+                                    <h3 class="text-sm font-medium">John Doe</h3>
+                                    <p class="text-xs text-gray-400">Security Analyst</p>
+                                </div>
+                            </div>
+                            <div class="bg-blue-900 text-xs px-2 py-1 rounded">
+                                Analyst
+                            </div>
+                        </div>
+                        
+                        <!-- Active User Item -->
+                        <div class="bg-gray-700 p-3 rounded flex justify-between items-center">
+                            <div class="flex items-center">
+                                <div class="w-10 h-10 rounded-full bg-green-800 flex items-center justify-center text-xl font-bold mr-3">
+                                    AS
+                                </div>
+                                <div>
+                                    <h3 class="text-sm font-medium">Alex Smith</h3>
+                                    <p class="text-xs text-gray-400">SOC Manager</p>
+                                </div>
+                            </div>
+                            <div class="bg-purple-900 text-xs px-2 py-1 rounded">
+                                Admin
+                            </div>
+                        </div>
+                        
+                        <div class="bg-gray-900 p-3 rounded flex justify-between items-center">
+                            <div class="flex items-center">
+                                <div class="w-10 h-10 rounded-full bg-red-800 flex items-center justify-center text-xl font-bold mr-3">
+                                    LW
+                                </div>
+                                <div>
+                                    <h3 class="text-sm font-medium">Lisa Wong</h3>
+                                    <p class="text-xs text-gray-400">Incident Responder</p>
+                                </div>
+                            </div>
+                            <div class="bg-green-900 text-xs px-2 py-1 rounded">
+                                Responder
+                            </div>
+                        </div>
+                        
+                        <div class="bg-gray-900 p-3 rounded flex justify-between items-center">
+                            <div class="flex items-center">
+                                <div class="w-10 h-10 rounded-full bg-yellow-800 flex items-center justify-center text-xl font-bold mr-3">
+                                    MJ
+                                </div>
+                                <div>
+                                    <h3 class="text-sm font-medium">Mark Johnson</h3>
+                                    <p class="text-xs text-gray-400">Security Engineer</p>
+                                </div>
+                            </div>
+                            <div class="bg-blue-900 text-xs px-2 py-1 rounded">
+                                Analyst
+                            </div>
+                        </div>
+                        
+                        <div class="bg-gray-900 p-3 rounded flex justify-between items-center">
+                            <div class="flex items-center">
+                                <div class="w-10 h-10 rounded-full bg-indigo-800 flex items-center justify-center text-xl font-bold mr-3">
+                                    SB
+                                </div>
+                                <div>
+                                    <h3 class="text-sm font-medium">Sarah Brown</h3>
+                                    <p class="text-xs text-gray-400">CISO</p>
+                                </div>
+                            </div>
+                            <div class="bg-purple-900 text-xs px-2 py-1 rounded">
+                                Admin
+                            </div>
+                        </div>
+                        
+                        <div class="bg-gray-900 p-3 rounded flex justify-between items-center">
+                            <div class="flex items-center">
+                                <div class="w-10 h-10 rounded-full bg-green-800 flex items-center justify-center text-xl font-bold mr-3">
+                                    RG
+                                </div>
+                                <div>
+                                    <h3 class="text-sm font-medium">Robert Garcia</h3>
+                                    <p class="text-xs text-gray-400">Threat Hunter</p>
+                                </div>
+                            </div>
+                            <div class="bg-green-900 text-xs px-2 py-1 rounded">
+                                Responder
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Role Management -->
+                <div class="card bg-gray-800 p-4">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-xl font-semibold">Role Management</h2>
+                        <button class="bg-blue-600 text-white text-sm px-3 py-1 rounded hover:bg-blue-700 transition">Add Role</button>
+                    </div>
+                    <div class="space-y-3">
+                        <div class="bg-gray-900 p-3 rounded">
+                            <div class="flex justify-between items-center">
+                                <h3 class="text-sm font-medium">Admin</h3>
+                                <div class="flex space-x-2">
+                                    <button class="text-blue-400 text-xs hover:underline">Edit</button>
+                                    <button class="text-gray-400 text-xs hover:underline">Duplicate</button>
+                                </div>
+                            </div>
+                            <p class="text-xs text-gray-400 mt-1">Full system access with all privileges</p>
+                            <div class="mt-2 text-xs text-gray-300">
+                                <span class="inline-block bg-gray-800 px-2 py-1 rounded mr-1 mb-1">2 users</span>
+                                <span class="inline-block bg-purple-900 px-2 py-1 rounded mr-1 mb-1">All permissions</span>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-gray-900 p-3 rounded">
+                            <div class="flex justify-between items-center">
+                                <h3 class="text-sm font-medium">Analyst</h3>
+                                <div class="flex space-x-2">
+                                    <button class="text-blue-400 text-xs hover:underline">Edit</button>
+                                    <button class="text-gray-400 text-xs hover:underline">Duplicate</button>
+                                </div>
+                            </div>
+                            <p class="text-xs text-gray-400 mt-1">Read access to dashboards and alerts</p>
+                            <div class="mt-2 text-xs text-gray-300">
+                                <span class="inline-block bg-gray-800 px-2 py-1 rounded mr-1 mb-1">2 users</span>
+                                <span class="inline-block bg-blue-900 px-2 py-1 rounded mr-1 mb-1">Limited permissions</span>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-gray-900 p-3 rounded">
+                            <div class="flex justify-between items-center">
+                                <h3 class="text-sm font-medium">Responder</h3>
+                                <div class="flex space-x-2">
+                                    <button class="text-blue-400 text-xs hover:underline">Edit</button>
+                                    <button class="text-gray-400 text-xs hover:underline">Duplicate</button>
+                                </div>
+                            </div>
+                            <p class="text-xs text-gray-400 mt-1">Can view and act on alerts and cases</p>
+                            <div class="mt-2 text-xs text-gray-300">
+                                <span class="inline-block bg-gray-800 px-2 py-1 rounded mr-1 mb-1">2 users</span>
+                                <span class="inline-block bg-green-900 px-2 py-1 rounded mr-1 mb-1">Action permissions</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- User Details and Session Management -->
+            <div class="lg:col-span-2 grid grid-cols-1 gap-6">
+                <!-- User Details -->
+                <div class="card bg-gray-800 p-4">
+                    <div class="flex items-center mb-4">
+                        <div class="w-16 h-16 rounded-full bg-green-800 flex items-center justify-center text-2xl font-bold mr-4">
+                            AS
+                        </div>
+                        <div>
+                            <h2 class="text-xl font-semibold">Alex Smith</h2>
+                            <p class="text-gray-400">SOC Manager • Admin</p>
+                        </div>
+                        <div class="ml-auto flex space-x-2">
+                            <button class="bg-blue-600 text-white text-sm px-3 py-1 rounded hover:bg-blue-700 transition">Edit</button>
+                            <button class="bg-gray-700 text-white text-sm px-3 py-1 rounded hover:bg-gray-600 transition">Reset Password</button>
+                        </div>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                        <div>
+                            <h3 class="text-sm font-medium mb-2">User Details</h3>
+                            <div class="bg-gray-900 p-3 rounded">
+                                <div class="grid grid-cols-2 gap-2 text-sm">
+                                    <div class="text-gray-400">Email</div>
+                                    <div>alex.smith@company.com</div>
+                                    <div class="text-gray-400">Phone</div>
+                                    <div>+1 (555) 123-4567</div>
+                                    <div class="text-gray-400">Department</div>
+                                    <div>Security Operations</div>
+                                    <div class="text-gray-400">Location</div>
+                                    <div>Headquarters - Floor 3</div>
+                                    <div class="text-gray-400">Last login</div>
+                                    <div>Today, 10:42 AM</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            <h3 class="text-sm font-medium mb-2">Access Control</h3>
+                            <div class="bg-gray-900 p-3 rounded">
+                                <div class="flex justify-between items-center mb-2">
+                                    <div class="text-sm">Role</div>
+                                    <select class="bg-gray-800 text-sm p-1 rounded border border-gray-700">
+                                        <option>Admin</option>
+                                        <option>Analyst</option>
+                                        <option>Responder</option>
+                                    </select>
+                                </div>
+                                <div class="flex justify-between items-center mb-2">
+                                    <div class="text-sm">Account status</div>
+                                    <div class="bg-green-900 text-xs px-2 py-1 rounded">
+                                        Active
+                                    </div>
+                                </div>
+                                <div class="flex justify-between items-center mb-2">
+                                    <div class="text-sm">2FA Enabled</div>
+                                    <label class="toggle-switch">
+                                        <input type="checkbox" checked>
+                                        <span class="toggle-slider"></span>
+                                    </label>
+                                </div>
+                                <div class="flex justify-between items-center">
+                                    <div class="text-sm">API Access</div>
+                                    <label class="toggle-switch">
+                                        <input type="checkbox" checked>
+                                        <span class="toggle-slider"></span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Permission Matrix -->
+                    <h3 class="text-sm font-medium mb-2">Permission Matrix</h3>
+                    <div class="bg-gray-900 p-4 rounded">
+                        <div class="grid grid-cols-5 gap-x-2 text-xs font-medium mb-2">
+                            <div>Module/Feature</div>
+                            <div class="text-center">No Access</div>
+                            <div class="text-center">View</div>
+                            <div class="text-center">Modify</div>
+                            <div class="text-center">Full Control</div>
+                        </div>
+                        
+                        <div class="space-y-2">
+                            <div class="grid grid-cols-5 gap-x-2 bg-gray-800 p-2 rounded items-center">
+                                <div class="text-sm">Dashboard</div>
+                                <div class="text-center"><input type="radio" name="dashboard"></div>
+                                <div class="text-center"><input type="radio" name="dashboard"></div>
+                                <div class="text-center"><input type="radio" name="dashboard"></div>
+                                <div class="text-center"><input type="radio" name="dashboard" checked></div>
+                            </div>
+                            <div class="grid grid-cols-5 gap-x-2 bg-gray-800 p-2 rounded items-center">
+                                <div class="text-sm">Alerts</div>
+                                <div class="text-center"><input type="radio" name="alerts"></div>
+                                <div class="text-center"><input type="radio" name="alerts"></div>
+                                <div class="text-center"><input type="radio" name="alerts"></div>
+                                <div class="text-center"><input type="radio" name="alerts" checked></div>
+                            </div>
+                            <div class="grid grid-cols-5 gap-x-2 bg-gray-800 p-2 rounded items-center">
+                                <div class="text-sm">Cases</div>
+                                <div class="text-center"><input type="radio" name="cases"></div>
+                                <div class="text-center"><input type="radio" name="cases"></div>
+                                <div class="text-center"><input type="radio" name="cases"></div>
+                                <div class="text-center"><input type="radio" name="cases" checked></div>
+                            </div>
+                            <div class="grid grid-cols-5 gap-x-2 bg-gray-800 p-2 rounded items-center">
+                                <div class="text-sm">Reports</div>
+                                <div class="text-center"><input type="radio" name="reports"></div>
+                                <div class="text-center"><input type="radio" name="reports"></div>
+                                <div class="text-center"><input type="radio" name="reports"></div>
+                                <div class="text-center"><input type="radio" name="reports" checked></div>
+                            </div>
+                            <div class="grid grid-cols-5 gap-x-2 bg-gray-800 p-2 rounded items-center">
+                                <div class="text-sm">Integrations</div>
+                                <div class="text-center"><input type="radio" name="integrations"></div>
+                                <div class="text-center"><input type="radio" name="integrations"></div>
+                                <div class="text-center"><input type="radio" name="integrations"></div>
+                                <div class="text-center"><input type="radio" name="integrations" checked></div>
+                            </div>
+                            <div class="grid grid-cols-5 gap-x-2 bg-gray-800 p-2 rounded items-center">
+                                <div class="text-sm">User Management</div>
+                                <div class="text-center"><input type="radio" name="user_management"></div>
+                                <div class="text-center"><input type="radio" name="user_management"></div>
+                                <div class="text-center"><input type="radio" name="user_management"></div>
+                                <div class="text-center"><input type="radio" name="user_management" checked></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Active Sessions & Audit Log -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Active Sessions -->
+                    <div class="card bg-gray-800 p-4">
+                        <h2 class="text-xl font-semibold mb-4">Active Sessions</h2>
+                        <div class="space-y-3">
+                            <div class="bg-gray-900 p-3 rounded">
+                                <div class="flex justify-between">
+                                    <div>
+                                        <div class="flex items-center">
+                                            <div class="w-2 h-2 rounded-full bg-green-500 mr-2"></div>
+                                            <h3 class="text-sm font-medium">Current session</h3>
+                                        </div>
+                                        <p class="text-xs text-gray-400 mt-1">Chrome • Windows 10</p>
+                                        <p class="text-xs text-gray-400">192.168.1.45 • New York, USA</p>
+                                    </div>
+                                    <button class="text-xs text-gray-400 hover:text-red-400">Terminate</button>
+                                </div>
+                            </div>
+                            
+                            <div class="bg-gray-900 p-3 rounded">
+                                <div class="flex justify-between">
+                                    <div>
+                                        <h3 class="text-sm font-medium">Mobile app session</h3>
+                                        <p class="text-xs text-gray-400 mt-1">iPhone 13 • iOS 17</p>
+                                        <p class="text-xs text-gray-400">Cellular network • New York, USA</p>
+                                    </div>
+                                    <button class="text-xs text-red-400">Terminate</button>
+                                </div>
+                            </div>
+                            
+                            <div class="bg-gray-900 p-3 rounded">
+                                <div class="flex justify-between">
+                                    <div>
+                                        <h3 class="text-sm font-medium">API session</h3>
+                                        <p class="text-xs text-gray-400 mt-1">Automation script</p>
+                                        <p class="text-xs text-gray-400">Internal network • 10.1.5.23</p>
+                                    </div>
+                                    <button class="text-xs text-red-400">Terminate</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mt-4 flex justify-end">
+                            <button class="bg-red-600 text-white text-sm px-3 py-1 rounded hover:bg-red-700 transition">
+                                Terminate All Other Sessions
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Audit Log -->
+                    <div class="card bg-gray-800 p-4">
+                        <h2 class="text-xl font-semibold mb-4">Audit Log</h2>
+                        <div class="space-y-2 max-h-96 overflow-y-auto">
+                            <div class="audit-log-entry success bg-gray-900 p-3 rounded">
+                                <div class="text-sm">Successful login</div>
+                                <div class="text-xs text-gray-400 mt-1">Today, 10:42 AM</div>
+                                <div class="text-xs text-gray-400">Chrome • Windows 10 • 192.168.1.45</div>
+                            </div>
+                            
+                            <div class="audit-log-entry success bg-gray-900 p-3 rounded">
+                                <div class="text-sm">Modified alert rule [APT-Detection-Rule]</div>
+                                <div class="text-xs text-gray-400 mt-1">Yesterday, 3:27 PM</div>
+                                <div class="text-xs text-gray-400">Chrome • Windows 10 • 192.168.1.45</div>
+                            </div>
+                            
+                            <div class="audit-log-entry success bg-gray-900 p-3 rounded">
+                                <div class="text-sm">Created new playbook [Ransomware-Response]</div>
+                                <div class="text-xs text-gray-400 mt-1">Yesterday, 2:15 PM</div>
+                                <div class="text-xs text-gray-400">Chrome • Windows 10 • 192.168.1.45</div>
+                            </div>
+                            
+                            <div class="audit-log-entry warning bg-gray-900 p-3 rounded">
+                                <div class="text-sm">Failed login attempt</div>
+                                <div class="text-xs text-gray-400 mt-1">June 28, 2025, 8:32 PM</div>
+                                <div class="text-xs text-gray-400">Mobile app • iOS • 73.24.156.89</div>
+                            </div>
+                            
+                            <div class="audit-log-entry success bg-gray-900 p-3 rounded">
+                                <div class="text-sm">Added API key [AUTOMATION-KEY-1]</div>
+                                <div class="text-xs text-gray-400 mt-1">June 27, 2025, 11:03 AM</div>
+                                <div class="text-xs text-gray-400">Chrome • Windows 10 • 192.168.1.45</div>
+                            </div>
+                        </div>
+                        <div class="mt-4 text-center">
+                            <button class="text-blue-400 hover:underline text-sm">View Full Audit Log</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Update last updated time
+            setInterval(() => {
+                document.getElementById('lastUpdated').textContent = new Date().toLocaleTimeString();
+            }, 10000);
+        });
+    </script>
+</body>
+</html>

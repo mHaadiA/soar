@@ -1,0 +1,12 @@
+[Unit]
+Description=CyberSOC Wazuh Syslog DNAT
+After=docker.service network-online.target
+Requires=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/reapply-wazuh-syslog-dnat.sh
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

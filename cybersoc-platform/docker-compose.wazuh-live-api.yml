@@ -1,0 +1,34 @@
+services:
+  wazuh-live-api:
+    image: cybersoc-platform-backend
+    container_name: cybersoc-wazuh-live-api
+    restart: unless-stopped
+    working_dir: /app
+    command: ["node", "/app/server.js"]
+    healthcheck:
+      disable: true
+    environment:
+      PORT: "8099"
+      INDEXER_CONFIG: "/config/opensearch_dashboards.yml"
+      WAZUH_CONFIG: "/config/wazuh.yml"
+      WAZUH_API_URL: "${WAZUH_API_URL:-https://cybersoc-wazuh-manager-1:55000}"
+      WAZUH_API_USER: "${WAZUH_API_USER:-wazuh-wui}"
+      WAZUH_API_USERNAME: "${WAZUH_API_USER:-wazuh-wui}"
+      WAZUH_API_PASSWORD: "${WAZUH_API_PASSWORD:-wazuh-wui}"
+      WAZUH_API_VERIFY_SSL: "${WAZUH_API_VERIFY_SSL:-false}"
+      INDEXER_URL: "${WAZUH_INDEXER_URL:-https://cybersoc-platform-wazuh-indexer-1:9200}"
+      DASHBOARD_HEALTH_URL: "${WAZUH_DASHBOARD_HEALTH_URL:-https://cybersoc-wazuh-dashboard-1:5601/}"
+      WAZUH_DASHBOARD_URL: "${WAZUH_UI_URL:-https://127.0.0.1:5601}"
+      GRAFANA_URL: "${GRAFANA_URL:-http://127.0.0.1:3000/}"
+      EXISTING_UI_URL: "${EXISTING_UI_URL:-https://127.0.0.1/}"
+    volumes:
+      - ./wazuh-live-api:/app:ro
+      - ./wazuh-dashboard-config/opensearch_dashboards.yml:/config/opensearch_dashboards.yml:ro
+      - ./wazuh-dashboard-config/wazuh/wazuh.yml:/config/wazuh.yml:ro
+    networks:
+      - cybersoc_network
+
+networks:
+  cybersoc_network:
+    external: true
+    name: cybersoc-platform_cybersoc-network

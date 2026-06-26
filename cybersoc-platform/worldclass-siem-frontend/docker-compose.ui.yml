@@ -1,0 +1,18 @@
+version: '3.8'
+
+services:
+  siemsoar-ui:
+    build:
+      context: .
+      dockerfile: Dockerfile.prod
+    container_name: siemsoar-worldclass-ui
+    ports:
+      - "3002:80"
+    restart: unless-stopped
+    networks:
+      - siemsoar-network
+
+networks:
+  siemsoar-network:
+    external: true
+    name: cybersoc-platform_cybersoc-network

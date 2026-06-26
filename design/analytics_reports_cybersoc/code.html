@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>CyberSOC - Executive Analytics</title>
+<!-- Material Symbols -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .icon-fill {
+            font-variation-settings: 'FILL' 1;
+        }
+    </style>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-secondary": "#2b3138",
+                        "tertiary-container": "#da9600",
+                        "on-tertiary-container": "#4f3400",
+                        "on-surface": "#e0e2ea",
+                        "surface": "#101419",
+                        "on-error": "#690005",
+                        "secondary-container": "#41474f",
+                        "surface-variant": "#32353b",
+                        "error": "#ffb4ab",
+                        "surface-container-low": "#181c21",
+                        "outline-variant": "#414752",
+                        "surface-dim": "#101419",
+                        "secondary-fixed": "#dde3ec",
+                        "on-surface-variant": "#c0c7d4",
+                        "surface-tint": "#a2c9ff",
+                        "on-secondary-fixed": "#161c23",
+                        "tertiary-fixed": "#ffddaf",
+                        "surface-bright": "#36393f",
+                        "on-primary": "#00315c",
+                        "on-background": "#e0e2ea",
+                        "on-tertiary": "#432c00",
+                        "outline": "#8b919d",
+                        "on-error-container": "#ffdad6",
+                        "primary-container": "#58a6ff",
+                        "surface-container-lowest": "#0b0e14",
+                        "tertiary-fixed-dim": "#ffba42",
+                        "on-primary-container": "#003a6b",
+                        "inverse-surface": "#e0e2ea",
+                        "inverse-primary": "#0060aa",
+                        "on-secondary-fixed-variant": "#41474f",
+                        "background": "#101419",
+                        "on-tertiary-fixed": "#281800",
+                        "primary": "#a2c9ff",
+                        "on-secondary-container": "#b0b5be",
+                        "primary-fixed-dim": "#a2c9ff",
+                        "on-tertiary-fixed-variant": "#614000",
+                        "on-primary-fixed-variant": "#004882",
+                        "secondary-fixed-dim": "#c1c7d0",
+                        "inverse-on-surface": "#2d3136",
+                        "tertiary": "#ffba42",
+                        "primary-fixed": "#d3e4ff",
+                        "secondary": "#c1c7d0",
+                        "on-primary-fixed": "#001c38",
+                        "surface-container": "#1c2025",
+                        "surface-container-highest": "#32353b",
+                        "surface-container-high": "#272a30",
+                        "error-container": "#93000a"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "md": "16px",
+                        "margin-mobile": "16px",
+                        "xl": "40px",
+                        "lg": "24px",
+                        "margin-desktop": "24px",
+                        "sm": "8px",
+                        "xs": "4px",
+                        "gutter": "16px",
+                        "base": "4px"
+                    },
+                    "fontFamily": {
+                        "headline-sm": ["Inter", "sans-serif"],
+                        "body-sm": ["Inter", "sans-serif"],
+                        "body-lg": ["Inter", "sans-serif"],
+                        "display-lg": ["Inter", "sans-serif"],
+                        "headline-md": ["Inter", "sans-serif"],
+                        "label-bold": ["Inter", "sans-serif"],
+                        "body-md": ["Inter", "sans-serif"],
+                        "code-md": ["JetBrains Mono", "monospace"]
+                    },
+                    "fontSize": {
+                        "headline-sm": ["18px", { "lineHeight": "24px", "fontWeight": "600" }],
+                        "body-sm": ["12px", { "lineHeight": "18px", "fontWeight": "400" }],
+                        "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+                        "display-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+                        "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+                        "label-bold": ["12px", { "lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "600" }],
+                        "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+                        "code-md": ["13px", { "lineHeight": "20px", "fontWeight": "400" }]
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-surface-container-lowest text-on-surface font-body-md antialiased overflow-x-hidden">
+<!-- TopNavBar -->
+<header class="bg-surface-container dark:bg-surface-container border-b border-outline-variant flex justify-between items-center h-14 pl-[256px] pr-6 w-full fixed top-0 z-40">
+<div class="flex items-center gap-lg">
+<!-- Search Bar: on_left -->
+<div class="relative w-64 hidden md:block">
+<span class="material-symbols-outlined absolute left-sm top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">search</span>
+<input class="w-full bg-surface dark:bg-surface border border-outline-variant rounded py-1 pl-8 pr-3 text-on-surface font-body-sm text-body-sm focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-colors" placeholder="Search resources..." type="text"/>
+</div>
+</div>
+<div class="flex items-center gap-md">
+<!-- Secondary Action -->
+<button class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary transition-all px-3 py-1 rounded border border-outline-variant hover:border-primary">
+                Global Workspace
+            </button>
+<!-- Trailing Icons -->
+<div class="flex items-center gap-xs">
+<button class="p-2 rounded hover:bg-surface-variant text-on-surface-variant hover:text-primary transition-all cursor-pointer active:opacity-80">
+<span class="material-symbols-outlined text-[20px]">health_and_safety</span>
+</button>
+<button class="p-2 rounded hover:bg-surface-variant text-on-surface-variant hover:text-primary transition-all cursor-pointer active:opacity-80">
+<span class="material-symbols-outlined text-[20px]">notifications</span>
+</button>
+<button class="p-2 rounded hover:bg-surface-variant text-on-surface-variant hover:text-primary transition-all cursor-pointer active:opacity-80">
+<span class="material-symbols-outlined text-[20px]">apps</span>
+</button>
+</div>
+<div class="w-px h-6 bg-outline-variant mx-1"></div>
+<button class="w-8 h-8 rounded-full bg-surface-variant border border-outline-variant overflow-hidden flex-shrink-0 cursor-pointer">
+<img alt="Analyst Profile" class="w-full h-full object-cover" data-alt="A professional headshot of a cybersecurity analyst in a dimly lit, high-tech operations center. The analyst is wearing a dark corporate polo shirt. Subtle blue light reflects on their face from multiple monitors. The overall tone is serious, focused, and secure, fitting an enterprise corporate environment." src="https://lh3.googleusercontent.com/aida-public/AB6AXuD5iLrG8ru9jHVOQvRSvy63DL-wbiUF2mgHkKA287Yzkk30tR4X1PkgA2Lc38RAO3_Xj5iLdmg_w3Oz65vNFhLhzSPpWb-mEnDDFzqePF6N3E4ybN-y-LWrfkcSky_uyDFOouKE5WWdN59eyEHUiOXrXwArgEGc25q72m2S1qh1TDiiovLZLvP5xeLc0jTrE-A66WvRtk_wxbajKBUbozjtJNA576Sjmpo3MIwRnumXt4cN7Mk7MpOW25YDs2CZp0FDLiMymWUfinOT"/>
+</button>
+</div>
+</header>
+<!-- SideNavBar -->
+<nav class="bg-surface dark:bg-surface border-r border-outline-variant docked left-0 h-full w-[240px] flex flex-col fixed left-0 top-0 z-50">
+<!-- Brand/Header -->
+<div class="h-14 flex items-center px-4 border-b border-outline-variant flex-shrink-0">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded bg-primary/10 flex items-center justify-center border border-primary/20">
+<span class="material-symbols-outlined text-primary text-[20px] icon-fill">shield</span>
+</div>
+<div>
+<h1 class="font-headline-sm text-headline-sm font-bold text-primary leading-tight">CyberSOC</h1>
+<p class="font-body-sm text-body-sm text-on-surface-variant text-[10px] uppercase tracking-wider">Enterprise MSSP</p>
+</div>
+</div>
+</div>
+<!-- Navigation Links -->
+<div class="flex-1 overflow-y-auto py-4 flex flex-col gap-1 px-2 font-label-bold text-label-bold">
+<a class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:bg-surface-variant hover:text-on-surface transition-colors duration-200" href="#">
+<span class="material-symbols-outlined text-[18px]">dashboard</span>
+                Mission Control
+            </a>
+<a class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:bg-surface-variant hover:text-on-surface transition-colors duration-200" href="#">
+<span class="material-symbols-outlined text-[18px]">security</span>
+                Incidents
+            </a>
+<a class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:bg-surface-variant hover:text-on-surface transition-colors duration-200" href="#">
+<span class="material-symbols-outlined text-[18px]">folder_open</span>
+                Cases
+            </a>
+<a class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:bg-surface-variant hover:text-on-surface transition-colors duration-200" href="#">
+<span class="material-symbols-outlined text-[18px]">biotech</span>
+                Threat Intel
+            </a>
+<a class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:bg-surface-variant hover:text-on-surface transition-colors duration-200" href="#">
+<span class="material-symbols-outlined text-[18px]">inventory_2</span>
+                Assets
+            </a>
+<a class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:bg-surface-variant hover:text-on-surface transition-colors duration-200" href="#">
+<span class="material-symbols-outlined text-[18px]">bolt</span>
+                SOAR
+            </a>
+<!-- Active Tab: Analytics -->
+<a class="flex items-center gap-3 px-3 py-2 rounded text-primary bg-secondary-container/50 border-r-2 border-primary transition-colors duration-200" href="#">
+<span class="material-symbols-outlined text-[18px] icon-fill">analytics</span>
+                Analytics
+            </a>
+<a class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:bg-surface-variant hover:text-on-surface transition-colors duration-200" href="#">
+<span class="material-symbols-outlined text-[18px]">assessment</span>
+                Reports
+            </a>
+<a class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:bg-surface-variant hover:text-on-surface transition-colors duration-200" href="#">
+<span class="material-symbols-outlined text-[18px]">groups</span>
+                Customers
+            </a>
+<a class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:bg-surface-variant hover:text-on-surface transition-colors duration-200" href="#">
+<span class="material-symbols-outlined text-[18px]">extension</span>
+                Integrations
+            </a>
+</div>
+<!-- Bottom Settings -->
+<div class="p-2 border-t border-outline-variant font-label-bold text-label-bold">
+<a class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:bg-surface-variant hover:text-on-surface transition-colors duration-200" href="#">
+<span class="material-symbols-outlined text-[18px]">settings</span>
+                Settings
+            </a>
+</div>
+</nav>
+<!-- Main Content Canvas -->
+<main class="ml-[240px] mt-14 p-lg min-h-screen">
+<!-- Page Header -->
+<div class="flex justify-between items-end mb-lg">
+<div>
+<h2 class="font-display-lg text-display-lg text-on-surface m-0">Executive Analytics</h2>
+<p class="font-body-md text-body-md text-on-surface-variant mt-1">Global security posture and operational performance overview.</p>
+</div>
+<div class="flex gap-sm">
+<div class="bg-surface border border-outline-variant rounded px-3 py-1.5 flex items-center gap-2 cursor-pointer hover:border-primary transition-colors">
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant">calendar_today</span>
+<span class="font-body-sm text-body-sm">Last 30 Days</span>
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant">arrow_drop_down</span>
+</div>
+<button class="bg-primary-container text-on-primary-container hover:bg-primary font-label-bold text-label-bold px-4 py-1.5 rounded transition-colors flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px]">download</span>
+                    Export PDF
+                </button>
+</div>
+</div>
+<!-- Dashboard Grid -->
+<div class="grid grid-cols-12 gap-lg">
+<!-- MTTD Card -->
+<div class="col-span-12 md:col-span-3 bg-surface border border-outline-variant rounded-lg p-md flex flex-col justify-between">
+<div class="flex justify-between items-start mb-4">
+<h3 class="font-label-bold text-label-bold text-on-surface-variant uppercase tracking-widest">Mean Time to Detect (MTTD)</h3>
+<span class="material-symbols-outlined text-outline text-[20px]">radar</span>
+</div>
+<div class="flex items-end gap-3">
+<span class="font-display-lg text-display-lg text-on-surface leading-none">12<span class="text-headline-md text-on-surface-variant ml-1">m</span></span>
+<div class="flex items-center text-primary mb-1">
+<span class="material-symbols-outlined text-[16px]">arrow_downward</span>
+<span class="font-label-bold text-label-bold">14% vs prev</span>
+</div>
+</div>
+<div class="mt-4 h-8 w-full flex items-end gap-1 opacity-60">
+<div class="w-1/6 bg-surface-variant h-full rounded-t-sm"></div>
+<div class="w-1/6 bg-surface-variant h-4/5 rounded-t-sm"></div>
+<div class="w-1/6 bg-surface-variant h-5/6 rounded-t-sm"></div>
+<div class="w-1/6 bg-surface-variant h-3/5 rounded-t-sm"></div>
+<div class="w-1/6 bg-primary h-2/5 rounded-t-sm"></div>
+<div class="w-1/6 bg-primary h-1/4 rounded-t-sm"></div>
+</div>
+</div>
+<!-- MTTR Card -->
+<div class="col-span-12 md:col-span-3 bg-surface border border-outline-variant rounded-lg p-md flex flex-col justify-between">
+<div class="flex justify-between items-start mb-4">
+<h3 class="font-label-bold text-label-bold text-on-surface-variant uppercase tracking-widest">Mean Time to Respond (MTTR)</h3>
+<span class="material-symbols-outlined text-outline text-[20px]">timer</span>
+</div>
+<div class="flex items-end gap-3">
+<span class="font-display-lg text-display-lg text-on-surface leading-none">45<span class="text-headline-md text-on-surface-variant ml-1">m</span></span>
+<div class="flex items-center text-error mb-1">
+<span class="material-symbols-outlined text-[16px]">arrow_upward</span>
+<span class="font-label-bold text-label-bold">8% vs prev</span>
+</div>
+</div>
+<div class="mt-4 h-8 w-full flex items-end gap-1 opacity-60">
+<div class="w-1/6 bg-surface-variant h-1/2 rounded-t-sm"></div>
+<div class="w-1/6 bg-surface-variant h-2/5 rounded-t-sm"></div>
+<div class="w-1/6 bg-surface-variant h-1/2 rounded-t-sm"></div>
+<div class="w-1/6 bg-surface-variant h-3/5 rounded-t-sm"></div>
+<div class="w-1/6 bg-error h-4/5 rounded-t-sm"></div>
+<div class="w-1/6 bg-error h-full rounded-t-sm"></div>
+</div>
+</div>
+<!-- Alert Volume Stacked Bar Chart -->
+<div class="col-span-12 md:col-span-6 bg-surface border border-outline-variant rounded-lg p-md">
+<div class="flex justify-between items-center mb-6">
+<h3 class="font-label-bold text-label-bold text-on-surface-variant uppercase tracking-widest">Alert Volume by Severity</h3>
+<div class="flex gap-3 font-body-sm text-body-sm">
+<div class="flex items-center gap-1"><div class="w-2 h-2 rounded-full bg-error"></div>Critical</div>
+<div class="flex items-center gap-1"><div class="w-2 h-2 rounded-full bg-tertiary"></div>High</div>
+<div class="flex items-center gap-1"><div class="w-2 h-2 rounded-full bg-primary"></div>Medium</div>
+</div>
+</div>
+<!-- Chart Area Mockup -->
+<div class="h-32 flex items-end gap-2 border-b border-surface-variant pb-2 relative">
+<!-- Y Axis Labels -->
+<div class="absolute left-0 top-0 bottom-0 flex flex-col justify-between text-[10px] text-outline font-code-md pb-2 -ml-6">
+<span>1k</span>
+<span>500</span>
+<span>0</span>
+</div>
+<!-- Bars -->
+<div class="flex-1 flex flex-col justify-end h-[80%] ml-4 group relative">
+<div class="w-full bg-error h-[10%] rounded-t-sm border-b border-surface"></div>
+<div class="w-full bg-tertiary h-[30%] border-b border-surface"></div>
+<div class="w-full bg-primary h-[60%] rounded-b-sm"></div>
+</div>
+<div class="flex-1 flex flex-col justify-end h-[65%] group relative">
+<div class="w-full bg-error h-[5%] rounded-t-sm border-b border-surface"></div>
+<div class="w-full bg-tertiary h-[25%] border-b border-surface"></div>
+<div class="w-full bg-primary h-[70%] rounded-b-sm"></div>
+</div>
+<div class="flex-1 flex flex-col justify-end h-[95%] group relative">
+<div class="w-full bg-error h-[20%] rounded-t-sm border-b border-surface"></div>
+<div class="w-full bg-tertiary h-[40%] border-b border-surface"></div>
+<div class="w-full bg-primary h-[40%] rounded-b-sm"></div>
+</div>
+<div class="flex-1 flex flex-col justify-end h-[50%] group relative">
+<div class="w-full bg-error h-[0%] rounded-t-sm border-b border-surface"></div>
+<div class="w-full bg-tertiary h-[20%] border-b border-surface"></div>
+<div class="w-full bg-primary h-[80%] rounded-b-sm"></div>
+</div>
+<div class="flex-1 flex flex-col justify-end h-[70%] group relative">
+<div class="w-full bg-error h-[15%] rounded-t-sm border-b border-surface"></div>
+<div class="w-full bg-tertiary h-[30%] border-b border-surface"></div>
+<div class="w-full bg-primary h-[55%] rounded-b-sm"></div>
+</div>
+</div>
+<!-- X Axis Labels -->
+<div class="flex justify-between mt-2 ml-4 text-[10px] text-outline font-code-md">
+<span class="flex-1 text-center">Mon</span>
+<span class="flex-1 text-center">Tue</span>
+<span class="flex-1 text-center">Wed</span>
+<span class="flex-1 text-center">Thu</span>
+<span class="flex-1 text-center">Fri</span>
+</div>
+</div>
+<!-- Global Threat Map -->
+<div class="col-span-12 md:col-span-8 bg-surface border border-outline-variant rounded-lg p-md flex flex-col">
+<h3 class="font-label-bold text-label-bold text-on-surface-variant uppercase tracking-widest mb-4">Active Threat Origins</h3>
+<div class="flex-1 bg-surface-container-lowest rounded border border-surface-variant relative overflow-hidden min-h-[300px]">
+<!-- Map Placeholder Image -->
+<img alt="Global Threat Map" class="w-full h-full object-cover opacity-60 mix-blend-screen" data-alt="A dark, high-contrast, minimalist vector-style map of the world. The map landmasses are rendered in a deep charcoal gray against an almost black background. Bright, glowing neon red and blue dots and connecting sweeping arcs illustrate digital cyber attack vectors originating from various continents. The visual style is strictly professional, akin to a high-end data visualization dashboard in a dark-mode enterprise application." data-location="World" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCV4J0pHVDGEkZ3fENjVSu9ZSTB7YnFOZo5EA2qmmQf6D0FI5KKcgfDr_ufreTaHZuxri34CfieV7nEGn9UbnZl2EJhUVYRcfyd98ixUWEtZjgBeX-j_3uvy04he0CoBCaW_iieM3XhwUdo9ImXkYhcqA9_LiLwyInGVZkT5_ScUTT6wIaZ331XxPUpAtHpDFbyWxoMudwjal-R4BLLpvj7t29CznWWeHIwjuABS1uU4N5ui4okZ3YvjfA3VGqpzfAfwGQyZ1ZHTeJl"/>
+<!-- Overlay Metrics on Map -->
+<div class="absolute bottom-4 right-4 bg-surface/80 backdrop-blur border border-outline-variant rounded p-3">
+<div class="font-label-bold text-label-bold text-on-surface-variant mb-1">Top Vector</div>
+<div class="font-body-lg text-body-lg text-error flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px]">public</span>
+                            DDoS Amplification
+                        </div>
+</div>
+</div>
+</div>
+<!-- Top 5 At-Risk Tenants -->
+<div class="col-span-12 md:col-span-4 bg-surface border border-outline-variant rounded-lg p-md flex flex-col">
+<h3 class="font-label-bold text-label-bold text-on-surface-variant uppercase tracking-widest mb-4">Top At-Risk Tenants</h3>
+<div class="flex flex-col gap-4 flex-1 justify-center">
+<div class="w-full">
+<div class="flex justify-between font-body-sm text-body-sm mb-1">
+<span class="text-on-surface truncate pr-2">GlobalFin Corp</span>
+<span class="font-code-md text-error">92/100</span>
+</div>
+<div class="w-full bg-surface-variant h-2 rounded-full overflow-hidden">
+<div class="bg-error h-full rounded-full" style="width: 92%"></div>
+</div>
+</div>
+<div class="w-full">
+<div class="flex justify-between font-body-sm text-body-sm mb-1">
+<span class="text-on-surface truncate pr-2">AeroDynamics LLC</span>
+<span class="font-code-md text-tertiary">78/100</span>
+</div>
+<div class="w-full bg-surface-variant h-2 rounded-full overflow-hidden">
+<div class="bg-tertiary h-full rounded-full" style="width: 78%"></div>
+</div>
+</div>
+<div class="w-full">
+<div class="flex justify-between font-body-sm text-body-sm mb-1">
+<span class="text-on-surface truncate pr-2">MediHealth Systems</span>
+<span class="font-code-md text-tertiary">71/100</span>
+</div>
+<div class="w-full bg-surface-variant h-2 rounded-full overflow-hidden">
+<div class="bg-tertiary h-full rounded-full" style="width: 71%"></div>
+</div>
+</div>
+<div class="w-full">
+<div class="flex justify-between font-body-sm text-body-sm mb-1">
+<span class="text-on-surface truncate pr-2">TechStart Inc</span>
+<span class="font-code-md text-primary">45/100</span>
+</div>
+<div class="w-full bg-surface-variant h-2 rounded-full overflow-hidden">
+<div class="bg-primary h-full rounded-full" style="width: 45%"></div>
+</div>
+</div>
+<div class="w-full">
+<div class="flex justify-between font-body-sm text-body-sm mb-1">
+<span class="text-on-surface truncate pr-2">LogisticsHub</span>
+<span class="font-code-md text-primary">38/100</span>
+</div>
+<div class="w-full bg-surface-variant h-2 rounded-full overflow-hidden">
+<div class="bg-primary h-full rounded-full" style="width: 38%"></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+</body></html>

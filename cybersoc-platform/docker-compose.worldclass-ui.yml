@@ -1,0 +1,8 @@
+services:
+  frontend:
+    volumes:
+      - ./frontend-worldclass-ui/index.html:/usr/share/nginx/html/index.html:ro
+      - ./frontend-worldclass-ui/data:/usr/share/nginx/html/cybersoc-data:ro
+      - ./frontend-worldclass-ui/assets:/usr/share/nginx/html/assets:ro
+      - ./frontend-worldclass-ui/cybersoc-classic:/usr/share/nginx/html/cybersoc-classic:ro
+      - ./frontend-worldclass-ui/cybersoc-management:/usr/share/nginx/html/cybersoc-management:ro

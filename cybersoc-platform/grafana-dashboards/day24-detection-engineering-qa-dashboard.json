@@ -1,0 +1,111 @@
+{
+  "uid": "cybersoc-day24-detection-engineering-qa",
+  "title": "CyberSOC Day 24 Detection Engineering QA and MITRE Coverage",
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "60s",
+  "panels": [
+    {
+      "type": "stat",
+      "title": "Enabled Test Cases",
+      "gridPos": {"x": 0, "y": 0, "w": 3, "h": 4},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [{"refId": "A", "format": "table", "rawSql": "select enabled_test_cases from vw_day24_detection_qa_score;"}]
+    },
+    {
+      "type": "stat",
+      "title": "Latest Passed",
+      "gridPos": {"x": 3, "y": 0, "w": 3, "h": 4},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [{"refId": "A", "format": "table", "rawSql": "select latest_passed_tests from vw_day24_detection_qa_score;"}]
+    },
+    {
+      "type": "stat",
+      "title": "Latest Failed",
+      "gridPos": {"x": 6, "y": 0, "w": 3, "h": 4},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [{"refId": "A", "format": "table", "rawSql": "select latest_failed_tests from vw_day24_detection_qa_score;"}]
+    },
+    {
+      "type": "stat",
+      "title": "Warnings",
+      "gridPos": {"x": 9, "y": 0, "w": 3, "h": 4},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [{"refId": "A", "format": "table", "rawSql": "select latest_warning_tests from vw_day24_detection_qa_score;"}]
+    },
+    {
+      "type": "stat",
+      "title": "MITRE Items",
+      "gridPos": {"x": 12, "y": 0, "w": 3, "h": 4},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [{"refId": "A", "format": "table", "rawSql": "select mitre_coverage_items from vw_day24_detection_qa_score;"}]
+    },
+    {
+      "type": "stat",
+      "title": "Unmapped MITRE",
+      "gridPos": {"x": 15, "y": 0, "w": 3, "h": 4},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [{"refId": "A", "format": "table", "rawSql": "select unmapped_mitre_items from vw_day24_detection_qa_score;"}]
+    },
+    {
+      "type": "stat",
+      "title": "Open QA Findings",
+      "gridPos": {"x": 18, "y": 0, "w": 6, "h": 4},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [{"refId": "A", "format": "table", "rawSql": "select open_qa_findings from vw_day24_detection_qa_score;"}]
+    },
+    {
+      "type": "table",
+      "title": "Latest Synthetic Test Results",
+      "gridPos": {"x": 0, "y": 4, "w": 24, "h": 10},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "select test_case_id, rule_id, expected_alert_title, expected_severity, synthetic_source_ip, matched_alert_count, result_status, result_summary from vw_detection_qa_latest_results;"
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "title": "Detection Test Case Status",
+      "gridPos": {"x": 0, "y": 14, "w": 24, "h": 8},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "select id, test_name, rule_id, expected_alert_title, mitre_tactic, mitre_technique, enabled, latest_result_status, matched_alert_count, executed_at from vw_detection_qa_testcase_status;"
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "title": "MITRE Coverage Detail",
+      "gridPos": {"x": 0, "y": 22, "w": 24, "h": 8},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "select mitre_tactic, mitre_technique, rule_count, alert_count_24h, alert_count_7d, last_alert_at, coverage_status from vw_mitre_coverage_detail;"
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "title": "Detection QA Findings Queue",
+      "gridPos": {"x": 0, "y": 30, "w": 24, "h": 8},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "select id, finding_area, finding_title, rule_id, severity, finding_status, owner_team, target_date, timeline_status, recommendation from vw_detection_qa_findings_queue;"
+        }
+      ]
+    }
+  ]
+}

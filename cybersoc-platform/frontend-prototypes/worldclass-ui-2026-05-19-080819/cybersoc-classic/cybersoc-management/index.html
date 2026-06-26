@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>CyberSOC Management Center</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    :root {
+      --bg: #050817;
+      --panel: #0e1325;
+      --panel2: #101a2f;
+      --border: rgba(123, 164, 255, .18);
+      --text: #eef5ff;
+      --muted: #9aa8c7;
+      --cyan: #2fe7ff;
+      --green: #38d996;
+      --amber: #ffd166;
+      --red: #ff647c;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, Segoe UI, Arial, sans-serif;
+      background: radial-gradient(circle at top right, rgba(0, 194, 255, .12), transparent 34%), var(--bg);
+      color: var(--text);
+    }
+    .shell { max-width: 1440px; margin: 0 auto; padding: 28px; }
+    .hero {
+      border: 1px solid var(--border);
+      background: linear-gradient(135deg, rgba(14, 19, 37, .96), rgba(4, 22, 45, .96));
+      border-radius: 24px;
+      padding: 28px;
+      box-shadow: 0 28px 90px rgba(0,0,0,.35);
+    }
+    .eyebrow { color: var(--cyan); letter-spacing: .32em; font-size: 11px; text-transform: uppercase; }
+    h1 { margin: 12px 0 8px; font-size: 34px; }
+    .muted { color: var(--muted); }
+    .actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 20px; }
+    .btn {
+      border: 1px solid var(--border);
+      background: #11182d;
+      color: var(--text);
+      padding: 11px 14px;
+      border-radius: 12px;
+      text-decoration: none;
+      font-size: 14px;
+    }
+    .btn.primary { background: linear-gradient(135deg, #13bfe8, #2fe7ff); color: #00101a; font-weight: 700; }
+    .grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px; margin-top: 18px; }
+    .card {
+      grid-column: span 4;
+      border: 1px solid var(--border);
+      background: rgba(14, 19, 37, .92);
+      border-radius: 18px;
+      padding: 18px;
+      min-height: 160px;
+    }
+    .wide { grid-column: span 12; }
+    .card h2 { margin: 0 0 8px; font-size: 18px; }
+    .tag {
+      display: inline-block;
+      border: 1px solid rgba(47,231,255,.25);
+      color: var(--cyan);
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      margin-bottom: 10px;
+    }
+    .metrics { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; margin-top: 12px; }
+    .metric { background: rgba(255,255,255,.035); border: 1px solid rgba(255,255,255,.07); border-radius: 12px; padding: 10px; }
+    .metric .name { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .08em; }
+    .metric .value { margin-top: 5px; font-size: 20px; font-weight: 800; overflow-wrap: anywhere; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 10px; }
+    th, td { border-bottom: 1px solid rgba(255,255,255,.08); padding: 8px; text-align: left; vertical-align: top; }
+    th { color: var(--cyan); font-weight: 700; background: rgba(47,231,255,.04); }
+    td { color: #dbe7ff; max-width: 280px; overflow-wrap: anywhere; }
+    .status-ok { color: var(--green); }
+    .status-warn { color: var(--amber); }
+    .status-bad { color: var(--red); }
+    .section-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+    .small { font-size: 12px; }
+    @media (max-width: 1000px) {
+      .card { grid-column: span 12; }
+      .metrics { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <section class="hero">
+      <div class="eyebrow">CyberSOC Command Center</div>
+      <h1>Management Center</h1>
+      <p class="muted">
+        Consolidated frontend view for Day 20-29: go-live operations, steady-state SOC, governance,
+        rollout, detection QA, data quality, compliance, executive pack, DR resilience, and performance capacity.
+      </p>
+      <div class="actions">
+        <a class="btn primary" href="/">Back to CyberSOC App</a>
+        <a class="btn" id="grafanaHome" target="_blank">Open Grafana</a>
+        <button class="btn" onclick="location.reload()">Refresh</button>
+      </div>
+      <p class="muted small" id="generatedAt">Loading...</p>
+    </section>
+
+    <div class="grid" id="summaryGrid"></div>
+    <div class="grid" id="sectionsGrid"></div>
+  </div>
+
+  <script>
+    const DATA_URL = "/cybersoc-data/scorecards.json?v=" + Date.now();
+
+    function esc(value) {
+      return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function displayValue(value) {
+      if (value === null || value === undefined) return "-";
+      if (typeof value === "boolean") return value ? "Yes" : "No";
+      if (typeof value === "number") return Number.isInteger(value) ? value : value.toFixed(2);
+      if (typeof value === "object") return JSON.stringify(value).slice(0, 180);
+      return String(value).slice(0, 180);
+    }
+
+    function metricEntries(score) {
+      if (!score || typeof score !== "object") return [];
+      return Object.entries(score)
+        .filter(([k, v]) => !String(k).startsWith("_") && typeof v !== "object")
+        .slice(0, 8);
+    }
+
+    function statusClass(section) {
+      const s = JSON.stringify(section.score || {}).toLowerCase();
+      if (s.includes("failed") || s.includes("attention") || s.includes("overdue") || s.includes("breach")) return "status-bad";
+      if (s.includes("warning") || s.includes("watch") || s.includes("partial")) return "status-warn";
+      return "status-ok";
+    }
+
+    function grafanaUrl(base, uid) {
+      const host = location.hostname || "10.50.35.186";
+      if (!uid) return "http://" + host + ":3002";
+      return "http://" + host + ":3002/d/" + encodeURIComponent(uid);
+    }
+
+    function renderTable(rows) {
+      if (!Array.isArray(rows) || rows.length === 0) {
+        return '<p class="muted small">No row data available.</p>';
+      }
+
+      const first = rows[0] || {};
+      const keys = Object.keys(first).slice(0, 8);
+
+      if (keys.includes("_missing")) {
+        return '<p class="status-warn small">Missing view: ' + esc(first.view || "unknown") + '</p>';
+      }
+
+      if (keys.includes("_error")) {
+        return '<p class="status-bad small">View error: ' + esc(first._error || "unknown") + '</p>';
+      }
+
+      const head = keys.map(k => "<th>" + esc(k) + "</th>").join("");
+      const body = rows.slice(0, 8).map(row => {
+        return "<tr>" + keys.map(k => "<td>" + esc(displayValue(row[k])) + "</td>").join("") + "</tr>";
+      }).join("");
+
+      return "<table><thead><tr>" + head + "</tr></thead><tbody>" + body + "</tbody></table>";
+    }
+
+    function renderSection(section, data) {
+      const metrics = metricEntries(section.score);
+      const metricHtml = metrics.length
+        ? '<div class="metrics">' + metrics.map(([k, v]) => `
+            <div class="metric">
+              <div class="name">${esc(k)}</div>
+              <div class="value">${esc(displayValue(v))}</div>
+            </div>
+          `).join("") + '</div>'
+        : '<p class="muted small">No scorecard values available.</p>';
+
+      return `
+        <article class="card wide" id="${esc(section.id)}">
+          <span class="tag">${esc(section.module || section.id)}</span>
+          <h2>${esc(section.title)}</h2>
+          <p class="muted small">
+            Score view: ${esc(section.score_view || "-")} | Detail view: ${esc(section.rows_view || "-")}
+          </p>
+          ${metricHtml}
+          <div class="section-actions">
+            <a class="btn small" target="_blank" href="${grafanaUrl(data.grafana_base_url, section.grafana_uid)}">Open Grafana Dashboard</a>
+            <a class="btn small" href="#top" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;">Top</a>
+          </div>
+          ${renderTable(section.rows)}
+        </article>
+      `;
+    }
+
+    async function init() {
+      const res = await fetch(DATA_URL, { cache: "no-store" });
+      const data = await res.json();
+
+      document.getElementById("generatedAt").textContent =
+        "Generated: " + (data.generated_at || "unknown");
+
+      document.getElementById("grafanaHome").href =
+        "http://" + (location.hostname || "10.50.35.186") + ":3002";
+
+      const sections = (data.sections || []).sort((a, b) => (a.order || 0) - (b.order || 0));
+
+      const summary = document.getElementById("summaryGrid");
+      summary.innerHTML = sections.map(section => {
+        const cls = statusClass(section);
+        const metrics = metricEntries(section.score);
+        const mainMetric = metrics[0] ? displayValue(metrics[0][1]) : "Open";
+        const mainName = metrics[0] ? metrics[0][0] : section.module;
+        return `
+          <article class="card">
+            <span class="tag">${esc(section.module)}</span>
+            <h2>${esc(section.title.replace("CyberSOC ", ""))}</h2>
+            <div class="metric">
+              <div class="name">${esc(mainName)}</div>
+              <div class="value ${cls}">${esc(mainMetric)}</div>
+            </div>
+            <div class="section-actions">
+              <a class="btn small" href="#${esc(section.id)}">Details</a>
+              <a class="btn small" target="_blank" href="${grafanaUrl(data.grafana_base_url, section.grafana_uid)}">Grafana</a>
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      document.getElementById("sectionsGrid").innerHTML =
+        sections.map(section => renderSection(section, data)).join("");
+    }
+
+    init().catch(err => {
+      document.getElementById("generatedAt").innerHTML =
+        '<span class="status-bad">Failed to load UI scorecards: ' + esc(err.message) + '</span>';
+    });
+  </script>
+</body>
+</html>

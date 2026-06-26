@@ -1,0 +1,17 @@
+apiVersion: 1
+
+datasources:
+  - name: CyberSOC Postgres
+    uid: cybersoc-postgres
+    type: postgres
+    access: proxy
+    url: postgres:5432
+    user: cybersoc
+    secureJsonData:
+      password: cybersoc_password
+    jsonData:
+      database: cybersoc_db
+      sslmode: disable
+      postgresVersion: 1500
+      timescaledb: false
+    editable: true

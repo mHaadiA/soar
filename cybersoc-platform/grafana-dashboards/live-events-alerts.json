@@ -1,0 +1,36 @@
+{
+  "uid": "cybersoc-live-events-alerts",
+  "title": "CyberSOC Live Events and Alerts",
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "10s",
+  "panels": [
+    {
+      "type": "table",
+      "title": "Recent Threat Events",
+      "gridPos": {"x": 0, "y": 0, "w": 24, "h": 10},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "select timestamp, severity, type, source, destination, description from vw_recent_events;"
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "title": "Recent Alerts",
+      "gridPos": {"x": 0, "y": 10, "w": 24, "h": 10},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "select created_at, title, severity, status, source, description from vw_recent_alerts;"
+        }
+      ]
+    }
+  ]
+}

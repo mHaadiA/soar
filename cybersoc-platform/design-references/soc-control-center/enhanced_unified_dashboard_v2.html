@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enhanced Unified SIEM & SOAR Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body { 
+            background-color: #111827; 
+            color: white;
+        }
+        
+        .card { 
+            border-radius: 8px; 
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .pulse { animation: pulse-animation 2s infinite; }
+        
+        @keyframes pulse-animation { 
+            0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); } 
+            70% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); } 
+            100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); } 
+        }
+        
+        .live-indicator {
+            animation: blink 1s infinite;
+        }
+        
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0.3; }
+        }
+        
+        .scrolling-alerts {
+            animation: scroll-left 30s linear infinite;
+        }
+        
+        @keyframes scroll-left {
+            0% { transform: translateX(100%); }
+            100% { transform: translateX(-100%); }
+        }
+    </style>
+</head>
+<body>
+    <div class="min-h-screen">
+        <!-- Header -->
+        <header class="bg-gray-900 px-4 py-3 flex items-center justify-between shadow-md sticky top-0 z-50">
+            <div class="flex items-center space-x-2">
+                <div class="p-1 rounded-full bg-blue-600">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                    </svg>
+                </div>
+                <span class="font-bold">SIEM & SOAR Platform</span>
+                <div class="flex items-center ml-4">
+                    <div class="w-2 h-2 bg-green-500 rounded-full live-indicator mr-1"></div>
+                    <span class="text-xs text-green-400">LIVE DATA</span>
+                </div>
+            </div>
+            <div class="flex items-center space-x-4">
+                <div class="text-sm">
+                    <span class="text-gray-400">Last updated:</span>
+                    <span id="lastUpdated">Just now</span>
+                </div>
+                <button id="refreshBtn" class="bg-blue-600 hover:bg-blue-700 px-3 py-1.5 rounded-md flex items-center text-sm">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                    </svg>
+                    Refresh
+                </button>
+            </div>
+        </header>
+        
+        <!-- Live Alert Feed -->
+        <div class="bg-red-900 bg-opacity-40 border-b border-red-800">
+            <div class="container mx-auto px-4 py-2 overflow-hidden">
+                <div id="alertFeed" class="scrolling-alerts whitespace-nowrap">
+                    <span class="px-2 font-medium">🚨 LIVE ALERTS:</span>
+                    <span class="text-gray-200">Loading live security alerts...</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="container mx-auto px-4 py-4">
+            <!-- Real-time Statistics -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+                <div class="card bg-gray-800 p-3">
+                    <div class="flex justify-between">
+                        <div>
+                            <div class="text-gray-400 text-sm">Total Events</div>
+                            <div id="totalEvents" class="text-2xl font-bold mt-1">-</div>
+                            <div class="text-xs text-gray-500 mt-1">Loading...</div>
+                        </div>
+                        <div class="p-2 bg-blue-900 bg-opacity-50 text-blue-400 rounded">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2-2V7a2 2 0 012-2h2a2 2 0 002 2v2a2 2 0 002 2h2a2 2 0 002-2V7a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 00-2 2h-2a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2v-2a2 2 0 00-2-2h-2a2 2 0 00-2-2V9a2 2 0 012-2h2a2 2 0 012 2v2" />
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card bg-gray-800 p-3">
+                    <div class="flex justify-between">
+                        <div>
+                            <div class="text-gray-400 text-sm">Active Alerts</div>
+                            <div id="activeAlerts" class="text-2xl font-bold mt-1 text-red-400">-</div>
+                            <div class="text-xs text-gray-500 mt-1">Loading...</div>
+                        </div>
+                        <div class="p-2 bg-red-900 bg-opacity-50 text-red-400 rounded">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card bg-gray-800 p-3">
+                    <div class="flex justify-between">
+                        <div>
+                            <div class="text-gray-400 text-sm">Threats Blocked</div>
+                            <div id="threatsBlocked" class="text-2xl font-bold mt-1 text-green-400">-</div>
+                            <div class="text-xs text-gray-500 mt-1">Loading...</div>
+                        </div>
+                        <div class="p-2 bg-green-900 bg-opacity-50 text-green-400 rounded">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card bg-gray-800 p-3">
+                    <div class="flex justify-between">
+                        <div>
+                            <div class="text-gray-400 text-sm">System Health</div>
+                            <div id="systemHealth" class="text-2xl font-bold mt-1 text-blue-400">-</div>
+                            <div class="text-xs text-gray-500 mt-1">Loading...</div>
+                        </div>
+                        <div class="p-2 bg-purple-900 bg-opacity-50 text-purple-400 rounded">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Live Data Sections -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+                <!-- Recent Security Events -->
+                <div class="card bg-gray-800 p-4">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-lg font-semibold">🚨 Live Security Events</h2>
+                        <div class="flex items-center">
+                            <div class="w-2 h-2 bg-green-500 rounded-full live-indicator mr-1"></div>
+                            <span class="text-xs text-green-400">LIVE</span>
+                        </div>
+                    </div>
+                    <div id="eventsList" class="space-y-2 max-h-80 overflow-y-auto">
+                        <div class="text-center text-gray-400 py-4">Loading live events...</div>
+                    </div>
+                </div>
+                
+                <!-- Active Alerts -->
+                <div class="card bg-gray-800 p-4">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-lg font-semibold">⚠️ Active Alerts</h2>
+                        <div class="flex items-center">
+                            <div class="w-2 h-2 bg-red-500 rounded-full live-indicator mr-1"></div>
+                            <span class="text-xs text-red-400">LIVE</span>
+                        </div>
+                    </div>
+                    <div id="alertsList" class="space-y-2 max-h-80 overflow-y-auto">
+                        <div class="text-center text-gray-400 py-4">Loading live alerts...</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- SOAR Playbooks -->
+            <div class="card bg-gray-800 p-4 mb-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-lg font-semibold">🤖 SOAR Automation Playbooks</h2>
+                    <div class="flex items-center">
+                        <div class="w-2 h-2 bg-blue-500 rounded-full live-indicator mr-1"></div>
+                        <span class="text-xs text-blue-400">LIVE</span>
+                    </div>
+                </div>
+                <div id="playbooksList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <div class="text-center text-gray-400 py-4">Loading playbooks...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // SIEM/SOAR API Integration
+        class SiemAPI {
+            constructor() {
+                this.detectEndpoints();
+                this.retryCount = 3;
+                this.retryDelay = 2000;
+            }
+            
+            detectEndpoints() {
+                const currentHost = window.location.hostname;
+                this.endpoints = [
+                    { siem: `http://localhost:3001`, soar: `http://localhost:3002` },
+                    { siem: `http://${currentHost}:3001`, soar: `http://${currentHost}:3002` },
+                    { siem: `http://10.50.79.85:3001`, soar: `http://10.50.79.85:3002` }
+                ];
+                this.currentEndpoint = this.endpoints[0];
+            }
+            
+            async makeRequest(url, options = {}) {
+                for (let i = 0; i < this.retryCount; i++) {
+                    try {
+                        const response = await fetch(url, {
+                            ...options,
+                            headers: { 'Content-Type': 'application/json', ...options.headers }
+                        });
+                        
+                        if (!response.ok) throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                        return await response.json();
+                    } catch (error) {
+                        console.warn(`Request failed (attempt ${i + 1}):`, error);
+                        if (i < this.retryCount - 1) {
+                            await this.sleep(this.retryDelay);
+                            if (i < this.endpoints.length - 1) {
+                                this.currentEndpoint = this.endpoints[i + 1];
+                            }
+                        } else {
+                            throw error;
+                        }
+                    }
+                }
+            }
+            
+            sleep(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
+            
+            async getStats() { return this.makeRequest(`${this.currentEndpoint.siem}/stats`); }
+            async getEvents(limit = 10) { return this.makeRequest(`${this.currentEndpoint.siem}/events?limit=${limit}`); }
+            async getAlerts(limit = 10) { return this.makeRequest(`${this.currentEndpoint.siem}/alerts?limit=${limit}`); }
+            async getPlaybooks() { return this.makeRequest(`${this.currentEndpoint.soar}/playbooks`); }
+            async executePlaybook(playbookId, context = {}) {
+                return this.makeRequest(`${this.currentEndpoint.soar}/execute/${playbookId}`, {
+                    method: 'POST',
+                    body: JSON.stringify({ context })
+                });
+            }
+        }
+        
+        // Real-time data manager
+        class RealTimeDataManager {
+            constructor(api) {
+                this.api = api;
+                this.subscribers = new Map();
+                this.updateInterval = 5000;
+                this.isRunning = false;
+            }
+            
+            subscribe(dataType, callback) {
+                if (!this.subscribers.has(dataType)) {
+                    this.subscribers.set(dataType, []);
+                }
+                this.subscribers.get(dataType).push(callback);
+            }
+            
+            async notifySubscribers(dataType, data) {
+                if (this.subscribers.has(dataType)) {
+                    this.subscribers.get(dataType).forEach(callback => {
+                        try { callback(data); } catch (error) { console.error(`Error in subscriber callback for ${dataType}:`, error); }
+                    });
+                }
+            }
+            
+            start() {
+                if (this.isRunning) return;
+                this.isRunning = true;
+                this.updateLoop();
+            }
+            
+            async updateLoop() {
+                while (this.isRunning) {
+                    try {
+                        const [stats, events, alerts, playbooks] = await Promise.all([
+                            this.api.getStats().catch(() => null),
+                            this.api.getEvents(20).catch(() => []),
+                            this.api.getAlerts(20).catch(() => []),
+                            this.api.getPlaybooks().catch(() => {})
+                        ]);
+                        
+                        if (stats) await this.notifySubscribers('stats', stats);
+                        await this.notifySubscribers('events', events);
+                        await this.notifySubscribers('alerts', alerts);
+                        await this.notifySubscribers('playbooks', playbooks);
+                        
+                    } catch (error) {
+                        console.error('Error in update loop:', error);
+                    }
+                    
+                    await this.api.sleep(this.updateInterval);
+                }
+            }
+        }
+        
+        // Global instances
+        const siemAPI = new SiemAPI();
+        const realTimeManager = new RealTimeDataManager(siemAPI);
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeDashboard();
+            realTimeManager.start();
+        });
+        
+        function initializeDashboard() {
+            realTimeManager.subscribe('stats', updateStats);
+            realTimeManager.subscribe('events', updateEvents);
+            realTimeManager.subscribe('alerts', updateAlerts);
+            realTimeManager.subscribe('playbooks', updatePlaybooks);
+            
+            document.getElementById('refreshBtn').addEventListener('click', forceRefresh);
+            setInterval(updateTimestamp, 1000);
+        }
+        
+        function updateStats(stats) {
+            if (!stats) return;
+            
+            document.getElementById('totalEvents').textContent = stats.totalEvents || 0;
+            document.getElementById('activeAlerts').textContent = stats.activeAlerts || 0;
+            document.getElementById('threatsBlocked').textContent = stats.threatsBlocked || 0;
+            document.getElementById('systemHealth').textContent = (stats.systemHealth || 0).toFixed(1) + '%';
+        }
+        
+        function updateEvents(events) {
+            const eventsList = document.getElementById('eventsList');
+            
+            if (!events || events.length === 0) {
+                eventsList.innerHTML = '<div class="text-center text-gray-400 py-4">No events found</div>';
+                return;
+            }
+            
+            eventsList.innerHTML = events.slice(0, 10).map(event => `
+                <div class="bg-gray-900 bg-opacity-50 p-3 rounded-lg border-l-4 ${getSeverityBorderColor(event.severity)}">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <div class="font-medium">${event.event_type.replace('_', ' ').toUpperCase()}</div>
+                            <div class="text-sm text-gray-300 mt-1">${event.description}</div>
+                            <div class="text-xs text-gray-400 mt-1">
+                                ${event.source_ip} → ${event.destination_ip}
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-xs text-gray-400">${formatTimestamp(event.timestamp)}</div>
+                            <div class="text-xs px-2 py-1 rounded-full mt-1 ${getSeverityClass(event.severity)}">
+                                ${event.severity.toUpperCase()}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+            
+            updateAlertFeed(events);
+        }
+        
+        function updateAlerts(alerts) {
+            const alertsList = document.getElementById('alertsList');
+            
+            if (!alerts || alerts.length === 0) {
+                alertsList.innerHTML = '<div class="text-center text-gray-400 py-4">No alerts found</div>';
+                return;
+            }
+            
+            alertsList.innerHTML = alerts.slice(0, 10).map(alert => `
+                <div class="bg-gray-900 bg-opacity-50 p-3 rounded-lg border-l-4 ${getSeverityBorderColor(alert.severity)}">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <div class="font-medium">${alert.title}</div>
+                            <div class="text-sm text-gray-300 mt-1">${alert.description}</div>
+                            <div class="text-xs text-gray-400 mt-1">
+                                Type: ${alert.alert_type.replace('_', ' ').toUpperCase()}
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-xs text-gray-400">${formatTimestamp(alert.timestamp)}</div>
+                            <div class="text-xs px-2 py-1 rounded-full mt-1 ${getSeverityClass(alert.severity)}">
+                                ${alert.severity.toUpperCase()}
+                            </div>
+                            <div class="text-xs px-2 py-1 rounded-full mt-1 ${getStatusClass(alert.status)}">
+                                ${alert.status.toUpperCase()}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        function updatePlaybooks(playbooks) {
+            const playbooksList = document.getElementById('playbooksList');
+            
+            if (!playbooks || Object.keys(playbooks).length === 0) {
+                playbooksList.innerHTML = '<div class="text-center text-gray-400 py-4">No playbooks found</div>';
+                return;
+            }
+            
+            playbooksList.innerHTML = Object.entries(playbooks).map(([id, playbook]) => `
+                <div class="bg-gray-900 bg-opacity-50 p-4 rounded-lg">
+                    <div class="font-medium mb-2">${playbook.name}</div>
+                    <div class="text-sm text-gray-300 mb-3">${playbook.description}</div>
+                    <div class="text-xs text-gray-400 mb-3">
+                        Actions: ${playbook.actions.length} | 
+                        Triggers: ${playbook.triggers.join(', ')}
+                    </div>
+                    <button onclick="executePlaybook('${id}')" 
+                            class="w-full bg-blue-600 hover:bg-blue-700 text-white py-2 px-4 rounded text-sm">
+                        Execute Playbook
+                    </button>
+                </div>
+            `).join('');
+        }
+        
+        function updateAlertFeed(events) {
+            const alertFeed = document.getElementById('alertFeed');
+            
+            if (!events || events.length === 0) return;
+            
+            const criticalEvents = events.filter(e => e.severity === 'critical' || e.severity === 'high');
+            
+            if (criticalEvents.length > 0) {
+                const alertText = criticalEvents.map(event => 
+                    `🚨 ${event.event_type.replace('_', ' ').toUpperCase()}: ${event.description}`
+                ).join(' | ');
+                
+                alertFeed.innerHTML = `
+                    <span class="px-2 font-medium">🚨 LIVE ALERTS:</span>
+                    <span class="text-gray-200">${alertText}</span>
+                `;
+            }
+        }
+        
+        async function executePlaybook(playbookId) {
+            try {
+                const result = await siemAPI.executePlaybook(playbookId, {
+                    source_ip: '192.168.1.100',
+                    triggered_by: 'manual_dashboard_execution',
+                    timestamp: new Date().toISOString()
+                });
+                
+                alert(`✅ Playbook executed successfully!\n\nExecution ID: ${result.id}\nActions completed: ${result.actions_executed}/${result.total_actions}\nStatus: ${result.status}`);
+                
+                setTimeout(forceRefresh, 2000);
+                
+            } catch (error) {
+                alert(`❌ Error executing playbook: ${error.message}`);
+                console.error('Playbook execution error:', error);
+            }
+        }
+        
+        async function forceRefresh() {
+            const refreshBtn = document.getElementById('refreshBtn');
+            refreshBtn.disabled = true;
+            refreshBtn.innerHTML = '<svg class="animate-spin h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="m4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>Refreshing...';
+            
+            try {
+                const [stats, events, alerts, playbooks] = await Promise.all([
+                    siemAPI.getStats(),
+                    siemAPI.getEvents(20),
+                    siemAPI.getAlerts(20),
+                    siemAPI.getPlaybooks()
+                ]);
+                
+                updateStats(stats);
+                updateEvents(events);
+                updateAlerts(alerts);
+                updatePlaybooks(playbooks);
+                
+            } catch (error) {
+                console.error('Refresh error:', error);
+            } finally {
+                refreshBtn.disabled = false;
+                refreshBtn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>Refresh';
+            }
+        }
+        
+        function updateTimestamp() {
+            document.getElementById('lastUpdated').textContent = new Date().toLocaleTimeString();
+        }
+        
+        function formatTimestamp(timestamp) {
+            return new Date(timestamp).toLocaleString();
+        }
+        
+        function getSeverityClass(severity) {
+            switch (severity.toLowerCase()) {
+                case 'critical': return 'bg-red-900 text-red-200';
+                case 'high': return 'bg-orange-900 text-orange-200';
+                case 'medium': return 'bg-yellow-900 text-yellow-200';
+                case 'low': return 'bg-green-900 text-green-200';
+                default: return 'bg-gray-700 text-gray-300';
+            }
+        }
+        
+        function getSeverityBorderColor(severity) {
+            switch (severity.toLowerCase()) {
+                case 'critical': return 'border-red-500';
+                case 'high': return 'border-orange-500';
+                case 'medium': return 'border-yellow-500';
+                case 'low': return 'border-green-500';
+                default: return 'border-gray-500';
+            }
+        }
+        
+        function getStatusClass(status) {
+            switch (status.toLowerCase()) {
+                case 'active': return 'bg-red-900 text-red-200';
+                case 'resolved': return 'bg-green-900 text-green-200';
+                case 'investigating': return 'bg-blue-900 text-blue-200';
+                default: return 'bg-gray-700 text-gray-300';
+            }
+        }
+    </script>
+</body>
+</html>

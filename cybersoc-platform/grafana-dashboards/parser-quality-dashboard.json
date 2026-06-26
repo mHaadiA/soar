@@ -1,0 +1,75 @@
+{
+  "uid": "cybersoc-parser-quality",
+  "title": "CyberSOC Parser Quality and Source Enrichment",
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "30s",
+  "panels": [
+    {
+      "type": "table",
+      "title": "Parser Quality Summary",
+      "gridPos": {"x": 0, "y": 0, "w": 24, "h": 8},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "select vendor, product, source_type, parser_name, parser_version, events_24h, avg_parser_quality, with_src_ip, with_dst_ip, with_action, with_device, with_parsed_fields, last_seen from vw_parser_quality_summary;"
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "title": "Fortinet Event Summary",
+      "gridPos": {"x": 0, "y": 8, "w": 24, "h": 8},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "select device_name, device_id, action, service, normalized_type, severity, events, unique_sources, unique_destinations, last_seen from vw_fortinet_event_summary limit 50;"
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "title": "WAF Event Summary",
+      "gridPos": {"x": 0, "y": 16, "w": 24, "h": 8},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "select attack_type, action, waf_rule_id, severity, events, unique_sources, unique_urls, last_seen from vw_waf_event_summary limit 50;"
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "title": "Top Talkers 24h",
+      "gridPos": {"x": 0, "y": 24, "w": 12, "h": 8},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "select src_ip, events, unique_destinations, critical_events, high_events, last_seen from vw_top_talkers_24h limit 25;"
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "title": "Top Targets 24h",
+      "gridPos": {"x": 12, "y": 24, "w": 12, "h": 8},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "select dst_ip, events, unique_sources, critical_events, high_events, last_seen from vw_top_targets_24h limit 25;"
+        }
+      ]
+    }
+  ]
+}

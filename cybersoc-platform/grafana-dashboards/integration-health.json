@@ -1,0 +1,75 @@
+{
+  "uid": "cybersoc-integration-health",
+  "title": "CyberSOC Integration Health",
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "30s",
+  "panels": [
+    {
+      "type": "stat",
+      "title": "Total Integrations",
+      "gridPos": {"x": 0, "y": 0, "w": 6, "h": 4},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "select integrations from vw_soc_overview;"
+        }
+      ]
+    },
+    {
+      "type": "stat",
+      "title": "Connected Integrations",
+      "gridPos": {"x": 6, "y": 0, "w": 6, "h": 4},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "select connected_integrations from vw_soc_overview;"
+        }
+      ]
+    },
+    {
+      "type": "stat",
+      "title": "Events Last Hour",
+      "gridPos": {"x": 12, "y": 0, "w": 6, "h": 4},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "select events_last_hour from vw_soc_overview;"
+        }
+      ]
+    },
+    {
+      "type": "stat",
+      "title": "Open Alerts",
+      "gridPos": {"x": 18, "y": 0, "w": 6, "h": 4},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "select open_alerts from vw_soc_overview;"
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "title": "Integration Status",
+      "gridPos": {"x": 0, "y": 4, "w": 24, "h": 10},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "select name, type, vendor, status, events_received, health_score, last_sync, updated_at from vw_integration_health;"
+        }
+      ]
+    }
+  ]
+}

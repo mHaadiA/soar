@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIEM & SOAR Automation & Playbooks</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #111827; color: white; }
+        .card { border-radius: 8px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); }
+        .playbook-card:hover { transform: translateY(-4px); transition: all 0.3s ease; }
+        .node { fill: #4B5563; stroke: #9CA3AF; stroke-width: 2px; }
+        .node.action { fill: #1F2937; stroke: #3B82F6; }
+        .node.decision { fill: #1F2937; stroke: #F59E0B; }
+        .node.end { fill: #1F2937; stroke: #10B981; }
+        .arrow { stroke: #9CA3AF; stroke-width: 2px; }
+    </style>
+</head>
+<body>
+    <div class="container mx-auto px-4 py-8">
+        <div class="flex justify-between items-center mb-6">
+            <h1 class="text-3xl font-bold text-blue-400">SOAR Automation & Playbooks</h1>
+            <div class="flex space-x-4">
+                <button class="bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded-md flex items-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                    </svg>
+                    Create New Playbook
+                </button>
+            </div>
+        </div>
+        
+        <!-- Automation Stats -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+            <div class="bg-gray-800 p-4 rounded-lg flex items-center">
+                <div class="rounded-full bg-blue-900 p-3 mr-3">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                    </svg>
+                </div>
+                <div>
+                    <div class="text-gray-400 text-sm">Active Playbooks</div>
+                    <div class="text-2xl font-bold">24</div>
+                    <div class="text-green-400 text-sm">+3 this month</div>
+                </div>
+            </div>
+            
+            <div class="bg-gray-800 p-4 rounded-lg flex items-center">
+                <div class="rounded-full bg-green-900 p-3 mr-3">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-green-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5M7.188 2.239l.777 2.897M5.136 7.965l-2.898-.777M13.95 4.05l-2.122 2.122m-5.657 5.656l-2.12 2.122" />
+                    </svg>
+                </div>
+                <div>
+                    <div class="text-gray-400 text-sm">Auto-Response Rate</div>
+                    <div class="text-2xl font-bold">76%</div>
+                    <div class="text-green-400 text-sm">+12% from last quarter</div>
+                </div>
+            </div>
+            
+            <div class="bg-gray-800 p-4 rounded-lg flex items-center">
+                <div class="rounded-full bg-yellow-900 p-3 mr-3">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-yellow-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                </div>
+                <div>
+                    <div class="text-gray-400 text-sm">Avg. Response Time</div>
+                    <div class="text-2xl font-bold">72s</div>
+                    <div class="text-green-400 text-sm">-25s from last month</div>
+                </div>
+            </div>
+            
+            <div class="bg-gray-800 p-4 rounded-lg flex items-center">
+                <div class="rounded-full bg-purple-900 p-3 mr-3">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-purple-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                </div>
+                <div>
+                    <div class="text-gray-400 text-sm">Playbook Success Rate</div>
+                    <div class="text-2xl font-bold">93%</div>
+                    <div class="text-green-400 text-sm">+5% from last month</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Top Playbooks -->
+        <div class="bg-gray-800 p-6 rounded-lg mb-6">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-xl font-semibold">Top Playbooks</h2>
+                <div class="flex items-center space-x-2">
+                    <select class="bg-gray-700 text-white px-3 py-1.5 rounded-md text-sm border border-gray-600">
+                        <option>Sort by Usage</option>
+                        <option>Sort by Success Rate</option>
+                        <option>Sort by Response Time</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <!-- Phishing Response Playbook -->
+                <div class="bg-gray-700 p-4 rounded-lg playbook-card hover:bg-gray-700/80 cursor-pointer">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="font-medium">Phishing Response</div>
+                        <span class="px-2 py-1 bg-blue-900/50 text-blue-300 rounded-full text-xs">Email Security</span>
+                    </div>
+                    <p class="text-sm text-gray-400 mb-4">Automates phishing email analysis, containment, and user notification</p>
+                    <div class="flex justify-between text-xs text-gray-500">
+                        <div>Usage: <span class="text-white">432</span></div>
+                        <div>Success: <span class="text-green-400">96%</span></div>
+                        <div>Avg. Time: <span class="text-white">45s</span></div>
+                    </div>
+                </div>
+                
+                <!-- Ransomware Response Playbook -->
+                <div class="bg-gray-700 p-4 rounded-lg playbook-card hover:bg-gray-700/80 cursor-pointer">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="font-medium">Ransomware Response</div>
+                        <span class="px-2 py-1 bg-red-900/50 text-red-300 rounded-full text-xs">Endpoint Security</span>
+                    </div>
+                    <p class="text-sm text-gray-400 mb-4">Isolates infected endpoints, blocks IOCs, and initiates recovery</p>
+                    <div class="flex justify-between text-xs text-gray-500">
+                        <div>Usage: <span class="text-white">87</span></div>
+                        <div>Success: <span class="text-green-400">92%</span></div>
+                        <div>Avg. Time: <span class="text-white">63s</span></div>
+                    </div>
+                </div>
+                
+                <!-- Brute Force Detection Playbook -->
+                <div class="bg-gray-700 p-4 rounded-lg playbook-card hover:bg-gray-700/80 cursor-pointer">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="font-medium">Brute Force Detection</div>
+                        <span class="px-2 py-1 bg-yellow-900/50 text-yellow-300 rounded-full text-xs">Access Control</span>
+                    </div>
+                    <p class="text-sm text-gray-400 mb-4">Blocks suspicious IPs, enforces MFA, and notifies security team</p>
+                    <div class="flex justify-between text-xs text-gray-500">
+                        <div>Usage: <span class="text-white">325</span></div>
+                        <div>Success: <span class="text-green-400">94%</span></div>
+                        <div>Avg. Time: <span class="text-white">38s</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Playbook Visualization -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+            <!-- Playbook Workflow -->
+            <div class="bg-gray-800 p-6 rounded-lg">
+                <h3 class="text-lg font-semibold mb-4">Phishing Response Workflow</h3>
+                <div class="bg-gray-900 rounded-lg p-4 h-96 overflow-auto">
+                    <!-- SVG Workflow Diagram -->
+                    <svg width="100%" height="400" xmlns="http://www.w3.org/2000/svg">
+                        <!-- Start Node -->
+                        <circle cx="200" cy="50" r="20" class="node" />
+                        <text x="200" y="55" text-anchor="middle" font-size="12" fill="white">Start</text>
+                        
+                        <!-- Email Analysis -->
+                        <rect x="150" y="100" width="100" height="50" rx="5" class="node action" />
+                        <text x="200" y="130" text-anchor="middle" font-size="12" fill="white">Email Analysis</text>
+                        <line x1="200" y1="70" x2="200" y2="100" class="arrow" marker-end="url(#arrowhead)" />
+                        
+                        <!-- Decision: Malicious? -->
+                        <polygon points="200,180 250,220 200,260 150,220" class="node decision" />
+                        <text x="200" y="223" text-anchor="middle" font-size="12" fill="white">Malicious?</text>
+                        <line x1="200" y1="150" x2="200" y2="180" class="arrow" marker-end="url(#arrowhead)" />
+                        
+                        <!-- Yes branch -->
+                        <rect x="50" y="280" width="100" height="50" rx="5" class="node action" />
+                        <text x="100" y="305" text-anchor="middle" font-size="12" fill="white">Quarantine</text>
+                        <text x="100" y="320" text-anchor="middle" font-size="12" fill="white">Email</text>
+                        <line x1="150" y1="220" x2="100" y2="280" class="arrow" marker-end="url(#arrowhead)" />
+                        <text x="110" y="255" text-anchor="middle" font-size="12" fill="white">Yes</text>
+                        
+                        <!-- No branch -->
+                        <rect x="250" y="280" width="100" height="50" rx="5" class="node action" />
+                        <text x="300" y="305" text-anchor="middle" font-size="12" fill="white">Mark as</text>
+                        <text x="300" y="320" text-anchor="middle" font-size="12" fill="white">Safe</text>
+                        <line x1="250" y1="220" x2="300" y2="280" class="arrow" marker-end="url(#arrowhead)" />
+                        <text x="290" y="255" text-anchor="middle" font-size="12" fill="white">No</text>
+                        
+                        <!-- Block Sender -->
+                        <rect x="50" y="360" width="100" height="50" rx="5" class="node action" />
+                        <text x="100" y="385" text-anchor="middle" font-size="12" fill="white">Block</text>
+                        <text x="100" y="400" text-anchor="middle" font-size="12" fill="white">Sender</text>
+                        <line x1="100" y1="330" x2="100" y2="360" class="arrow" marker-end="url(#arrowhead)" />
+                        
+                        <!-- End Node (Safe) -->
+                        <circle cx="300" cy="360" r="20" class="node end" />
+                        <text x="300" y="365" text-anchor="middle" font-size="12" fill="white">End</text>
+                        <line x1="300" y1="330" x2="300" y2="340" class="arrow" marker-end="url(#arrowhead)" />
+                        
+                        <!-- Scan Network -->
+                        <rect x="50" y="440" width="100" height="50" rx="5" class="node action" />
+                        <text x="100" y="465" text-anchor="middle" font-size="12" fill="white">Scan for</text>
+                        <text x="100" y="480" text-anchor="middle" font-size="12" fill="white">Similar Emails</text>
+                        <line x1="100" y1="410" x2="100" y2="440" class="arrow" marker-end="url(#arrowhead)" />
+                        
+                        <!-- End Node (Quarantine) -->
+                        <circle cx="100" cy="520" r="20" class="node end" />
+                        <text x="100" y="525" text-anchor="middle" font-size="12" fill="white">End</text>
+                        <line x1="100" y1="490" x2="100" y2="500" class="arrow" marker-end="url(#arrowhead)" />
+                        
+                        <!-- Arrow Definitions -->
+                        <defs>
+                            <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+                                <polygon points="0 0, 10 3.5, 0 7" fill="#9CA3AF" />
+                            </marker>
+                        </defs>
+                    </svg>
+                </div>
+            </div>
+            
+            <!-- Integration Status -->
+            <div class="bg-gray-800 p-6 rounded-lg">
+                <h3 class="text-lg font-semibold mb-4">Integration Status</h3>
+                <div class="space-y-4">
+                    <!-- Email Security -->
+                    <div class="bg-gray-700 p-4 rounded-lg">
+                        <div class="flex items-center justify-between mb-2">
+                            <div class="flex items-center">
+                                <span class="w-2 h-2 rounded-full bg-green-500 mr-2"></span>
+                                <span class="font-medium">Microsoft 365 Defender</span>
+                            </div>
+                            <span class="text-green-400 text-sm">Connected</span>
+                        </div>
+                        <div class="flex justify-between text-sm text-gray-400">
+                            <span>Last sync: 5 minutes ago</span>
+                            <span>Actions available: 18</span>
+                        </div>
+                        <div class="mt-2">
+                            <div class="w-full bg-gray-600 rounded-full h-2">
+                                <div class="bg-green-500 h-2 rounded-full" style="width: 100%"></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Endpoint Security -->
+                    <div class="bg-gray-700 p-4 rounded-lg">
+                        <div class="flex items-center justify-between mb-2">
+                            <div class="flex items-center">
+                                <span class="w-2 h-2 rounded-full bg-green-500 mr-2"></span>
+                                <span class="font-medium">CrowdStrike Falcon</span>
+                            </div>
+                            <span class="text-green-400 text-sm">Connected</span>
+                        </div>
+                        <div class="flex justify-between text-sm text-gray-400">
+                            <span>Last sync: 2 minutes ago</span>
+                            <span>Actions available: 24</span>
+                        </div>
+                        <div class="mt-2">
+                            <div class="w-full bg-gray-600 rounded-full h-2">
+                                <div class="bg-green-500 h-2 rounded-full" style="width: 100%"></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Firewall/IPS -->
+                    <div class="bg-gray-700 p-4 rounded-lg">
+                        <div class="flex items-center justify-between mb-2">
+                            <div class="flex items-center">
+                                <span class="w-2 h-2 rounded-full bg-green-500 mr-2"></span>
+                                <span class="font-medium">Palo Alto Networks</span>
+                            </div>
+                            <span class="text-green-400 text-sm">Connected</span>
+                        </div>
+                        <div class="flex justify-between text-sm text-gray-400">
+                            <span>Last sync: 8 minutes ago</span>
+                            <span>Actions available: 16</span>
+                        </div>
+                        <div class="mt-2">
+                            <div class="w-full bg-gray-600 rounded-full h-2">
+                                <div class="bg-green-500 h-2 rounded-full" style="width: 100%"></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- SIEM Integration -->
+                    <div class="bg-gray-700 p-4 rounded-lg">
+                        <div class="flex items-center justify-between mb-2">
+                            <div class="flex items-center">
+                                <span class="w-2 h-2 rounded-full bg-green-500 mr-2"></span>
+                                <span class="font-medium">Sangfor Cyber Command</span>
+                            </div>
+                            <span class="text-green-400 text-sm">Connected</span>
+                        </div>
+                        <div class="flex justify-between text-sm text-gray-400">
+                            <span>Last sync: Just now</span>
+                            <span>Actions available: 32</span>
+                        </div>
+                        <div class="mt-2">
+                            <div class="w-full bg-gray-600 rounded-full h-2">
+                                <div class="bg-green-500 h-2 rounded-full" style="width: 100%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Automation Analytics -->
+        <div class="bg-gray-800 p-6 rounded-lg mb-6">
+            <h3 class="text-lg font-semibold mb-4">Automation Analytics</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="bg-gray-700 p-4 rounded-lg">
+                    <h4 class="text-sm font-medium text-gray-400 mb-2">Time Savings</h4>
+                    <div class="flex justify-between items-end mb-1">
+                        <span class="text-2xl font-bold">187 hours</span>
+                        <span class="text-green-400 text-sm">saved this month</span>
+                    </div>
+                    <p class="text-sm text-gray-400">Compared to manual response processes</p>
+                    
+                    <div class="mt-4">
+                        <div class="flex justify-between text-sm mb-1">
+                            <span>Phishing Response</span>
+                            <span>65 hours</span>
+                        </div>
+                        <div class="w-full bg-gray-600 rounded-full h-2 mb-3">
+                            <div class="bg-blue-500 h-2 rounded-full" style="width: 35%"></div>
+                        </div>
+                        
+                        <div class="flex justify-between text-sm mb-1">
+                            <span>Threat Hunting</span>
+                            <span>52 hours</span>
+                        </div>
+                        <div class="w-full bg-gray-600 rounded-full h-2 mb-3">
+                            <div class="bg-blue-500 h-2 rounded-full" style="width: 28%"></div>
+                        </div>
+                        
+                        <div class="flex justify-between text-sm mb-1">
+                            <span>Alert Triage</span>
+                            <span>45 hours</span>
+                        </div>
+                        <div class="w-full bg-gray-600 rounded-full h-2 mb-3">
+                            <div class="bg-blue-500 h-2 rounded-full" style="width: 24%"></div>
+                        </div>
+                        
+                        <div class="flex justify-between text-sm mb-1">
+                            <span>User Access Management</span>
+                            <span>25 hours</span>
+                        </div>
+                        <div class="w-full bg-gray-600 rounded-full h-2">
+                            <div class="bg-blue-500 h-2 rounded-full" style="width: 13%"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-gray-700 p-4 rounded-lg">
+                    <h4 class="text-sm font-medium text-gray-400 mb-2">Automated Actions (Last 30 Days)</h4>
+                    
+                    <div class="space-y-4">
+                        <div class="flex justify-between">
+                            <div>
+                                <div class="text-lg font-semibold">2,437</div>
+                                <div class="text-sm text-gray-400">Endpoint Isolations</div>
+                            </div>
+                            <div>
+                                <div class="text-lg font-semibold">3,562</div>
+                                <div class="text-sm text-gray-400">Blocked IPs</div>
+                            </div>
+                        </div>
+                        
+                        <div class="flex justify-between">
+                            <div>
+                                <div class="text-lg font-semibold">8,124</div>
+                                <div class="text-sm text-gray-400">Quarantined Emails</div>
+                            </div>
+                            <div>
+                                <div class="text-lg font-semibold">1,378</div>
+                                <div class="text-sm text-gray-400">Password Resets</div>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-4 pt-4 border-t border-gray-600">
+                            <div class="flex justify-between items-center">
+                                <div class="text-sm font-medium">Average daily actions</div>
+                                <div class="text-xl font-bold">518</div>
+                            </div>
+                            <div class="flex justify-between items-center mt-2">
+                                <div class="text-sm font-medium">Success rate</div>
+                                <div class="text-xl font-bold text-green-400">96.8%</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

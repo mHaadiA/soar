@@ -1,0 +1,5 @@
+ total_waves | active_or_planned_waves | total_rollout_items | validated_items | accepted_items | overdue_items | open_blockers | items_with_events_24h | items_with_parsed_events_24h 
+-------------+-------------------------+---------------------+-----------------+----------------+---------------+---------------+-----------------------+------------------------------
+           4 |                       4 |                   7 |               0 |              0 |             7 |             0 |                     0 |                            0
+(1 row)
+

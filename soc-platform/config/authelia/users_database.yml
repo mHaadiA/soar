@@ -1,0 +1,6 @@
+users:
+  socadmin:
+    displayname: SOC Admin
+    password: '$argon2id$v=19$m=65536,t=3,p=4$8QvKzF7X2J9kL3mN$pR5tY8wE2qA7sD9fG1hJ3kL5mN8pQ2rT4vW6xY9zA1bC3dE5fG7hJ9kL2mN4pQ6r'
+    email: admin@soc.local
+    groups: [admins]

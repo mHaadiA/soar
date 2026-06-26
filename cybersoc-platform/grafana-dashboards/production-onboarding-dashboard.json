@@ -1,0 +1,90 @@
+{
+  "uid": "cybersoc-production-onboarding",
+  "title": "CyberSOC Production Onboarding and Go-Live Readiness",
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "60s",
+  "panels": [
+    {
+      "type": "stat",
+      "title": "Go-Live Readiness %",
+      "gridPos": {"x": 0, "y": 0, "w": 6, "h": 4},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [{"refId": "A", "format": "table", "rawSql": "select go_live_readiness_percent from vw_day17_go_live_score;"}]
+    },
+    {
+      "type": "stat",
+      "title": "Acceptance Items Pending",
+      "gridPos": {"x": 6, "y": 0, "w": 6, "h": 4},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [{"refId": "A", "format": "table", "rawSql": "select pending_or_failed_items from vw_day17_go_live_score;"}]
+    },
+    {
+      "type": "stat",
+      "title": "Pending Signoffs",
+      "gridPos": {"x": 12, "y": 0, "w": 6, "h": 4},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [{"refId": "A", "format": "table", "rawSql": "select pending_signoffs from vw_day17_go_live_score;"}]
+    },
+    {
+      "type": "stat",
+      "title": "Total Acceptance Items",
+      "gridPos": {"x": 18, "y": 0, "w": 6, "h": 4},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [{"refId": "A", "format": "table", "rawSql": "select total_acceptance_items from vw_day17_go_live_score;"}]
+    },
+    {
+      "type": "table",
+      "title": "Go-Live Acceptance Detail",
+      "gridPos": {"x": 0, "y": 4, "w": 24, "h": 10},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "select id, control_area, acceptance_item, required_status, current_status, readiness_status, owner_name, signed_off_by, signed_off_at from vw_go_live_acceptance_detail;"
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "title": "Production Onboarding Queue",
+      "gridPos": {"x": 0, "y": 14, "w": 24, "h": 10},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "select id, onboarding_area, item_name, item_type, owner_team, priority, status, target_date, timeline_status, notes from vw_production_onboarding_queue;"
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "title": "Log Source Ingestion Health",
+      "gridPos": {"x": 0, "y": 24, "w": 24, "h": 8},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "select source_name, source_ip, source_type, owner_department, parser_status, onboarding_status, criticality, events_24h, parsed_events_24h, latest_event_seen, ingestion_status from vw_log_source_ingestion_health;"
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "title": "Production Issues",
+      "gridPos": {"x": 0, "y": 32, "w": 24, "h": 8},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "select issue_area, severity, status, issues, overdue_issues from vw_production_issues_summary;"
+        }
+      ]
+    }
+  ]
+}

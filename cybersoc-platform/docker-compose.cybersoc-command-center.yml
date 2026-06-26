@@ -1,0 +1,50 @@
+services:
+  cybersoc-command-center-api:
+    image: cybersoc-platform-backend
+    container_name: cybersoc-command-center-api
+    restart: unless-stopped
+    working_dir: /app
+    command: ["node", "/app/server.js"]
+    environment:
+      PORT: "8099"
+      DATA_DIR: "/data"
+      INDEXER_CONFIG: "/config/opensearch_dashboards.yml"
+      WAZUH_CONFIG: "/config/wazuh.yml"
+      INDEXER_URL: "${WAZUH_INDEXER_URL:-https://cybersoc-platform-wazuh-indexer-1:9200}"
+      WAZUH_API_URL: "${WAZUH_API_URL:-https://cybersoc-wazuh-manager-1:55000}"
+      WAZUH_API_USER: "${WAZUH_API_USER:-wazuh-wui}"
+      WAZUH_API_USERNAME: "${WAZUH_API_USER:-wazuh-wui}"
+      WAZUH_API_PASSWORD: "${WAZUH_API_PASSWORD:-wazuh-wui}"
+      WAZUH_API_VERIFY_SSL: "${WAZUH_API_VERIFY_SSL:-false}"
+      WAZUH_UI_URL: "${WAZUH_UI_URL:-https://127.0.0.1:5601}"
+    volumes:
+      - ./cybersoc-command-center-api:/app:ro
+      - ./cybersoc-command-center-data:/data:rw
+      - ./wazuh-dashboard-config/opensearch_dashboards.yml:/config/opensearch_dashboards.yml:ro
+      - ./wazuh-dashboard-config/wazuh/wazuh.yml:/config/wazuh.yml:ro
+    networks:
+      - cybersoc_network
+    healthcheck:
+      disable: true
+
+  siem-soar-wazuh-ui:
+    image: cybersoc-platform-frontend
+    container_name: cybersoc-siem-soar-wazuh-ui
+    restart: unless-stopped
+    command: ["nginx", "-c", "/etc/nginx/nginx.conf", "-g", "daemon off;"]
+    ports:
+      - "0.0.0.0:8088:80"
+    volumes:
+      - ./siem-soar-wazuh-ui:/usr/share/nginx/html:ro
+      - ./siem-soar-wazuh-ui/nginx-standalone.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - cybersoc-command-center-api
+    networks:
+      - cybersoc_network
+    healthcheck:
+      disable: true
+
+networks:
+  cybersoc_network:
+    external: true
+    name: cybersoc-platform_cybersoc-network

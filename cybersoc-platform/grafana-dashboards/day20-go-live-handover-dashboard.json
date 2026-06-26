@@ -1,0 +1,104 @@
+{
+  "uid": "cybersoc-day20-go-live-handover",
+  "title": "CyberSOC Day 20 Go-Live Handover and SOC Operations",
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "60s",
+  "panels": [
+    {
+      "type": "stat",
+      "title": "Go-Live Package Ready %",
+      "gridPos": {"x": 0, "y": 0, "w": 4, "h": 4},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [{"refId": "A", "format": "table", "rawSql": "select package_ready_percent from vw_day20_go_live_score;"}]
+    },
+    {
+      "type": "stat",
+      "title": "Pending Package Items",
+      "gridPos": {"x": 4, "y": 0, "w": 4, "h": 4},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [{"refId": "A", "format": "table", "rawSql": "select pending_items from vw_day20_go_live_score;"}]
+    },
+    {
+      "type": "stat",
+      "title": "Pending Signoffs",
+      "gridPos": {"x": 8, "y": 0, "w": 4, "h": 4},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [{"refId": "A", "format": "table", "rawSql": "select pending_signoffs from vw_day20_go_live_score;"}]
+    },
+    {
+      "type": "stat",
+      "title": "Handovers Today",
+      "gridPos": {"x": 12, "y": 0, "w": 4, "h": 4},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [{"refId": "A", "format": "table", "rawSql": "select handovers_today from vw_day20_final_operations_score;"}]
+    },
+    {
+      "type": "stat",
+      "title": "Validated Pilots",
+      "gridPos": {"x": 16, "y": 0, "w": 4, "h": 4},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [{"refId": "A", "format": "table", "rawSql": "select validated_pilots from vw_day20_final_operations_score;"}]
+    },
+    {
+      "type": "stat",
+      "title": "Tuning Pending",
+      "gridPos": {"x": 20, "y": 0, "w": 4, "h": 4},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [{"refId": "A", "format": "table", "rawSql": "select tuning_pending_review from vw_day20_final_operations_score;"}]
+    },
+    {
+      "type": "table",
+      "title": "Go-Live Package Detail",
+      "gridPos": {"x": 0, "y": 4, "w": 24, "h": 10},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "select id, package_area, package_item, status, package_readiness, owner_name, signed_off_by, signed_off_at, evidence_file from vw_go_live_package_detail;"
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "title": "Shift Checklist Status",
+      "gridPos": {"x": 0, "y": 14, "w": 12, "h": 8},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "select checklist_area, frequency, owner_role, status, checklist_items, required_items from vw_shift_checklist_status;"
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "title": "Recent Shift Handover",
+      "gridPos": {"x": 12, "y": 14, "w": 12, "h": 8},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "select shift_date, shift_name, analyst_name, execution_status, evidence, completed_at from vw_recent_shift_handover;"
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "title": "Operational Acceptance Detail",
+      "gridPos": {"x": 0, "y": 22, "w": 24, "h": 8},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "select id, acceptance_area, acceptance_item, current_state, acceptance_status, owner_team, signed_off_by, due_date from vw_operational_acceptance_detail;"
+        }
+      ]
+    }
+  ]
+}

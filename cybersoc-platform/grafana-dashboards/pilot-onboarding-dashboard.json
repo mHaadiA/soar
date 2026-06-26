@@ -1,0 +1,62 @@
+{
+  "uid": "cybersoc-pilot-onboarding",
+  "title": "CyberSOC Pilot Onboarding - Real Sources and Agents",
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "60s",
+  "panels": [
+    {
+      "type": "table",
+      "title": "Pilot Onboarding Detail",
+      "gridPos": {"x": 0, "y": 0, "w": 24, "h": 10},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "select id, pilot_area, pilot_name, source_ip, hostname, owner_team, priority, pilot_status, target_date, timeline_status, evidence_summary from vw_pilot_onboarding_detail;"
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "title": "Log Source Ingestion Health",
+      "gridPos": {"x": 0, "y": 10, "w": 24, "h": 8},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "select source_name, source_ip, source_type, parser_status, onboarding_status, criticality, events_24h, parsed_events_24h, latest_event_seen, ingestion_status from vw_log_source_ingestion_health;"
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "title": "Parser Quality Summary",
+      "gridPos": {"x": 0, "y": 18, "w": 24, "h": 8},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "select vendor, product, source_type, parser_name, parser_version, events_24h, avg_parser_quality, with_src_ip, with_dst_ip, with_action, with_parsed_fields, last_seen from vw_parser_quality_summary;"
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "title": "Latest Pilot Evidence",
+      "gridPos": {"x": 0, "y": 26, "w": 24, "h": 8},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "select pilot_id, pilot_name, pilot_status, evidence_type, evidence_text, evidence_file, collected_at from vw_pilot_evidence_latest;"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,118 @@
+{
+  "uid": "cybersoc-day28-dr",
+  "title": "CyberSOC Day 28 Backup Restore Drill and DR Resilience",
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "60s",
+  "panels": [
+    {
+      "type": "stat",
+      "title": "DR Drills",
+      "gridPos": {"x": 0, "y": 0, "w": 3, "h": 4},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [{"refId": "A", "format": "table", "rawSql": "select total_drills from vw_day28_dr_resilience_score;"}]
+    },
+    {
+      "type": "stat",
+      "title": "Passed Drills",
+      "gridPos": {"x": 3, "y": 0, "w": 3, "h": 4},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [{"refId": "A", "format": "table", "rawSql": "select passed_drills from vw_day28_dr_resilience_score;"}]
+    },
+    {
+      "type": "stat",
+      "title": "Failed Drills",
+      "gridPos": {"x": 6, "y": 0, "w": 3, "h": 4},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [{"refId": "A", "format": "table", "rawSql": "select failed_drills from vw_day28_dr_resilience_score;"}]
+    },
+    {
+      "type": "stat",
+      "title": "Backup Available",
+      "gridPos": {"x": 9, "y": 0, "w": 3, "h": 4},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [{"refId": "A", "format": "table", "rawSql": "select backup_available from vw_day28_dr_resilience_score;"}]
+    },
+    {
+      "type": "stat",
+      "title": "Restore Tested",
+      "gridPos": {"x": 12, "y": 0, "w": 3, "h": 4},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [{"refId": "A", "format": "table", "rawSql": "select restore_tested from vw_day28_dr_resilience_score;"}]
+    },
+    {
+      "type": "stat",
+      "title": "RTO Met",
+      "gridPos": {"x": 15, "y": 0, "w": 3, "h": 4},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [{"refId": "A", "format": "table", "rawSql": "select rto_met from vw_day28_dr_resilience_score;"}]
+    },
+    {
+      "type": "stat",
+      "title": "RPO Met",
+      "gridPos": {"x": 18, "y": 0, "w": 3, "h": 4},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [{"refId": "A", "format": "table", "rawSql": "select rpo_met from vw_day28_dr_resilience_score;"}]
+    },
+    {
+      "type": "stat",
+      "title": "Resilience Score",
+      "gridPos": {"x": 21, "y": 0, "w": 3, "h": 4},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [{"refId": "A", "format": "table", "rawSql": "select resilience_score from vw_day28_dr_resilience_score;"}]
+    },
+    {
+      "type": "table",
+      "title": "Latest DR Drill",
+      "gridPos": {"x": 0, "y": 4, "w": 24, "h": 8},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "select id, drill_name, drill_status, started_at, completed_at, rto_target_minutes, rpo_target_minutes, measured_rto_minutes, measured_rpo_minutes, result_status, evidence_file, summary from vw_dr_latest_drill;"
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "title": "Backup Restore Latest",
+      "gridPos": {"x": 0, "y": 12, "w": 24, "h": 8},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "select id, backup_file, backup_size_bytes, backup_created_at, checksum_status, restore_duration_seconds, restore_status, validation_status, validation_summary from vw_backup_restore_latest;"
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "title": "DR Drill History",
+      "gridPos": {"x": 0, "y": 20, "w": 24, "h": 8},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "select id, started_at, completed_at, measured_rto_minutes, measured_rpo_minutes, result_status, checksum_status, restore_status, validation_status from vw_dr_drill_history limit 30;"
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "title": "DR Action Queue",
+      "gridPos": {"x": 0, "y": 28, "w": 24, "h": 8},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "select id, action_area, action_title, severity, owner_team, action_status, target_date, timeline_status, recommendation from vw_dr_action_queue;"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enhanced Unified Dashboard - SIEM & SOAR Platform</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <style>
+        body { background-color: #111827; color: white; }
+        .card { 
+            border-radius: 8px; 
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        }
+        .pulse { animation: pulse-animation 2s infinite; }
+        
+        @keyframes pulse-animation { 
+            0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); } 
+            70% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); } 
+            100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); } 
+        }
+        
+        .feed-item {
+            transition: all 0.3s ease;
+        }
+        .feed-item:hover {
+            background-color: rgba(55, 65, 81, 0.7);
+        }
+        .feed-item.critical {
+            border-left: 4px solid #ef4444;
+        }
+        .feed-item.warning {
+            border-left: 4px solid #f59e0b;
+        }
+        
+        /* Custom scrollbar styling */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background-color: #374151; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb { background-color: #4b5563; border-radius: 3px; }
+        
+        .status-badge {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 6px;
+        }
+        .status-active {
+            background-color: #10b981;
+        }
+        .status-warning {
+            background-color: #f59e0b;
+        }
+        
+        /* Toggle switch */
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 44px;
+            height: 22px;
+        }
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #374151;
+            transition: .4s;
+            border-radius: 22px;
+        }
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        input:checked + .toggle-slider {
+            background-color: #3b82f6;
+        }
+        input:checked + .toggle-slider:before {
+            transform: translateX(22px);
+        }
+        
+        /* Navigation tabs */
+        .nav-tab {
+            position: relative;
+            cursor: pointer;
+            padding: 1rem 1.5rem;
+            transition: all 0.2s;
+        }
+        .nav-tab.active {
+            background-color: #1f2937;
+            border-bottom: 2px solid #3b82f6;
+        }
+        .nav-tab:hover:not(.active) {
+            background-color: rgba(55, 65, 81, 0.7);
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+    <div class="container mx-auto px-4 py-4">
+        <!-- Header with Navigation -->
+        <div class="flex justify-between items-center mb-4">
+            <div class="flex items-center">
+                <h1 class="text-2xl font-bold mr-8">SIEM & SOAR Platform</h1>
+                <nav class="hidden md:flex">
+                    <div class="nav-tab active">Dashboard</div>
+                    <div class="nav-tab">Alerts</div>
+                    <div class="nav-tab">Events</div>
+                    <div class="nav-tab">Cases</div>
+                    <div class="nav-tab">Intelligence</div>
+                    <div class="nav-tab">Reports</div>
+                </nav>
+            </div>
+            <div class="flex items-center space-x-4">
+                <div class="relative">
+                    <button class="flex items-center bg-gray-800 rounded-full p-1">
+                        <div class="w-8 h-8 rounded-full bg-blue-800 flex items-center justify-center font-bold">AS</div>
+                        <span class="ml-2 mr-1 hidden md:inline">Alex Smith</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Alert Feed Banner -->
+        <div class="card bg-gray-800 p-3 mb-6">
+            <div class="flex justify-between items-center">
+                <h2 class="text-lg font-semibold">Critical Alerts Feed</h2>
+                <div class="flex items-center space-x-2">
+                    <span class="text-sm text-gray-400">Auto-refresh:</span>
+                    <label class="toggle-switch">
+                        <input type="checkbox" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+            </div>
+            <div id="alert-feed" class="mt-2 relative overflow-hidden" style="height: 36px;">
+                <div class="absolute inset-0 flex items-center">
+                    <div class="flex items-center space-x-6 whitespace-nowrap">
+                        <div class="flex items-center">
+                            <span class="bg-red-600 text-xs px-2 py-1 rounded-full mr-2">CRITICAL</span>
+                            <span>Ransomware IOCs detected on 3 endpoints in Finance department</span>
+                        </div>
+                        <span class="text-gray-500">|</span>
+                        <div class="flex items-center">
+                            <span class="bg-yellow-600 text-xs px-2 py-1 rounded-full mr-2">WARNING</span>
+                            <span>Brute force login attempts detected on VPN service</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Security Statistics -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+            <div class="card bg-gray-800 p-3">
+                <div class="flex justify-between">
+                    <div>
+                        <div class="text-gray-400 text-sm">Critical Alerts</div>
+                        <div class="text-2xl font-bold mt-1">12</div>
+                    </div>
+                    <div class="p-2 bg-red-900 bg-opacity-50 text-red-400 rounded">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                        </svg>
+                    </div>
+                </div>
+                <div class="flex items-center mt-2">
+                    <span class="text-red-500 text-xs mr-1">+4</span>
+                    <span class="text-gray-400 text-xs">since yesterday</span>
+                </div>
+            </div>
+            
+            <div class="card bg-gray-800 p-3">
+                <div class="flex justify-between">
+                    <div>
+                        <div class="text-gray-400 text-sm">Active Cases</div>
+                        <div class="text-2xl font-bold mt-1">8</div>
+                    </div>
+                    <div class="p-2 bg-yellow-900 bg-opacity-50 text-yellow-400 rounded">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                        </svg>
+                    </div>
+                </div>
+                <div class="flex items-center mt-2">
+                    <span class="text-green-500 text-xs mr-1">-2</span>
+                    <span class="text-gray-400 text-xs">since yesterday</span>
+                </div>
+            </div>
+            
+            <div class="card bg-gray-800 p-3">
+                <div class="flex justify-between">
+                    <div>
+                        <div class="text-gray-400 text-sm">New IOCs</div>
+                        <div class="text-2xl font-bold mt-1">142</div>
+                    </div>
+                    <div class="p-2 bg-blue-900 bg-opacity-50 text-blue-400 rounded">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+                        </svg>
+                    </div>
+                </div>
+                <div class="flex items-center mt-2">
+                    <span class="text-blue-500 text-xs mr-1">+31</span>
+                    <span class="text-gray-400 text-xs">today</span>
+                </div>
+            </div>
+            
+            <div class="card bg-gray-800 p-3">
+                <div class="flex justify-between">
+                    <div>
+                        <div class="text-gray-400 text-sm">Response Time</div>
+                        <div class="text-2xl font-bold mt-1">4.2m</div>
+                    </div>
+                    <div class="p-2 bg-green-900 bg-opacity-50 text-green-400 rounded">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                    </div>
+                </div>
+                <div class="flex items-center mt-2">
+                    <span class="text-green-500 text-xs mr-1">-32%</span>
+                    <span class="text-gray-400 text-xs">from baseline</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+            <!-- Global Threat Intelligence -->
+            <div class="col-span-2">
+                <div class="card bg-gray-800 p-4">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-xl font-semibold">Global Threat Intelligence</h2>
+                        <div class="flex items-center space-x-2 text-sm">
+                            <span class="text-gray-400">Feed Source:</span>
+                            <select class="bg-gray-700 text-sm p-1 rounded">
+                                <option>All Sources</option>
+                                <option>VirusTotal</option>
+                                <option>AlienVault OTX</option>
+                                <option>IBM X-Force</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-gray-900 rounded p-2 mb-4">
+                        <div id="global-threat-map" style="height: 280px;" class="overflow-hidden">
+                            <!-- D3 will render the heat map here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Recent Security Events -->
+            <div class="col-span-1">
+                <div class="card bg-gray-800 p-4 h-full">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-xl font-semibold">Recent Intelligence</h2>
+                    </div>
+                    <div class="space-y-3 overflow-y-auto" style="max-height: 360px;">
+                        <div class="feed-item critical bg-gray-900 p-3 rounded">
+                            <div class="flex justify-between items-start">
+                                <h3 class="font-medium text-sm">Ransomware Campaign</h3>
+                                <span class="text-xs text-gray-400">10 min ago</span>
+                            </div>
+                            <p class="text-xs text-gray-400 mt-1">New Conti variant targeting healthcare sector via phishing</p>
+                            <div class="flex mt-2 space-x-2">
+                                <span class="bg-gray-800 text-xs px-2 py-0.5 rounded">22 IOCs</span>
+                                <span class="bg-red-900 text-xs px-2 py-0.5 rounded">Critical</span>
+                            </div>
+                        </div>
+                        
+                        <div class="feed-item warning bg-gray-900 p-3 rounded">
+                            <div class="flex justify-between items-start">
+                                <h3 class="font-medium text-sm">Malicious Chrome Extension</h3>
+                                <span class="text-xs text-gray-400">25 min ago</span>
+                            </div>
+                            <p class="text-xs text-gray-400 mt-1">PDF Converter Pro extension identified as credential stealer</p>
+                            <div class="flex mt-2 space-x-2">
+                                <span class="bg-gray-800 text-xs px-2 py-0.5 rounded">8 IOCs</span>
+                                <span class="bg-yellow-900 text-xs px-2 py-0.5 rounded">Warning</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Automated Response and Network Security -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+            <!-- Automated Response -->
+            <div>
+                <div class="card bg-gray-800 p-4">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-xl font-semibold">Automated Response</h2>
+                        <button class="bg-blue-600 text-white text-xs px-3 py-1 rounded hover:bg-blue-700 transition">View All</button>
+                    </div>
+                    
+                    <div class="space-y-3">
+                        <div class="bg-gray-900 p-3 rounded">
+                            <div class="flex justify-between items-center">
+                                <div class="flex items-center">
+                                    <div class="status-badge status-active"></div>
+                                    <h3 class="font-medium">Ransomware Response</h3>
+                                </div>
+                                <div class="bg-green-900 text-xs px-2 py-1 rounded">Active</div>
+                            </div>
+                            <div class="mt-2 grid grid-cols-4 gap-2">
+                                <div class="text-xs text-gray-400">Incidents</div>
+                                <div class="text-xs">3 (last 30d)</div>
+                                <div class="text-xs text-gray-400">Effectiveness</div>
+                                <div class="text-xs text-green-400">92%</div>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-gray-900 p-3 rounded">
+                            <div class="flex justify-between items-center">
+                                <div class="flex items-center">
+                                    <div class="status-badge status-active"></div>
+                                    <h3 class="font-medium">Phishing Email Handler</h3>
+                                </div>
+                                <div class="bg-green-900 text-xs px-2 py-1 rounded">Active</div>
+                            </div>
+                            <div class="mt-2 grid grid-cols-4 gap-2">
+                                <div class="text-xs text-gray-400">Incidents</div>
+                                <div class="text-xs">56 (last 30d)</div>
+                                <div class="text-xs text-gray-400">Effectiveness</div>
+                                <div class="text-xs text-green-400">89%</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Network Topology -->
+            <div>
+                <div class="card bg-gray-800 p-4">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-xl font-semibold">Network Security Topology</h2>
+                        <button class="bg-blue-600 text-white text-xs px-3 py-1 rounded hover:bg-blue-700 transition">View Details</button>
+                    </div>
+                    
+                    <div class="bg-gray-900 rounded p-2">
+                        <div id="network-topology" style="height: 200px;" class="overflow-hidden">
+                            <!-- D3 will render the network topology here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- User Authentication -->
+        <div class="card bg-gray-800 p-4">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-xl font-semibold">Authentication & Access Control</h2>
+                <button class="bg-blue-600 text-white text-xs px-3 py-1 rounded hover:bg-blue-700 transition">Manage Users</button>
+            </div>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                <div class="bg-gray-900 p-3 rounded">
+                    <h3 class="text-md font-medium mb-2">Active Sessions</h3>
+                    <div class="space-y-2">
+                        <div class="flex justify-between items-center">
+                            <div class="flex items-center">
+                                <div class="status-badge status-active"></div>
+                                <span class="text-sm">Alex Smith</span>
+                            </div>
+                            <span class="text-xs bg-green-900 px-2 py-0.5 rounded">Admin</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <div class="flex items-center">
+                                <div class="status-badge status-active"></div>
+                                <span class="text-sm">Lisa Wong</span>
+                            </div>
+                            <span class="text-xs bg-green-900 px-2 py-0.5 rounded">Responder</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-gray-900 p-3 rounded">
+                    <h3 class="text-md font-medium mb-2">Failed Login Attempts</h3>
+                    <div class="space-y-2">
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm">admin@company.com</span>
+                            <span class="text-xs text-gray-400">10 min ago</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm">mark@company.com</span>
+                            <span class="text-xs text-gray-400">25 min ago</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-gray-900 p-3 rounded">
+                    <h3 class="text-md font-medium mb-2">2FA Status</h3>
+                    <div class="space-y-2">
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm">Enabled Users</span>
+                            <span class="text-sm font-medium">18/20</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm">Compliance</span>
+                            <span class="text-sm font-medium text-green-400">90%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // This would be where we initialize the charts and visualizations
+            console.log("Dashboard initialized");
+        });
+    </script>
+</body>
+</html>

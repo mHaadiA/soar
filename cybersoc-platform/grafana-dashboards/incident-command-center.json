@@ -1,0 +1,88 @@
+{
+  "uid": "cybersoc-incident-command-center",
+  "title": "CyberSOC Incident Command Center",
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "30s",
+  "panels": [
+    {
+      "type": "stat",
+      "title": "Open Incidents",
+      "gridPos": {"x": 0, "y": 0, "w": 6, "h": 4},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "select open_incidents from vw_incident_kpis;"
+        }
+      ]
+    },
+    {
+      "type": "stat",
+      "title": "Open P1",
+      "gridPos": {"x": 6, "y": 0, "w": 6, "h": 4},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "select open_p1 from vw_incident_kpis;"
+        }
+      ]
+    },
+    {
+      "type": "stat",
+      "title": "SLA Breached",
+      "gridPos": {"x": 12, "y": 0, "w": 6, "h": 4},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "select sla_breached from vw_incident_kpis;"
+        }
+      ]
+    },
+    {
+      "type": "stat",
+      "title": "SLA At Risk",
+      "gridPos": {"x": 18, "y": 0, "w": 6, "h": 4},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "select sla_at_risk from vw_incident_kpis;"
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "title": "Incident Command Queue",
+      "gridPos": {"x": 0, "y": 4, "w": 24, "h": 10},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "select incident_number, title, severity, priority, status, assigned_to, escalation_level, rule_id, playbook_id, created_at, sla_due_at, sla_status from vw_incident_command_center limit 100;"
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "title": "Incident SLA Queue",
+      "gridPos": {"x": 0, "y": 14, "w": 24, "h": 8},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "select incident_number, title, priority, severity, status, assigned_to, sla_due_at, minutes_remaining, sla_status from vw_incident_sla_queue limit 100;"
+        }
+      ]
+    }
+  ]
+}

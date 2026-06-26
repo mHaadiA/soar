@@ -1,0 +1,364 @@
+services:
+  postgres:
+    image: postgres:15-alpine
+    ports:
+      - "127.0.0.1:5432:5432"
+    environment:
+      - POSTGRES_DB=${POSTGRES_DB:-cybersoc_db}
+      - POSTGRES_USER=${POSTGRES_USER:-cybersoc}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-cybersoc_password}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    networks:
+      - cybersoc-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-cybersoc} -d ${POSTGRES_DB:-cybersoc_db}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+      args:
+        VITE_SUPABASE_URL: ${SUPABASE_URL:-}
+        VITE_SUPABASE_ANON_KEY: ${SUPABASE_ANON_KEY:-}
+        VITE_API_URL: ${VITE_API_URL:-/api}
+    ports:
+      - "80:80"
+      - "443:443"
+    networks:
+      - cybersoc-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/health >/dev/null"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    ports:
+      - "127.0.0.1:3001:3001"
+      - "5514:5514/tcp"
+      - "5514:5514/udp"
+    command: sh -lc "npm run migrate && npm start"
+    environment:
+      - NODE_ENV=production
+      - PORT=3001
+      - DATABASE_URL=postgresql://${POSTGRES_USER:-cybersoc}:${POSTGRES_PASSWORD:-cybersoc_password}@postgres:5432/${POSTGRES_DB:-cybersoc_db}
+      - DB_HOST=postgres
+      - DB_PORT=5432
+      - DB_USER=${POSTGRES_USER:-cybersoc}
+      - DB_PASSWORD=${POSTGRES_PASSWORD:-cybersoc_password}
+      - DB_NAME=${POSTGRES_DB:-cybersoc_db}
+      - SUPABASE_URL=${SUPABASE_URL}
+      - SUPABASE_ANON_KEY=${SUPABASE_ANON_KEY}
+      - JWT_SECRET=${JWT_SECRET}
+      - INITIAL_ADMIN_PASSWORD=${INITIAL_ADMIN_PASSWORD:-}
+      - REDIS_URL=redis://redis:6379
+      - WAZUH_API_URL=${WAZUH_API_URL:-https://cybersoc-wazuh-manager-1:55000}
+      - WAZUH_API_USER=${WAZUH_API_USER:-wazuh-wui}
+      - WAZUH_API_USERNAME=${WAZUH_API_USER:-wazuh-wui}
+      - WAZUH_API_PASSWORD=${WAZUH_API_PASSWORD:-wazuh-wui}
+      - WAZUH_API_VERIFY_SSL=${WAZUH_API_VERIFY_SSL:-false}
+      - WAZUH_API_VERIFY_TLS=${WAZUH_API_VERIFY_SSL:-false}
+      - WAZUH_UI_URL=${WAZUH_UI_URL:-https://127.0.0.1:5601}
+      - WAZUH_DASHBOARD_HEALTH_URL=${WAZUH_DASHBOARD_HEALTH_URL:-http://cybersoc-wazuh-dashboard-1:5601/}
+      - WAZUH_INDEXER_URL=${WAZUH_INDEXER_URL:-https://cybersoc-platform-wazuh-indexer-1:9200}
+      - WAZUH_INDEXER_USER=${WAZUH_INDEXER_USER:-admin}
+      - WAZUH_INDEXER_PASSWORD=${WAZUH_INDEXER_PASSWORD:-admin}
+      - WAZUH_INDEXER_VERIFY_TLS=false
+      - WAZUH_INDEX_PATTERN_ALERTS=wazuh-alerts-*
+      - WAZUH_INDEX_PATTERN_ARCHIVES=wazuh-archives-*
+      - RABBITMQ_MANAGEMENT_URL=${RABBITMQ_MANAGEMENT_URL:-http://172.19.0.1:15672/api/overview}
+      - RABBITMQ_USER=${RABBITMQ_USER:-cybersoc}
+      - RABBITMQ_PASSWORD=${RABBITMQ_PASSWORD:-rabbitmq_password}
+      - PROMETHEUS_READY_URL=${PROMETHEUS_READY_URL:-http://172.19.0.1:9090/-/ready}
+      - SYSLOG_PORT=5514
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    networks:
+      - cybersoc-network
+      - cybersoc-integrations-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:3001/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "127.0.0.1:6379:6379"
+    volumes:
+      - redis-data:/data
+    networks:
+      - cybersoc-network
+      - cybersoc-integrations-network
+    restart: unless-stopped
+
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.11.0
+    environment:
+      - discovery.type=single-node
+      - ES_JAVA_OPTS=-Xms1g -Xmx1g
+      - xpack.security.enabled=false
+    ports:
+      - "127.0.0.1:9201:9200"
+    volumes:
+      - elasticsearch-data:/usr/share/elasticsearch/data
+    networks:
+      - cybersoc-network
+      - cybersoc-integrations-network
+    restart: unless-stopped
+
+  wazuh-manager:
+    image: wazuh/wazuh-manager:4.7.0
+    profiles: ["integrations"]
+    hostname: wazuh-manager
+    ports:
+      - "127.0.0.1:1514:1514"
+      - "127.0.0.1:1515:1515"
+      - "127.0.0.1:514:514/udp"
+      - "127.0.0.1:55000:55000"
+    environment:
+      - INDEXER_URL=https://wazuh-indexer:9200
+      - INDEXER_USERNAME=admin
+      - INDEXER_PASSWORD=admin
+      - FILEBEAT_SSL_VERIFICATION_MODE=full
+      - SSL_CERTIFICATE_AUTHORITIES=/etc/ssl/root-ca.pem
+      - SSL_CERTIFICATE=/etc/ssl/filebeat.pem
+      - SSL_KEY=/etc/ssl/filebeat.key
+    volumes:
+      - ./wazuh-certs/root-ca.pem:/etc/ssl/root-ca.pem:ro
+      - ./wazuh-certs/filebeat.pem:/etc/ssl/filebeat.pem:ro
+      - ./wazuh-certs/filebeat.key:/etc/ssl/filebeat.key:ro
+      - wazuh-manager-data:/var/ossec/data
+    networks:
+      - cybersoc-network
+    restart: unless-stopped
+    healthcheck:
+      test:
+        ["CMD-SHELL", "bash -lc 'exec 3<>/dev/tcp/localhost/55000'"]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+      start_period: 300s
+
+  wazuh-indexer:
+    image: wazuh/wazuh-indexer:4.7.0
+    profiles: ["integrations"]
+    hostname: wazuh-indexer
+    ports:
+      - "127.0.0.1:9200:9200"
+    environment:
+      - discovery.type=single-node
+      - "OPENSEARCH_JAVA_OPTS=-Xms1g -Xmx1g"
+      - "bootstrap.memory_lock=true"
+      - "network.host=0.0.0.0"
+      - "node.name=wazuh.indexer"
+      - "cluster.initial_cluster_manager_nodes=wazuh.indexer"
+      - "node.max_local_storage_nodes=1"
+      - "plugins.security.allow_default_init_securityindex=true"
+      - "NODES_DN=CN=wazuh.indexer,OU=Wazuh,O=Wazuh,L=California,C=US"
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
+      nofile:
+        soft: 65536
+        hard: 65536
+    tmpfs:
+      - /tmp
+    volumes:
+      - ./wazuh-indexer/opensearch.yml:/usr/share/wazuh-indexer/opensearch.yml:ro
+      - ./wazuh-certs/root-ca.pem:/usr/share/wazuh-indexer/certs/root-ca.pem:ro
+      - ./wazuh-certs/wazuh.indexer-key.pem:/usr/share/wazuh-indexer/certs/indexer-key.pem:ro
+      - ./wazuh-certs/wazuh.indexer.pem:/usr/share/wazuh-indexer/certs/indexer.pem:ro
+      - ./wazuh-certs/admin.pem:/usr/share/wazuh-indexer/certs/admin.pem:ro
+      - ./wazuh-certs/admin-key.pem:/usr/share/wazuh-indexer/certs/admin-key.pem:ro
+      - wazuh-indexer-data:/var/lib/wazuh-indexer
+    networks:
+      - cybersoc-network
+    restart: unless-stopped
+    healthcheck:
+      test:
+        ["CMD-SHELL", "bash -lc 'exec 3<>/dev/tcp/localhost/9200'"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+
+  wazuh-dashboard:
+    image: wazuh/wazuh-dashboard:4.7.0
+    profiles: ["integrations"]
+    hostname: wazuh-dashboard
+    ports:
+      - "127.0.0.1:5601:5601"
+    environment:
+      - INDEXER_USERNAME=admin
+      - INDEXER_PASSWORD=admin
+      - WAZUH_API_URL=https://wazuh-manager
+      - API_USERNAME=wazuh
+      - API_PASSWORD=wazuh
+      - SERVER_PORT=5601
+      - SERVER_HOST=0.0.0.0
+      - OPENSEARCH_HOSTS=https://wazuh-indexer:9200
+      - DASHBOARD_USERNAME=kibanaserver
+      - DASHBOARD_PASSWORD=kibanaserver
+      - SERVER_SSL_CERTIFICATE=/usr/share/wazuh-dashboard/config/certs/dashboard.pem
+      - SERVER_SSL_KEY=/usr/share/wazuh-dashboard/config/certs/dashboard-key.pem
+      - OPENSEARCH_SSL_CERTIFICATE_AUTHORITIES=/usr/share/wazuh-dashboard/config/certs/root-ca.pem
+    depends_on:
+      wazuh-indexer:
+        condition: service_healthy
+      wazuh-manager:
+        condition: service_healthy
+    volumes:
+      - ./wazuh-dashboard-config/opensearch_dashboards.yml:/usr/share/wazuh-dashboard/config/opensearch_dashboards.yml:ro
+      - ./wazuh-dashboard-config/wazuh/wazuh.yml:/usr/share/wazuh-dashboard/data/wazuh/config/wazuh.yml:ro
+      - ./wazuh-certs/wazuh.dashboard.pem:/usr/share/wazuh-dashboard/config/certs/dashboard.pem:ro
+      - ./wazuh-certs/wazuh.dashboard-key.pem:/usr/share/wazuh-dashboard/config/certs/dashboard-key.pem:ro
+      - ./wazuh-certs/root-ca.pem:/usr/share/wazuh-dashboard/config/certs/root-ca.pem:ro
+    networks:
+      - cybersoc-network
+    restart: unless-stopped
+    healthcheck:
+      test:
+        ["CMD-SHELL", "bash -lc 'exec 3<>/dev/tcp/localhost/5601'"]
+      interval: 30s
+      timeout: 10s
+      retries: 20
+      start_period: 300s
+
+  misp:
+    image: coolacid/misp-docker:core-latest
+    profiles: ["integrations"]
+    ports:
+      - "127.0.0.1:8443:443"
+    environment:
+      - MYSQL_HOST=misp-db
+      - MYSQL_DATABASE=misp
+      - MYSQL_USER=misp
+      - MYSQL_PASSWORD=misp_password
+      - MISP_ADMIN_EMAIL=admin@cybersoc.local
+      - MISP_ADMIN_PASSPHRASE=admin_password
+      - MISP_BASEURL=https://localhost:8443
+      - CRON_USER_ID=1
+      - ENV_CRON_USER_ID=1
+      - ENV_CRON_USER_ID=1
+    depends_on:
+      - misp-db
+    volumes:
+      - misp-data:/var/www/MISP
+    networks:
+      - cybersoc-network
+    restart: unless-stopped
+
+  misp-db:
+    image: mysql:5.7
+    profiles: ["integrations"]
+    command: --default-authentication-plugin=mysql_native_password
+    environment:
+      - MYSQL_DATABASE=misp
+      - MYSQL_USER=misp
+      - MYSQL_PASSWORD=misp_password
+      - MYSQL_ROOT_PASSWORD=root_password
+    volumes:
+      - misp-db-data:/var/lib/mysql
+    networks:
+      - cybersoc-network
+    restart: unless-stopped
+
+  thehive:
+    image: strangebee/thehive:5.2
+    profiles: ["integrations"]
+    ports:
+      - "127.0.0.1:9000:9000"
+    environment:
+      - TH_SECRET=SuperSecretForTheHive
+      - TH_DB_PROVIDER=janusgraph
+      - TH_DB_JANUSGRAPH_HOSTNAME=cassandra
+      - TH_INDEX_BACKEND=elasticsearch
+      - TH_ES_HOSTNAME=elasticsearch
+      - TH_ES_PORT=9200
+    depends_on:
+      - cassandra
+      - elasticsearch
+    volumes:
+      - thehive-data:/opt/thp/thehive/data
+    networks:
+      - cybersoc-network
+    restart: unless-stopped
+
+  cassandra:
+    image: cassandra:4.1
+    profiles: ["integrations"]
+    environment:
+      - CASSANDRA_CLUSTER_NAME=TheHive
+      - MAX_HEAP_SIZE=1G
+      - HEAP_NEWSIZE=400M
+    volumes:
+      - cassandra-data:/var/lib/cassandra
+    networks:
+      - cybersoc-network
+    restart: unless-stopped
+
+  cortex:
+    image: thehiveproject/cortex:3.1.7
+    profiles: ["integrations"]
+    ports:
+      - "127.0.0.1:9001:9001"
+    environment:
+      - job_directory=/tmp/cortex-jobs
+    depends_on:
+      - elasticsearch
+    volumes:
+      - cortex-data:/tmp/cortex-jobs
+    networks:
+      - cybersoc-network
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:10.2.0
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_INSTALL_PLUGINS=grafana-clock-panel,grafana-simple-json-datasource
+    volumes:
+      - grafana-data:/var/lib/grafana
+    networks:
+      - cybersoc-network
+    restart: unless-stopped
+
+networks:
+  cybersoc-network:
+    driver: bridge
+  cybersoc-integrations-network:
+    external: true
+    name: cybersoc_cybersoc-network
+
+volumes:
+  postgres-data:
+  redis-data:
+  elasticsearch-data:
+  wazuh-manager-data:
+  wazuh-indexer-data:
+  misp-data:
+  misp-db-data:
+  thehive-data:
+  cassandra-data:
+  cortex-data:
+  grafana-data:

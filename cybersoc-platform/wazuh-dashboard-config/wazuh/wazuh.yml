@@ -1,0 +1,24 @@
+hosts:
+  - default:
+      url: https://cybersoc-wazuh-manager-1
+      port: 55000
+      username: "wazuh"
+      password: "wazuh"
+      run_as: false
+
+pattern: wazuh-alerts-*
+checks.pattern: true
+checks.template: true
+checks.api: true
+checks.setup: true
+checks.metaFields: true
+timeout: 20000
+api.selector: true
+ip.selector: true
+wazuh.monitoring.enabled: true
+wazuh.monitoring.frequency: 900
+wazuh.monitoring.shards: 2
+wazuh.monitoring.replicas: 0
+wazuh.monitoring.creation: d
+wazuh.monitoring.pattern: wazuh-monitoring-*
+cron.statistics.status: true

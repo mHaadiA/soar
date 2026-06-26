@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIEM & SOAR Advanced Threat Heat Map</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+    <script src="https://cdn.jsdelivr.net/npm/d3-interpolate@3"></script>
+    <script src="https://cdn.jsdelivr.net/npm/d3-scale-chromatic@3"></script>
+    <style>
+        body { background-color: #111827; color: white; }
+        .card { border-radius: 8px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); }
+        .heat-cell { transition: all 0.3s ease; }
+        .heat-cell:hover { transform: scale(1.1); filter: brightness(1.2); z-index: 10; }
+        .tooltip {
+            position: absolute;
+            padding: 8px;
+            background-color: rgba(30, 41, 59, 0.95);
+            border: 1px solid rgba(100, 116, 139, 0.5);
+            border-radius: 4px;
+            pointer-events: none;
+            font-size: 12px;
+            max-width: 200px;
+            z-index: 100;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+        }
+        .tooltip-title {
+            font-weight: bold;
+            border-bottom: 1px solid rgba(100, 116, 139, 0.5);
+            margin-bottom: 4px;
+            padding-bottom: 2px;
+        }
+        .pulse {
+            animation: pulse-animation 2s infinite;
+        }
+        @keyframes pulse-animation {
+            0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+        }
+        .menu-item {
+            transition: all 0.2s ease;
+        }
+        .menu-item:hover {
+            background-color: rgba(55, 65, 81, 0.7);
+        }
+    </style>
+</head>
+<body>
+    <div class="container mx-auto px-4 py-8">
+        <div class="flex justify-between items-center mb-6">
+            <div class="flex items-center">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-blue-400 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                </svg>
+                <h1 class="text-3xl font-bold text-blue-400">Threat Intelligence Heat Map</h1>
+            </div>
+            <div class="flex space-x-2">
+                <div class="relative">
+                    <button id="timeRangeBtn" class="bg-gray-800 text-white px-4 py-2 rounded-md border border-gray-700 flex items-center">
+                        <span>Last 24 Hours</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 ml-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </button>
+                    <div id="timeRangeDropdown" class="absolute right-0 mt-1 w-48 bg-gray-800 rounded-md shadow-lg z-50 hidden">
+                        <ul class="py-1">
+                            <li class="menu-item px-4 py-2 text-sm text-white cursor-pointer">Last 24 Hours</li>
+                            <li class="menu-item px-4 py-2 text-sm text-white cursor-pointer">Last 7 Days</li>
+                            <li class="menu-item px-4 py-2 text-sm text-white cursor-pointer">Last 30 Days</li>
+                            <li class="menu-item px-4 py-2 text-sm text-white cursor-pointer">Custom Range...</li>
+                        </ul>
+                    </div>
+                </div>
+                <button class="bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded-md flex items-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                    </svg>
+                    Refresh
+                </button>
+                <button class="bg-gray-700 hover:bg-gray-600 px-3 py-2 rounded-md">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+        
+        <!-- Heat Map Section -->
+        <div class="bg-gray-800 p-6 rounded-lg mb-6">
+            <div class="flex justify-between items-center mb-4">
+                <div>
+                    <h2 class="text-xl font-semibold">Global Threat Heat Map</h2>
+                    <p class="text-gray-400 text-sm">Threat intensity across geographic regions and network segments</p>
+                </div>
+                
+                <div class="flex items-center space-x-4">
+                    <div class="flex items-center space-x-2">
+                        <span class="text-sm text-gray-400">Visualization:</span>
+                        <select class="bg-gray-700 border border-gray-600 text-white text-sm rounded px-2 py-1">
+                            <option>Heat Map</option>
+                            <option>Bubble Chart</option>
+                            <option>3D Surface</option>
+                        </select>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <span class="text-sm text-gray-400">Group By:</span>
+                        <select class="bg-gray-700 border border-gray-600 text-white text-sm rounded px-2 py-1">
+                            <option>Geography</option>
+                            <option>Asset Type</option>
+                            <option>Attack Vector</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="relative bg-gray-900 rounded-lg p-4 h-96" id="heatMapContainer">
+                <!-- The heat map will be rendered here by D3.js -->
+            </div>
+            
+            <div class="mt-4 flex items-center justify-center">
+                <div class="w-full max-w-lg bg-gradient-to-r from-blue-500 via-yellow-500 to-red-500 h-2 rounded-full"></div>
+            </div>
+            
+            <div class="flex justify-between text-xs text-gray-400 mt-1 px-2">
+                <span>Low</span>
+                <span>Medium</span>
+                <span>High</span>
+            </div>
+            
+            <div class="mt-4 grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="bg-gray-900/50 p-4 rounded-lg">
+                    <h3 class="text-base font-medium mb-2">Top Affected Regions</h3>
+                    <div class="space-y-2">
+                        <div class="flex justify-between items-center">
+                            <div class="flex items-center">
+                                <div class="w-2 h-2 bg-red-500 rounded-full mr-2 pulse"></div>
+                                <span>North America</span>
+                            </div>
+                            <span class="text-red-400">457 incidents</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <div class="flex items-center">
+                                <div class="w-2 h-2 bg-red-500 rounded-full mr-2 pulse"></div>
+                                <span>Europe</span>
+                            </div>
+                            <span class="text-red-400">342 incidents</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <div class="flex items-center">
+                                <div class="w-2 h-2 bg-yellow-500 rounded-full mr-2"></div>
+                                <span>Asia Pacific</span>
+                            </div>
+                            <span class="text-yellow-400">205 incidents</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-gray-900/50 p-4 rounded-lg">
+                    <h3 class="text-base font-medium mb-2">Most Targeted Assets</h3>
+                    <div class="space-y-2">
+                        <div class="flex justify-between items-center">
+                            <div class="flex items-center">
+                                <div class="w-2 h-2 bg-red-500 rounded-full mr-2 pulse"></div>
+                                <span>Authentication Services</span>
+                            </div>
+                            <span class="text-red-400">32% of attacks</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <div class="flex items-center">
+                                <div class="w-2 h-2 bg-red-500 rounded-full mr-2"></div>
+                                <span>API Gateways</span>
+                            </div>
+                            <span class="text-red-400">28% of attacks</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <div class="flex items-center">
+                                <div class="w-2 h-2 bg-yellow-500 rounded-full mr-2"></div>
+                                <span>Database Servers</span>
+                            </div>
+                            <span class="text-yellow-400">21% of attacks</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-gray-900/50 p-4 rounded-lg">
+                    <h3 class="text-base font-medium mb-2">Trend Analysis</h3>
+                    <div class="h-20">
+                        <canvas id="trendChart"></canvas>
+                    </div>
+                    <div class="text-xs text-gray-400 mt-1 text-center">
+                        Attack intensity over the past 24 hours
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Toggle time range dropdown
+            const timeRangeBtn = document.getElementById('timeRangeBtn');
+            const timeRangeDropdown = document.getElementById('timeRangeDropdown');
+            
+            timeRangeBtn.addEventListener('click', function() {
+                timeRangeDropdown.classList.toggle('hidden');
+            });
+            
+            // Close dropdown when clicking outside
+            document.addEventListener('click', function(event) {
+                if (!timeRangeBtn.contains(event.target)) {
+                    timeRangeDropdown.classList.add('hidden');
+                }
+            });
+            
+            // Create the heat map
+            createHeatMap();
+            
+            // Create the trend chart
+            createTrendChart();
+        });
+        
+        function createHeatMap() {
+            // This is a simulated heat map using D3.js
+            const width = document.getElementById('heatMapContainer').offsetWidth;
+            const height = document.getElementById('heatMapContainer').offsetHeight - 20;
+            
+            // Create SVG container
+            const svg = d3.select('#heatMapContainer')
+                .append('svg')
+                .attr('width', width)
+                .attr('height', height);
+                
+            // Define grid dimensions
+            const gridSize = 20;
+            const xCells = Math.floor(width / gridSize);
+            const yCells = Math.floor(height / gridSize);
+            
+            // Generate random data for the heat map
+            const data = [];
+            for (let i = 0; i < yCells; i++) {
+                for (let j = 0; j < xCells; j++) {
+                    // Generate more intense values in certain regions to simulate hotspots
+                    let value;
+                    if ((i < yCells/3 && j > xCells*2/3) || (i > yCells*2/3 && j < xCells/3)) {
+                        value = 0.7 + Math.random() * 0.3; // High threat areas
+                    } else if ((i > yCells/3 && i < yCells*2/3) && (j > xCells/3 && j < xCells*2/3)) {
+                        value = 0.3 + Math.random() * 0.4; // Medium threat areas
+                    } else {
+                        value = Math.random() * 0.3; // Low threat areas
+                    }
+                    
+                    // Add some random hotspots
+                    if (Math.random() < 0.03) {
+                        value = 0.85 + Math.random() * 0.15;
+                    }
+                    
+                    data.push({
+                        x: j,
+                        y: i,
+                        value: value
+                    });
+                }
+            }
+            
+            // Color scale
+            const colorScale = d3.scaleSequential()
+                .domain([0, 1])
+                .interpolator(d3.interpolateInferno);
+                
+            // Create tooltip
+            const tooltip = d3.select('#heatMapContainer')
+                .append('div')
+                .attr('class', 'tooltip')
+                .style('opacity', 0);
+            
+            // Draw heat map cells
+            svg.selectAll('rect')
+                .data(data)
+                .enter()
+                .append('rect')
+                .attr('class', 'heat-cell')
+                .attr('x', d => d.x * gridSize)
+                .attr('y', d => d.y * gridSize)
+                .attr('width', gridSize)
+                .attr('height', gridSize)
+                .attr('fill', d => colorScale(d.value))
+                .attr('stroke', '#111827')
+                .attr('stroke-width', 1)
+                .on('mouseover', function(event, d) {
+                    d3.select(this)
+                        .transition()
+                        .duration(200)
+                        .attr('stroke', '#ffffff')
+                        .attr('stroke-width', 2);
+                    
+                    const threatLevel = d.value < 0.3 ? 'Low' : d.value < 0.7 ? 'Medium' : 'High';
+                    const regionNames = [
+                        'North America', 'Europe', 'Asia Pacific', 'South America', 
+                        'Africa', 'Middle East', 'Australia/NZ'
+                    ];
+                    const randomRegion = regionNames[Math.floor(Math.random() * regionNames.length)];
+                    const incidentCount = Math.floor(d.value * 100) + Math.floor(Math.random() * 20);
+                    
+                    tooltip.transition()
+                        .duration(200)
+                        .style('opacity', .9);
+                    tooltip.html(`
+                        <div class="tooltip-title">Threat Intelligence</div>
+                        <div>Region: ${randomRegion}</div>
+                        <div>Threat Level: <span style="color: ${colorScale(d.value)}">${threatLevel}</span></div>
+                        <div>Incident Count: ${incidentCount}</div>
+                        <div>Attack Types: Brute Force, SQL Injection${d.value > 0.7 ? ', Ransomware' : ''}</div>
+                    `)
+                    .style('left', (event.pageX - document.getElementById('heatMapContainer').offsetLeft + 10) + 'px')
+                    .style('top', (event.pageY - document.getElementById('heatMapContainer').offsetTop - 60) + 'px');
+                })
+                .on('mouseout', function() {
+                    d3.select(this)
+                        .transition()
+                        .duration(500)
+                        .attr('stroke', '#111827')
+                        .attr('stroke-width', 1);
+                    
+                    tooltip.transition()
+                        .duration(500)
+                        .style('opacity', 0);
+                });
+                
+            // Add some pulsing hotspot indicators for critical areas
+            const hotspots = data.filter(d => d.value > 0.9).slice(0, 5);
+            
+            svg.selectAll('circle.hotspot')
+                .data(hotspots)
+                .enter()
+                .append('circle')
+                .attr('class', 'pulse')
+                .attr('cx', d => (d.x * gridSize) + (gridSize / 2))
+                .attr('cy', d => (d.y * gridSize) + (gridSize / 2))
+                .attr('r', 5)
+                .attr('fill', '#ef4444')
+                .attr('filter', 'blur(1px)');
+        }
+        
+        function createTrendChart() {
+            const ctx = document.getElementById('trendChart').getContext('2d');
+            
+            // Generate random data points simulating attack intensity over time
+            const hours = 24;
+            const labels = Array.from({length: hours}, (_, i) => {
+                const hour = 24 - i;
+                return `${hour}h ago`;
+            }).reverse();
+            
+            // Create a pattern with increasing intensity and some spikes
+            const baselineIntensity = 20;
+            const data = [];
+            for (let i = 0; i < hours; i++) {
+                let value = baselineIntensity + (i * 0.8) + (Math.random() * 10);
+                
+                // Add some significant spikes
+                if (i === 16 || i === 22) {
+                    value += 40 + (Math.random() * 15);
+                }
+                
+                data.push(value);
+            }
+            
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: data,
+                        borderColor: 'rgba(59, 130, 246, 0.7)',
+                        backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                        borderWidth: 2,
+                        pointRadius: 0,
+                        pointHoverRadius: 3,
+                        pointBackgroundColor: 'rgba(59, 130, 246, 0.8)',
+                        tension: 0.3,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            mode: 'index',
+                            intersect: false,
+                            backgroundColor: 'rgba(30, 41, 59, 0.9)',
+                            titleColor: 'rgba(255, 255, 255, 0.9)',
+                            bodyColor: 'rgba(255, 255, 255, 0.9)',
+                            borderColor: 'rgba(100, 116, 139, 0.5)',
+                            borderWidth: 1
+                        }
+                    },
+                    scales: {
+                        y: {
+                            display: false,
+                            beginAtZero: true
+                        },
+                        x: {
+                            display: false
+                        }
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>

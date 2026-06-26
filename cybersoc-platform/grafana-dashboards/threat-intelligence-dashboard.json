@@ -1,0 +1,104 @@
+{
+  "uid": "cybersoc-threat-intelligence",
+  "title": "CyberSOC Threat Intelligence and IOC Lifecycle",
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "60s",
+  "panels": [
+    {
+      "type": "stat",
+      "title": "Active IOCs",
+      "gridPos": {"x": 0, "y": 0, "w": 4, "h": 4},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [{"refId": "A", "format": "table", "rawSql": "select active_iocs from vw_ti_kpis;"}]
+    },
+    {
+      "type": "stat",
+      "title": "IOC Matches 24h",
+      "gridPos": {"x": 4, "y": 0, "w": 4, "h": 4},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [{"refId": "A", "format": "table", "rawSql": "select matches_24h from vw_ti_kpis;"}]
+    },
+    {
+      "type": "stat",
+      "title": "IOC Alerts 24h",
+      "gridPos": {"x": 8, "y": 0, "w": 4, "h": 4},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [{"refId": "A", "format": "table", "rawSql": "select ioc_alerts_24h from vw_ti_kpis;"}]
+    },
+    {
+      "type": "stat",
+      "title": "Pending Blocks",
+      "gridPos": {"x": 12, "y": 0, "w": 4, "h": 4},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [{"refId": "A", "format": "table", "rawSql": "select pending_block_requests from vw_ti_kpis;"}]
+    },
+    {
+      "type": "stat",
+      "title": "Expired IOCs",
+      "gridPos": {"x": 16, "y": 0, "w": 4, "h": 4},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [{"refId": "A", "format": "table", "rawSql": "select expired_iocs from vw_ti_kpis;"}]
+    },
+    {
+      "type": "stat",
+      "title": "Expiring Soon",
+      "gridPos": {"x": 20, "y": 0, "w": 4, "h": 4},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [{"refId": "A", "format": "table", "rawSql": "select expiring_soon from vw_ti_kpis;"}]
+    },
+    {
+      "type": "table",
+      "title": "IOC Match Summary",
+      "gridPos": {"x": 0, "y": 4, "w": 24, "h": 10},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "select indicator_type, indicator_value, source_name, severity, confidence, total_matches, matches_24h, last_match, unique_events from vw_ioc_match_summary limit 100;"
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "title": "IOC Inventory",
+      "gridPos": {"x": 0, "y": 14, "w": 24, "h": 10},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "select indicator_type, indicator_value, source_name, threat_actor, malware_family, tlp, confidence, severity, status, lifecycle_status, last_seen, expiry_at from vw_ioc_inventory limit 100;"
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "title": "Blocklist Workflow",
+      "gridPos": {"x": 0, "y": 24, "w": 24, "h": 8},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "select indicator_type, indicator_value, source_name, confidence, severity, target_control, approval_status, block_status, reason, expiry_at, block_lifecycle_status from vw_blocklist_workflow limit 100;"
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "title": "TI Source Health",
+      "gridPos": {"x": 0, "y": 32, "w": 24, "h": 8},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "select source_name, source_type, integration_status, api_key_configured, last_sync_at, health_status, notes from vw_ti_sources_health;"
+        }
+      ]
+    }
+  ]
+}

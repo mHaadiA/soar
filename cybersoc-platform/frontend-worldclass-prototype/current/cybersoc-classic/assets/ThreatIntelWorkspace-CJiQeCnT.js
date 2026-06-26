@@ -1,0 +1,1 @@
+import{j as t}from"./index-BL98hyLq.js";import{S as n}from"./SocWorkspace-C8SX3HxW.js";function r(e){return t.jsx(n,{...e,title:"Threat Intelligence and IOC Lifecycle",subtitle:"IOC inventory, matches, TI feed health, and blocklist lifecycle.",endpoint:"threat-intel",grafanaHint:"Threat intelligence"})}export{r as default};

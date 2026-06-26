@@ -1,0 +1,59 @@
+router.get('/mission-control', missionControl);
+router.get('/command-dashboard', commandDashboard);
+router.get('/soc-performance', socPerformance);
+router.get('/digital-twin', digitalTwin);
+router.get('/global-attack-map', globalAttackMap);
+router.get('/mission-control/priority-queues', priorityQueues);
+router.get('/alerts', alertLifecycle);
+router.get('/alerts/lifecycle', alertLifecycle);
+router.get('/alerts/:id', alertDetail);
+router.get('/investigation/:id', investigationDetail);
+router.get('/incidents', incidentsWorkspace);
+router.get('/incidents/:id', incidentDetail);
+router.get('/cases', async (req, res) => {
+router.get('/assets', assetInventory);
+router.get('/assets/:id', assetDetail);
+router.get('/log-sources', integrationsWorkspace);
+router.get('/integrations', integrationsWorkspace);
+router.get('/parser-quality', parserQuality);
+router.get('/data-quality', parserQuality);
+router.get('/network-topology', networkTopology);
+router.get('/geographic-threat-map', geographicThreatMap);
+router.get('/threat-heat-map', threatHeatMap);
+router.get('/detection-qa', detectionQa);
+router.get('/mitre-coverage', detectionQa);
+router.get('/threat-hunting', threatHunting);
+router.get('/attack-patterns', detectionQa);
+router.get('/anomaly-analytics', async (req, res) => {
+router.get('/anomalies', async (req, res) => {
+router.get('/wazuh/status', wazuhStatus);
+router.get('/wazuh/agents', wazuhAgents);
+router.get('/wazuh/agents/:id', wazuhAgentDetail);
+router.get('/wazuh/alerts', async (req, res) => {
+router.get('/identity', identityMonitoring);
+router.get('/user-risk-profile', userRiskProfile);
+router.get('/threat-intel', async (req, res) => {
+router.get('/iocs/:id', iocDetail);
+router.get('/soar', soar);
+router.get('/playbooks', async (req, res) => {
+router.get('/response-queue', responseQueue);
+router.get('/containment-exports', containmentExports);
+router.get('/vulnerabilities', vulnerabilitiesWorkspace);
+router.get('/vulnerabilities/:id', vulnerabilityDetail);
+router.get('/security-posture', securityPosture);
+router.get('/governance', compliance);
+router.get('/compliance', compliance);
+router.get('/audit-evidence', auditEvidence);
+router.get('/executive-pack', async (req, res) => {
+router.get('/management-signoffs', managementSignoffs);
+router.get('/dr-resilience', drResilience);
+router.get('/performance-capacity', performanceCapacity);
+router.get('/users-roles', async (req, res) => {
+router.get('/reports', reports);
+router.get('/settings', settingsControlPlane);
+router.get('/grafana-dashboards', async (req, res) => {
+router.get('/system-health', systemHealth);
+router.get('/mission-control/summary', missionControl);
+router.get('/geographic-map', geographicThreatMap);
+router.get('/network-topology', networkTopology);
+router.get('/threat-heat-map', threatHeatMap);

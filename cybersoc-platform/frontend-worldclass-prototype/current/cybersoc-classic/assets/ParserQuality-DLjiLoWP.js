@@ -1,0 +1,1 @@
+import{j as a}from"./index-BL98hyLq.js";import{S as e}from"./SocWorkspace-C8SX3HxW.js";function s(r){return a.jsx(e,{...r,title:"Parser Quality and Normalization",subtitle:"Parser quality score, coverage, regressions, and hardening queue.",endpoint:"parser-quality",grafanaHint:"Day 25 parser quality"})}export{s as default};

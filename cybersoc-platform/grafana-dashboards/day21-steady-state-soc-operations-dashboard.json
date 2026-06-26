@@ -1,0 +1,220 @@
+{
+  "uid": "cybersoc-day21-steady-state",
+  "title": "CyberSOC Day 21 Steady-State SOC Operations",
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "60s",
+  "panels": [
+    {
+      "type": "stat",
+      "title": "Events 24h",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "datasource": {
+        "type": "postgres",
+        "uid": "cybersoc-postgres"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "select events_24h from vw_day21_steady_state_score;"
+        }
+      ]
+    },
+    {
+      "type": "stat",
+      "title": "Alerts 24h",
+      "gridPos": {
+        "x": 4,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "datasource": {
+        "type": "postgres",
+        "uid": "cybersoc-postgres"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "select alerts_24h from vw_day21_steady_state_score;"
+        }
+      ]
+    },
+    {
+      "type": "stat",
+      "title": "Open Incidents",
+      "gridPos": {
+        "x": 8,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "datasource": {
+        "type": "postgres",
+        "uid": "cybersoc-postgres"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "select open_incidents from vw_day21_steady_state_score;"
+        }
+      ]
+    },
+    {
+      "type": "stat",
+      "title": "SLA Breached",
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "datasource": {
+        "type": "postgres",
+        "uid": "cybersoc-postgres"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "select sla_breached_incidents from vw_day21_steady_state_score;"
+        }
+      ]
+    },
+    {
+      "type": "stat",
+      "title": "Active Sources",
+      "gridPos": {
+        "x": 16,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "datasource": {
+        "type": "postgres",
+        "uid": "cybersoc-postgres"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "select active_log_sources from vw_day21_steady_state_score;"
+        }
+      ]
+    },
+    {
+      "type": "stat",
+      "title": "Stale Sources",
+      "gridPos": {
+        "x": 20,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "datasource": {
+        "type": "postgres",
+        "uid": "cybersoc-postgres"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "select stale_log_sources from vw_day21_steady_state_score;"
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "title": "SLA Monitoring Queue",
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 24,
+        "h": 10
+      },
+      "datasource": {
+        "type": "postgres",
+        "uid": "cybersoc-postgres"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "select sla_area, item_id, item_title, priority, severity, owner_name, sla_status, escalation_required, due_at, due_date from vw_sla_monitoring_queue limit 100;"
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "title": "Daily Operations Summary",
+      "gridPos": {
+        "x": 0,
+        "y": 14,
+        "w": 24,
+        "h": 8
+      },
+      "datasource": {
+        "type": "postgres",
+        "uid": "cybersoc-postgres"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "select operation_date, shift_name, analyst_name, health_status, ingestion_status, alert_review_status, incident_review_status, vuln_review_status, ti_review_status, soar_review_status, tuning_review_status, updated_at from vw_daily_operations_summary limit 30;"
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "title": "Continuous Improvement Queue",
+      "gridPos": {
+        "x": 0,
+        "y": 22,
+        "w": 24,
+        "h": 8
+      },
+      "datasource": {
+        "type": "postgres",
+        "uid": "cybersoc-postgres"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "select id, improvement_area, finding_title, priority, owner_team, status, target_date, timeline_status, recommendation from vw_continuous_improvement_queue;"
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "title": "KPI Trend",
+      "gridPos": {
+        "x": 0,
+        "y": 30,
+        "w": 24,
+        "h": 8
+      },
+      "datasource": {
+        "type": "postgres",
+        "uid": "cybersoc-postgres"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "select snapshot_date, events_24h, alerts_24h, critical_alerts_24h, high_alerts_24h, open_incidents, sla_breached_incidents, open_vulnerabilities, critical_vulnerabilities, soc_maturity_score from vw_steady_state_kpi_trend limit 30;"
+        }
+      ]
+    }
+  ]
+}

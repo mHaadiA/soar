@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Integration Module - SIEM & SOAR Platform</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <style>
+        body { background-color: #111827; color: white; }
+        .card { 
+            border-radius: 8px; 
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        }
+        .pulse { animation: pulse-animation 2s infinite; }
+        .blink { animation: blink-animation 1s infinite; }
+        
+        @keyframes pulse-animation { 
+            0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); } 
+            70% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); } 
+            100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); } 
+        }
+        @keyframes blink-animation { 
+            0%, 49% { opacity: 1; } 
+            50%, 100% { opacity: 0.5; } 
+        }
+        
+        .feed-item {
+            transition: all 0.3s ease;
+        }
+        .feed-item:hover {
+            background-color: rgba(55, 65, 81, 0.7);
+        }
+        .feed-item.critical {
+            border-left: 4px solid #ef4444;
+        }
+        .feed-item.warning {
+            border-left: 4px solid #f59e0b;
+        }
+        .feed-item.info {
+            border-left: 4px solid #3b82f6;
+        }
+        
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 48px;
+            height: 24px;
+        }
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #374151;
+            transition: .4s;
+            border-radius: 24px;
+        }
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        input:checked + .toggle-slider {
+            background-color: #3b82f6;
+        }
+        input:checked + .toggle-slider:before {
+            transform: translateX(24px);
+        }
+        
+        /* Custom scrollbar styling */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background-color: #374151; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb { background-color: #4b5563; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background-color: #6b7280; }
+    </style>
+</head>
+<body class="min-h-screen">
+    <div class="container mx-auto px-4 py-6">
+        <div class="flex justify-between items-center mb-6">
+            <div>
+                <h1 class="text-2xl font-bold">Threat Intelligence API Integration</h1>
+                <p class="text-gray-400">Connect and manage external threat intelligence sources</p>
+            </div>
+            <div class="flex items-center space-x-3">
+                <span class="text-sm text-gray-400">Last updated: <span id="lastUpdated">12:45:32</span></span>
+                <button class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition">Save Configuration</button>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- API Configurations Panel -->
+            <div class="lg:col-span-1">
+                <div class="card bg-gray-800 p-4 h-full">
+                    <h2 class="text-xl font-semibold mb-4">API Connections</h2>
+                    <div class="space-y-4">
+                        <!-- VirusTotal -->
+                        <div class="border-b border-gray-700 pb-4">
+                            <div class="flex items-center justify-between mb-2">
+                                <div class="flex items-center">
+                                    <div class="w-8 h-8 rounded-full bg-green-800 flex items-center justify-center mr-2">
+                                        <span class="text-sm font-bold">VT</span>
+                                    </div>
+                                    <h3 class="text-md font-medium">VirusTotal</h3>
+                                </div>
+                                <div>
+                                    <label class="toggle-switch">
+                                        <input type="checkbox" checked>
+                                        <span class="toggle-slider"></span>
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="mb-2">
+                                <label class="block text-xs text-gray-400 mb-1">API Key</label>
+                                <div class="flex">
+                                    <input type="password" value="••••••••••••••••••••••" class="bg-gray-900 text-white text-sm p-2 rounded w-full">
+                                    <button class="bg-gray-700 px-2 text-sm ml-1 rounded">Show</button>
+                                </div>
+                            </div>
+                            <div class="mb-2">
+                                <label class="block text-xs text-gray-400 mb-1">Data Types</label>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <div>
+                                        <input type="checkbox" id="vt_hashes" checked>
+                                        <label for="vt_hashes" class="text-sm ml-1">File Hashes</label>
+                                    </div>
+                                    <div>
+                                        <input type="checkbox" id="vt_domains" checked>
+                                        <label for="vt_domains" class="text-sm ml-1">Domains</label>
+                                    </div>
+                                    <div>
+                                        <input type="checkbox" id="vt_ips" checked>
+                                        <label for="vt_ips" class="text-sm ml-1">IP Addresses</label>
+                                    </div>
+                                    <div>
+                                        <input type="checkbox" id="vt_urls" checked>
+                                        <label for="vt_urls" class="text-sm ml-1">URLs</label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="flex justify-between items-center text-xs">
+                                <span class="text-green-400">Connected</span>
+                                <span class="text-gray-400">Queries: 120/hr</span>
+                            </div>
+                        </div>
+                        
+                        <!-- AlienVault OTX -->
+                        <div class="border-b border-gray-700 pb-4">
+                            <div class="flex items-center justify-between mb-2">
+                                <div class="flex items-center">
+                                    <div class="w-8 h-8 rounded-full bg-blue-800 flex items-center justify-center mr-2">
+                                        <span class="text-sm font-bold">OTX</span>
+                                    </div>
+                                    <h3 class="text-md font-medium">AlienVault OTX</h3>
+                                </div>
+                                <div>
+                                    <label class="toggle-switch">
+                                        <input type="checkbox" checked>
+                                        <span class="toggle-slider"></span>
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="mb-2">
+                                <label class="block text-xs text-gray-400 mb-1">API Key</label>
+                                <div class="flex">
+                                    <input type="password" value="••••••••••••••••••••••" class="bg-gray-900 text-white text-sm p-2 rounded w-full">
+                                    <button class="bg-gray-700 px-2 text-sm ml-1 rounded">Show</button>
+                                </div>
+                            </div>
+                            <div class="mb-2">
+                                <label class="block text-xs text-gray-400 mb-1">Pulse Subscriptions</label>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <div>
+                                        <input type="checkbox" id="otx_malware" checked>
+                                        <label for="otx_malware" class="text-sm ml-1">Malware</label>
+                                    </div>
+                                    <div>
+                                        <input type="checkbox" id="otx_phishing" checked>
+                                        <label for="otx_phishing" class="text-sm ml-1">Phishing</label>
+                                    </div>
+                                    <div>
+                                        <input type="checkbox" id="otx_ransomware" checked>
+                                        <label for="otx_ransomware" class="text-sm ml-1">Ransomware</label>
+                                    </div>
+                                    <div>
+                                        <input type="checkbox" id="otx_apt" checked>
+                                        <label for="otx_apt" class="text-sm ml-1">APT</label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="flex justify-between items-center text-xs">
+                                <span class="text-green-400">Connected</span>
+                                <span class="text-gray-400">Pulses: 328</span>
+                            </div>
+                        </div>
+                        
+                        <!-- IBM X-Force -->
+                        <div class="border-b border-gray-700 pb-4">
+                            <div class="flex items-center justify-between mb-2">
+                                <div class="flex items-center">
+                                    <div class="w-8 h-8 rounded-full bg-indigo-800 flex items-center justify-center mr-2">
+                                        <span class="text-sm font-bold">XF</span>
+                                    </div>
+                                    <h3 class="text-md font-medium">IBM X-Force</h3>
+                                </div>
+                                <div>
+                                    <label class="toggle-switch">
+                                        <input type="checkbox" checked>
+                                        <span class="toggle-slider"></span>
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="mb-2">
+                                <label class="block text-xs text-gray-400 mb-1">API Key</label>
+                                <div class="flex">
+                                    <input type="password" value="••••••••••••••••••••••" class="bg-gray-900 text-white text-sm p-2 rounded w-full">
+                                    <button class="bg-gray-700 px-2 text-sm ml-1 rounded">Show</button>
+                                </div>
+                            </div>
+                            <div class="mb-2">
+                                <label class="block text-xs text-gray-400 mb-1">API Password</label>
+                                <div class="flex">
+                                    <input type="password" value="••••••••••••••••••••••" class="bg-gray-900 text-white text-sm p-2 rounded w-full">
+                                    <button class="bg-gray-700 px-2 text-sm ml-1 rounded">Show</button>
+                                </div>
+                            </div>
+                            <div class="mb-2">
+                                <label class="block text-xs text-gray-400 mb-1">Data Feeds</label>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <div>
+                                        <input type="checkbox" id="xforce_ip" checked>
+                                        <label for="xforce_ip" class="text-sm ml-1">IP Reputation</label>
+                                    </div>
+                                    <div>
+                                        <input type="checkbox" id="xforce_vulns">
+                                        <label for="xforce_vulns" class="text-sm ml-1">Vulnerabilities</label>
+                                    </div>
+                                    <div>
+                                        <input type="checkbox" id="xforce_threats" checked>
+                                        <label for="xforce_threats" class="text-sm ml-1">Threats</label>
+                                    </div>
+                                    <div>
+                                        <input type="checkbox" id="xforce_malware">
+                                        <label for="xforce_malware" class="text-sm ml-1">Malware</label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="flex justify-between items-center text-xs">
+                                <span class="text-green-400">Connected</span>
+                                <span class="text-gray-400">Updated: 15 min ago</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Threat Intelligence Feeds -->
+            <div class="lg:col-span-2 grid grid-cols-1 gap-6">
+                <!-- Integrated Data Visualization -->
+                <div class="card bg-gray-800 p-4">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-xl font-semibold">Threat Intelligence Insights</h2>
+                        <div class="flex space-x-2">
+                            <select class="bg-gray-700 text-sm p-1 rounded">
+                                <option>Last 24 hours</option>
+                                <option>Last 7 days</option>
+                                <option>Last 30 days</option>
+                                <option>Custom range</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-4 gap-4 mb-4">
+                        <div class="bg-gray-900 rounded p-3 flex flex-col">
+                            <span class="text-gray-400 text-xs">New IOCs</span>
+                            <div class="flex items-baseline justify-between">
+                                <span class="text-2xl font-bold">1,284</span>
+                                <span class="text-green-400 text-xs">+23%</span>
+                            </div>
+                        </div>
+                        <div class="bg-gray-900 rounded p-3 flex flex-col">
+                            <span class="text-gray-400 text-xs">Malware Signatures</span>
+                            <div class="flex items-baseline justify-between">
+                                <span class="text-2xl font-bold">347</span>
+                                <span class="text-green-400 text-xs">+5%</span>
+                            </div>
+                        </div>
+                        <div class="bg-gray-900 rounded p-3 flex flex-col">
+                            <span class="text-gray-400 text-xs">Known Bad IPs</span>
+                            <div class="flex items-baseline justify-between">
+                                <span class="text-2xl font-bold">5,892</span>
+                                <span class="text-red-400 text-xs">-7%</span>
+                            </div>
+                        </div>
+                        <div class="bg-gray-900 rounded p-3 flex flex-col">
+                            <span class="text-gray-400 text-xs">Phishing URLs</span>
+                            <div class="flex items-baseline justify-between">
+                                <span class="text-2xl font-bold">823</span>
+                                <span class="text-green-400 text-xs">+12%</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Threat intelligence chart -->
+                    <div style="height: 220px;">
+                        <canvas id="threatIntelChart"></canvas>
+                    </div>
+                </div>
+                
+                <!-- Recent Intelligence -->
+                <div class="card bg-gray-800 p-4">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-xl font-semibold">Recent Intelligence</h2>
+                        <div class="flex items-center space-x-2">
+                            <span class="text-sm text-gray-400">Source:</span>
+                            <select class="bg-gray-700 text-sm p-1 rounded">
+                                <option>All Sources</option>
+                                <option>VirusTotal</option>
+                                <option>AlienVault OTX</option>
+                                <option>IBM X-Force</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="space-y-2 max-h-96 overflow-y-auto">
+                        <div class="feed-item critical bg-gray-900 p-3 rounded flex items-start">
+                            <div class="flex-shrink-0 mr-3">
+                                <div class="w-8 h-8 rounded-full bg-red-900 flex items-center justify-center">
+                                    <span class="text-xs">OTX</span>
+                                </div>
+                            </div>
+                            <div class="flex-grow">
+                                <div class="flex justify-between items-start">
+                                    <h3 class="font-medium text-sm">Ransomware Campaign Targeting Healthcare</h3>
+                                    <span class="text-xs text-gray-400">10 min ago</span>
+                                </div>
+                                <p class="text-sm text-gray-300 mt-1">New Conti ransomware variant targeting healthcare organizations via phishing emails with malicious Excel attachments.</p>
+                                <div class="flex mt-2 space-x-2">
+                                    <span class="bg-gray-700 text-xs px-2 py-1 rounded">22 IOCs</span>
+                                    <span class="bg-red-900 text-xs px-2 py-1 rounded">Critical</span>
+                                    <span class="bg-blue-900 text-xs px-2 py-1 rounded">Healthcare</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="feed-item warning bg-gray-900 p-3 rounded flex items-start">
+                            <div class="flex-shrink-0 mr-3">
+                                <div class="w-8 h-8 rounded-full bg-green-900 flex items-center justify-center">
+                                    <span class="text-xs">VT</span>
+                                </div>
+                            </div>
+                            <div class="flex-grow">
+                                <div class="flex justify-between items-start">
+                                    <h3 class="font-medium text-sm">Malicious Chrome Extension Detected</h3>
+                                    <span class="text-xs text-gray-400">25 min ago</span>
+                                </div>
+                                <p class="text-sm text-gray-300 mt-1">Chrome extension "PDF Converter Pro" identified as malware. Exfiltrates browser history and credentials.</p>
+                                <div class="flex mt-2 space-x-2">
+                                    <span class="bg-gray-700 text-xs px-2 py-1 rounded">8 IOCs</span>
+                                    <span class="bg-yellow-900 text-xs px-2 py-1 rounded">Warning</span>
+                                    <span class="bg-purple-900 text-xs px-2 py-1 rounded">Browser</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="feed-item info bg-gray-900 p-3 rounded flex items-start">
+                            <div class="flex-shrink-0 mr-3">
+                                <div class="w-8 h-8 rounded-full bg-indigo-900 flex items-center justify-center">
+                                    <span class="text-xs">XF</span>
+                                </div>
+                            </div>
+                            <div class="flex-grow">
+                                <div class="flex justify-between items-start">
+                                    <h3 class="font-medium text-sm">New CVE Published for Apache Struts</h3>
+                                    <span class="text-xs text-gray-400">1 hr ago</span>
+                                </div>
+                                <p class="text-sm text-gray-300 mt-1">CVE-2025-13579 published for Apache Struts. Remote code execution vulnerability with CVSS score of 8.7.</p>
+                                <div class="flex mt-2 space-x-2">
+                                    <span class="bg-gray-700 text-xs px-2 py-1 rounded">4 IOCs</span>
+                                    <span class="bg-blue-900 text-xs px-2 py-1 rounded">Info</span>
+                                    <span class="bg-green-900 text-xs px-2 py-1 rounded">Vulnerability</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize chart
+        document.addEventListener('DOMContentLoaded', function() {
+            const ctx = document.getElementById('threatIntelChart').getContext('2d');
+            const chart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul'],
+                    datasets: [{
+                        label: 'Malware IOCs',
+                        data: [65, 59, 80, 81, 56, 55, 72],
+                        backgroundColor: 'rgba(239, 68, 68, 0.2)',
+                        borderColor: 'rgba(239, 68, 68, 1)',
+                        borderWidth: 2,
+                        tension: 0.4
+                    }, {
+                        label: 'Phishing IOCs',
+                        data: [28, 48, 40, 19, 86, 27, 90],
+                        backgroundColor: 'rgba(59, 130, 246, 0.2)',
+                        borderColor: 'rgba(59, 130, 246, 1)',
+                        borderWidth: 2,
+                        tension: 0.4
+                    }, {
+                        label: 'C2 Infrastructure',
+                        data: [12, 19, 30, 25, 48, 32, 42],
+                        backgroundColor: 'rgba(16, 185, 129, 0.2)',
+                        borderColor: 'rgba(16, 185, 129, 1)',
+                        borderWidth: 2,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: {
+                                color: 'white',
+                                font: {
+                                    size: 12
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                color: 'rgba(255, 255, 255, 0.7)'
+                            },
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            }
+                        },
+                        x: {
+                            ticks: {
+                                color: 'rgba(255, 255, 255, 0.7)'
+                            },
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            }
+                        }
+                    }
+                }
+            });
+            
+            // Update last updated time
+            setInterval(() => {
+                document.getElementById('lastUpdated').textContent = new Date().toLocaleTimeString();
+            }, 10000);
+        });
+    </script>
+</body>
+</html>

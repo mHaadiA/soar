@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIEM & SOAR Security Posture Assessment</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+    <style>
+        body { background-color: #111827; color: white; }
+        .card { border-radius: 8px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); }
+        .radial-progress {
+            position: relative;
+            width: 150px;
+            height: 150px;
+            margin: 0 auto;
+        }
+        .radial-progress-knob {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 8px solid #1f2937;
+            border-top-color: #3b82f6;
+            border-right-color: #3b82f6;
+            border-bottom-color: #3b82f6;
+            background-color: #111827;
+        }
+        .glow-card {
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.3);
+            border: 1px solid rgba(59, 130, 246, 0.2);
+        }
+    </style>
+</head>
+<body>
+    <div class="container mx-auto px-4 py-8">
+        <div class="flex justify-between items-center mb-6">
+            <h1 class="text-3xl font-bold text-blue-400">Security Posture Assessment</h1>
+            <div class="flex space-x-4">
+                <select class="bg-gray-800 text-white px-4 py-2 rounded-md border border-gray-700">
+                    <option>Datacenter Environment</option>
+                    <option>Cloud Environment</option>
+                    <option>Hybrid Infrastructure</option>
+                </select>
+                <button class="bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded-md flex items-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                    </svg>
+                    Export Report
+                </button>
+            </div>
+        </div>
+        
+        <!-- Overall Security Score -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
+            <div class="md:col-span-1 bg-gray-800 p-6 rounded-lg flex flex-col items-center justify-center glow-card">
+                <h3 class="text-lg font-semibold mb-3">Overall Security Score</h3>
+                <div class="radial-progress">
+                    <div class="radial-progress-knob" style="transform: rotate(252deg);">
+                        <div class="text-3xl font-bold">78%</div>
+                    </div>
+                </div>
+                <div class="mt-4 text-sm text-center">
+                    <span class="text-yellow-400">B+</span> - Good, needs improvement
+                </div>
+            </div>
+            
+            <!-- Key Security Domains -->
+            <div class="md:col-span-3 bg-gray-800 p-6 rounded-lg">
+                <h3 class="text-lg font-semibold mb-3">Security Domain Assessment</h3>
+                <div class="grid grid-cols-2 lg:grid-cols-3 gap-4">
+                    <div class="p-4 bg-gray-700/50 rounded-lg">
+                        <div class="flex justify-between items-center mb-1">
+                            <span>Threat Detection</span>
+                            <span class="text-green-400 font-medium">86%</span>
+                        </div>
+                        <div class="w-full bg-gray-600 rounded-full h-2">
+                            <div class="bg-green-500 h-2 rounded-full" style="width: 86%"></div>
+                        </div>
+                    </div>
+                    <div class="p-4 bg-gray-700/50 rounded-lg">
+                        <div class="flex justify-between items-center mb-1">
+                            <span>Incident Response</span>
+                            <span class="text-green-400 font-medium">82%</span>
+                        </div>
+                        <div class="w-full bg-gray-600 rounded-full h-2">
+                            <div class="bg-green-500 h-2 rounded-full" style="width: 82%"></div>
+                        </div>
+                    </div>
+                    <div class="p-4 bg-gray-700/50 rounded-lg">
+                        <div class="flex justify-between items-center mb-1">
+                            <span>Data Protection</span>
+                            <span class="text-yellow-400 font-medium">74%</span>
+                        </div>
+                        <div class="w-full bg-gray-600 rounded-full h-2">
+                            <div class="bg-yellow-500 h-2 rounded-full" style="width: 74%"></div>
+                        </div>
+                    </div>
+                    <div class="p-4 bg-gray-700/50 rounded-lg">
+                        <div class="flex justify-between items-center mb-1">
+                            <span>Endpoint Security</span>
+                            <span class="text-green-400 font-medium">88%</span>
+                        </div>
+                        <div class="w-full bg-gray-600 rounded-full h-2">
+                            <div class="bg-green-500 h-2 rounded-full" style="width: 88%"></div>
+                        </div>
+                    </div>
+                    <div class="p-4 bg-gray-700/50 rounded-lg">
+                        <div class="flex justify-between items-center mb-1">
+                            <span>Network Security</span>
+                            <span class="text-yellow-400 font-medium">72%</span>
+                        </div>
+                        <div class="w-full bg-gray-600 rounded-full h-2">
+                            <div class="bg-yellow-500 h-2 rounded-full" style="width: 72%"></div>
+                        </div>
+                    </div>
+                    <div class="p-4 bg-gray-700/50 rounded-lg">
+                        <div class="flex justify-between items-center mb-1">
+                            <span>Access Control</span>
+                            <span class="text-red-400 font-medium">65%</span>
+                        </div>
+                        <div class="w-full bg-gray-600 rounded-full h-2">
+                            <div class="bg-red-500 h-2 rounded-full" style="width: 65%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Compliance Status -->
+        <div class="bg-gray-800 p-6 rounded-lg mb-6">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-lg font-semibold">Regulatory Compliance</h3>
+                <div class="flex items-center space-x-4">
+                    <div class="flex items-center">
+                        <div class="w-3 h-3 rounded-full bg-green-500 mr-1"></div>
+                        <span class="text-sm">Compliant</span>
+                    </div>
+                    <div class="flex items-center">
+                        <div class="w-3 h-3 rounded-full bg-yellow-500 mr-1"></div>
+                        <span class="text-sm">Partially Compliant</span>
+                    </div>
+                    <div class="flex items-center">
+                        <div class="w-3 h-3 rounded-full bg-red-500 mr-1"></div>
+                        <span class="text-sm">Non-Compliant</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <!-- GDPR Compliance Card -->
+                <div class="bg-gray-700/50 p-4 rounded-lg">
+                    <div class="flex justify-between items-center">
+                        <h4 class="text-md font-medium">GDPR</h4>
+                        <span class="px-2 py-1 bg-yellow-900/50 text-yellow-300 rounded-full text-xs">Partially Compliant</span>
+                    </div>
+                    <div class="mt-2">
+                        <div class="flex justify-between items-center text-sm">
+                            <span>Controls Implemented</span>
+                            <span>35/42</span>
+                        </div>
+                        <div class="w-full bg-gray-600 rounded-full h-2 mt-1">
+                            <div class="bg-yellow-500 h-2 rounded-full" style="width: 83%"></div>
+                        </div>
+                    </div>
+                    <div class="mt-3 text-xs text-gray-400">
+                        <span class="text-yellow-400">⚠</span> 3 critical gaps in data subject rights management
+                    </div>
+                </div>
+                
+                <!-- PCI DSS Compliance Card -->
+                <div class="bg-gray-700/50 p-4 rounded-lg">
+                    <div class="flex justify-between items-center">
+                        <h4 class="text-md font-medium">PCI DSS</h4>
+                        <span class="px-2 py-1 bg-green-900/50 text-green-300 rounded-full text-xs">Compliant</span>
+                    </div>
+                    <div class="mt-2">
+                        <div class="flex justify-between items-center text-sm">
+                            <span>Controls Implemented</span>
+                            <span>78/82</span>
+                        </div>
+                        <div class="w-full bg-gray-600 rounded-full h-2 mt-1">
+                            <div class="bg-green-500 h-2 rounded-full" style="width: 95%"></div>
+                        </div>
+                    </div>
+                    <div class="mt-3 text-xs text-gray-400">
+                        <span class="text-green-400">✓</span> Last certified on May 15, 2025
+                    </div>
+                </div>
+                
+                <!-- HIPAA Compliance Card -->
+                <div class="bg-gray-700/50 p-4 rounded-lg">
+                    <div class="flex justify-between items-center">
+                        <h4 class="text-md font-medium">HIPAA</h4>
+                        <span class="px-2 py-1 bg-red-900/50 text-red-300 rounded-full text-xs">Non-Compliant</span>
+                    </div>
+                    <div class="mt-2">
+                        <div class="flex justify-between items-center text-sm">
+                            <span>Controls Implemented</span>
+                            <span>32/54</span>
+                        </div>
+                        <div class="w-full bg-gray-600 rounded-full h-2 mt-1">
+                            <div class="bg-red-500 h-2 rounded-full" style="width: 59%"></div>
+                        </div>
+                    </div>
+                    <div class="mt-3 text-xs text-gray-400">
+                        <span class="text-red-400">⚠</span> 7 critical gaps in audit logging and encryption
+                    </div>
+                </div>
+                
+                <!-- SOX Compliance Card -->
+                <div class="bg-gray-700/50 p-4 rounded-lg">
+                    <div class="flex justify-between items-center">
+                        <h4 class="text-md font-medium">SOX</h4>
+                        <span class="px-2 py-1 bg-green-900/50 text-green-300 rounded-full text-xs">Compliant</span>
+                    </div>
+                    <div class="mt-2">
+                        <div class="flex justify-between items-center text-sm">
+                            <span>Controls Implemented</span>
+                            <span>48/50</span>
+                        </div>
+                        <div class="w-full bg-gray-600 rounded-full h-2 mt-1">
+                            <div class="bg-green-500 h-2 rounded-full" style="width: 96%"></div>
+                        </div>
+                    </div>
+                    <div class="mt-3 text-xs text-gray-400">
+                        <span class="text-green-400">✓</span> Last audited on April 22, 2025
+                    </div>
+                </div>
+                
+                <!-- ISO 27001 Compliance Card -->
+                <div class="bg-gray-700/50 p-4 rounded-lg">
+                    <div class="flex justify-between items-center">
+                        <h4 class="text-md font-medium">ISO 27001</h4>
+                        <span class="px-2 py-1 bg-yellow-900/50 text-yellow-300 rounded-full text-xs">Partially Compliant</span>
+                    </div>
+                    <div class="mt-2">
+                        <div class="flex justify-between items-center text-sm">
+                            <span>Controls Implemented</span>
+                            <span>105/120</span>
+                        </div>
+                        <div class="w-full bg-gray-600 rounded-full h-2 mt-1">
+                            <div class="bg-yellow-500 h-2 rounded-full" style="width: 88%"></div>
+                        </div>
+                    </div>
+                    <div class="mt-3 text-xs text-gray-400">
+                        <span class="text-yellow-400">⚠</span> 5 gaps in risk assessment documentation
+                    </div>
+                </div>
+                
+                <!-- NIST CSF Compliance Card -->
+                <div class="bg-gray-700/50 p-4 rounded-lg">
+                    <div class="flex justify-between items-center">
+                        <h4 class="text-md font-medium">NIST CSF</h4>
+                        <span class="px-2 py-1 bg-green-900/50 text-green-300 rounded-full text-xs">Compliant</span>
+                    </div>
+                    <div class="mt-2">
+                        <div class="flex justify-between items-center text-sm">
+                            <span>Controls Implemented</span>
+                            <span>92/98</span>
+                        </div>
+                        <div class="w-full bg-gray-600 rounded-full h-2 mt-1">
+                            <div class="bg-green-500 h-2 rounded-full" style="width: 94%"></div>
+                        </div>
+                    </div>
+                    <div class="mt-3 text-xs text-gray-400">
+                        <span class="text-green-400">✓</span> Framework implementation validated
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Risk Overview -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+            <!-- Vulnerability Risk Overview -->
+            <div class="bg-gray-800 p-6 rounded-lg">
+                <h3 class="text-lg font-semibold mb-4">Vulnerability Risk Overview</h3>
+                <div id="vulnerabilityChart" class="h-64"></div>
+                <div class="grid grid-cols-2 gap-4 mt-4">
+                    <div class="bg-gray-700/50 p-3 rounded-lg">
+                        <div class="text-sm text-gray-400">Average Time to Remediate</div>
+                        <div class="flex justify-between items-end">
+                            <span class="text-xl font-semibold">6.2 days</span>
+                            <span class="text-green-400 text-sm">-12% from last period</span>
+                        </div>
+                    </div>
+                    <div class="bg-gray-700/50 p-3 rounded-lg">
+                        <div class="text-sm text-gray-400">Critical Vulnerabilities</div>
+                        <div class="flex justify-between items-end">
+                            <span class="text-xl font-semibold">12</span>
+                            <span class="text-red-400 text-sm">+3 from last period</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Security Control Coverage -->
+            <div class="bg-gray-800 p-6 rounded-lg">
+                <h3 class="text-lg font-semibold mb-4">Security Control Coverage</h3>
+                <div id="securityControlChart" class="h-64"></div>
+                <div class="grid grid-cols-3 gap-4 mt-4">
+                    <div class="bg-gray-700/50 p-3 rounded-lg text-center">
+                        <div class="text-2xl font-bold text-green-400">93%</div>
+                        <div class="text-sm text-gray-400">Preventive Controls</div>
+                    </div>
+                    <div class="bg-gray-700/50 p-3 rounded-lg text-center">
+                        <div class="text-2xl font-bold text-yellow-400">78%</div>
+                        <div class="text-sm text-gray-400">Detective Controls</div>
+                    </div>
+                    <div class="bg-gray-700/50 p-3 rounded-lg text-center">
+                        <div class="text-2xl font-bold text-blue-400">82%</div>
+                        <div class="text-sm text-gray-400">Corrective Controls</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Security Gap Analysis -->
+        <div class="bg-gray-800 p-6 rounded-lg mb-6">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-lg font-semibold">Critical Security Gaps</h3>
+                <a href="#" class="text-blue-400 text-sm hover:underline">View All Issues</a>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="min-w-full">
+                    <thead>
+                        <tr class="border-b border-gray-700">
+                            <th class="py-2 px-4 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Issue</th>
+                            <th class="py-2 px-4 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Domain</th>
+                            <th class="py-2 px-4 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Risk Level</th>
+                            <th class="py-2 px-4 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Status</th>
+                            <th class="py-2 px-4 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Due Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="border-b border-gray-700">
+                            <td class="py-3 px-4 text-sm font-medium">
+                                <div>Insufficient MFA Coverage</div>
+                                <div class="text-xs text-gray-400">MFA not enforced for 23% of administrative accounts</div>
+                            </td>
+                            <td class="py-3 px-4 text-sm">Access Control</td>
+                            <td class="py-3 px-4 text-sm">
+                                <span class="px-2 py-1 bg-red-900 text-red-200 rounded-full text-xs">Critical</span>
+                            </td>
+                            <td class="py-3 px-4 text-sm">
+                                <span class="px-2 py-1 bg-yellow-900 text-yellow-200 rounded-full text-xs">In Progress</span>
+                            </td>
+                            <td class="py-3 px-4 text-sm">Jun 15, 2025</td>
+                        </tr>
+                        <tr class="border-b border-gray-700">
+                            <td class="py-3 px-4 text-sm font-medium">
+                                <div>Incomplete Audit Logging</div>
+                                <div class="text-xs text-gray-400">Audit logs not capturing all required events for HIPAA compliance</div>
+                            </td>
+                            <td class="py-3 px-4 text-sm">Logging & Monitoring</td>
+                            <td class="py-3 px-4 text-sm">
+                                <span class="px-2 py-1 bg-red-900 text-red-200 rounded-full text-xs">Critical</span>
+                            </td>
+                            <td class="py-3 px-4 text-sm">
+                                <span class="px-2 py-1 bg-green-900 text-green-200 rounded-full text-xs">Scheduled</span>
+                            </td>
+                            <td class="py-3 px-4 text-sm">Jun 30, 2025</td>
+                        </tr>
+                        <tr class="border-b border-gray-700">
+                            <td class="py-3 px-4 text-sm font-medium">
+                                <div>Unpatched Critical Vulnerabilities</div>
+                                <div class="text-xs text-gray-400">8 servers missing critical security patches</div>
+                            </td>
+                            <td class="py-3 px-4 text-sm">Vulnerability Management</td>
+                            <td class="py-3 px-4 text-sm">
+                                <span class="px-2 py-1 bg-red-900 text-red-200 rounded-full text-xs">Critical</span>
+                            </td>
+                            <td class="py-3 px-4 text-sm">
+                                <span class="px-2 py-1 bg-yellow-900 text-yellow-200 rounded-full text-xs">In Progress</span>
+                            </td>
+                            <td class="py-3 px-4 text-sm">Jun 10, 2025</td>
+                        </tr>
+                        <tr class="border-b border-gray-700">
+                            <td class="py-3 px-4 text-sm font-medium">
+                                <div>Data Classification Gaps</div>
+                                <div class="text-xs text-gray-400">35% of data lacks proper classification for GDPR compliance</div>
+                            </td>
+                            <td class="py-3 px-4 text-sm">Data Protection</td>
+                            <td class="py-3 px-4 text-sm">
+                                <span class="px-2 py-1 bg-orange-900 text-orange-200 rounded-full text-xs">High</span>
+                            </td>
+                            <td class="py-3 px-4 text-sm">
+                                <span class="px-2 py-1 bg-blue-900 text-blue-200 rounded-full text-xs">Not Started</span>
+                            </td>
+                            <td class="py-3 px-4 text-sm">Jul 15, 2025</td>
+                        </tr>
+                        <tr>
+                            <td class="py-3 px-4 text-sm font-medium">
+                                <div>Incident Response Documentation</div>
+                                <div class="text-xs text-gray-400">IR procedures not updated for cloud environments</div>
+                            </td>
+                            <td class="py-3 px-4 text-sm">Incident Management</td>
+                            <td class="py-3 px-4 text-sm">
+                                <span class="px-2 py-1 bg-orange-900 text-orange-200 rounded-full text-xs">High</span>
+                            </td>
+                            <td class="py-3 px-4 text-sm">
+                                <span class="px-2 py-1 bg-green-900 text-green-200 rounded-full text-xs">Scheduled</span>
+                            </td>
+                            <td class="py-3 px-4 text-sm">Jun 25, 2025</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Vulnerability Risk Chart
+            var vulnerabilityOptions = {
+                series: [{
+                    name: 'Vulnerabilities',
+                    data: [35, 28, 42, 19, 12, 9]
+                }],
+                chart: {
+                    height: 250,
+                    type: 'bar',
+                    background: 'transparent',
+                    foreColor: '#e5e7eb'
+                },
+                plotOptions: {
+                    bar: {
+                        borderRadius: 4,
+                        columnWidth: '60%',
+                    }
+                },
+                colors: ['#ef4444', '#f97316', '#facc15', '#84cc16', '#22c55e', '#3b82f6'],
+                dataLabels: {
+                    enabled: false
+                },
+                xaxis: {
+                    categories: ['Critical', 'High', 'Medium', 'Low', 'Informational', 'False Positive'],
+                    axisBorder: {
+                        show: false
+                    },
+                    axisTicks: {
+                        show: false
+                    }
+                },
+                yaxis: {
+                    title: {
+                        text: 'Count',
+                        style: {
+                            color: '#e5e7eb'
+                        }
+                    }
+                },
+                grid: {
+                    borderColor: '#374151',
+                    strokeDashArray: 4,
+                    xaxis: {
+                        lines: {
+                            show: false
+                        }
+                    }
+                },
+                tooltip: {
+                    theme: 'dark'
+                }
+            };
+            
+            var vulnerabilityChart = new ApexCharts(document.getElementById("vulnerabilityChart"), vulnerabilityOptions);
+            vulnerabilityChart.render();
+            
+            // Security Control Coverage Chart
+            var securityControlOptions = {
+                series: [93, 78, 82],
+                chart: {
+                    type: 'radialBar',
+                    height: 250,
+                    background: 'transparent',
+                    foreColor: '#e5e7eb'
+                },
+                plotOptions: {
+                    radialBar: {
+                        dataLabels: {
+                            name: {
+                                fontSize: '16px',
+                                color: '#e5e7eb'
+                            },
+                            value: {
+                                fontSize: '14px',
+                                color: '#e5e7eb'
+                            },
+                            total: {
+                                show: true,
+                                label: 'Average',
+                                formatter: function() {
+                                    return '84%';
+                                },
+                                color: '#e5e7eb'
+                            }
+                        },
+                        track: {
+                            background: '#374151'
+                        }
+                    }
+                },
+                colors: ['#22c55e', '#eab308', '#3b82f6'],
+                labels: ['Preventive', 'Detective', 'Corrective'],
+                stroke: {
+                    lineCap: 'round'
+                }
+            };
+            
+            var securityControlChart = new ApexCharts(document.getElementById("securityControlChart"), securityControlOptions);
+            securityControlChart.render();
+        });
+    </script>
+</body>
+</html>

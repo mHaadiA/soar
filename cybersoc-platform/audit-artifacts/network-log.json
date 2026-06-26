@@ -1,0 +1,458 @@
+[
+  {
+    "url": "http://127.0.0.1/",
+    "status": 301,
+    "contentType": "text/html",
+    "ok": false
+  },
+  {
+    "url": "https://127.0.0.1/api/auth/login",
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "ok": true,
+    "bytes": 491,
+    "returnedHtml": false,
+    "validJson": true
+  },
+  {
+    "url": "https://127.0.0.1/api/soc/mission-control",
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "ok": true,
+    "bytes": 1895,
+    "returnedHtml": false,
+    "validJson": true
+  },
+  {
+    "url": "https://127.0.0.1/api/soc/system-health",
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "ok": true,
+    "bytes": 861,
+    "returnedHtml": false,
+    "validJson": true
+  },
+  {
+    "url": "https://127.0.0.1/api/alerts",
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "ok": true,
+    "bytes": 426141,
+    "returnedHtml": false,
+    "validJson": true
+  },
+  {
+    "url": "https://127.0.0.1/api/soc/mission-control",
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "ok": true,
+    "bytes": 1895,
+    "returnedHtml": false,
+    "validJson": true
+  },
+  {
+    "url": "https://127.0.0.1/api/dashboard/command-center",
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "ok": true,
+    "bytes": 182146,
+    "returnedHtml": false,
+    "validJson": true
+  },
+  {
+    "url": "https://127.0.0.1/api/soc/performance",
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "ok": true,
+    "bytes": 4217,
+    "returnedHtml": false,
+    "validJson": true
+  },
+  {
+    "url": "https://127.0.0.1/api/soc/digital-twin",
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "ok": true,
+    "bytes": 179872,
+    "returnedHtml": false,
+    "validJson": true
+  },
+  {
+    "url": "https://127.0.0.1/api/soc/attack-map",
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "ok": true,
+    "bytes": 14128,
+    "returnedHtml": false,
+    "validJson": true
+  },
+  {
+    "url": "https://127.0.0.1/api/alerts",
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "ok": true,
+    "bytes": 426141,
+    "returnedHtml": false,
+    "validJson": true
+  },
+  {
+    "url": "https://127.0.0.1/api/alerts",
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "ok": true,
+    "bytes": 426141,
+    "returnedHtml": false,
+    "validJson": true
+  },
+  {
+    "url": "https://127.0.0.1/api/incidents",
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "ok": true,
+    "bytes": 89504,
+    "returnedHtml": false,
+    "validJson": true
+  },
+  {
+    "url": "https://127.0.0.1/api/soc/log-sources",
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "ok": true,
+    "bytes": 22263,
+    "returnedHtml": false,
+    "validJson": true
+  },
+  {
+    "url": "https://127.0.0.1/api/soc/integrations",
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "ok": true,
+    "bytes": 22263,
+    "returnedHtml": false,
+    "validJson": true
+  },
+  {
+    "url": "https://127.0.0.1/api/soc/settings",
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "ok": true,
+    "bytes": 4856,
+    "returnedHtml": false,
+    "validJson": true
+  },
+  {
+    "url": "https://127.0.0.1/api/soc/system-health",
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "ok": true,
+    "bytes": 861,
+    "returnedHtml": false,
+    "validJson": true
+  },
+  {
+    "url": "https://127.0.0.1/api/soc/parser-quality",
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "ok": true,
+    "bytes": 3423,
+    "returnedHtml": false,
+    "validJson": true
+  },
+  {
+    "url": "https://127.0.0.1/api/soc/data-quality",
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "ok": true,
+    "bytes": 3423,
+    "returnedHtml": false,
+    "validJson": true
+  },
+  {
+    "url": "https://127.0.0.1/api/soc/network-topology",
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "ok": true,
+    "bytes": 2265,
+    "returnedHtml": false,
+    "validJson": true
+  },
+  {
+    "url": "https://127.0.0.1/api/soc/geographic-threat-map",
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "ok": true,
+    "bytes": 538,
+    "returnedHtml": false,
+    "validJson": true
+  },
+  {
+    "url": "https://127.0.0.1/api/soc/threat-heat-map",
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "ok": true,
+    "bytes": 985,
+    "returnedHtml": false,
+    "validJson": true
+  },
+  {
+    "url": "https://127.0.0.1/api/soc/detection-qa",
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "ok": true,
+    "bytes": 3970,
+    "returnedHtml": false,
+    "validJson": true
+  },
+  {
+    "url": "https://127.0.0.1/api/soc/mitre-coverage",
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "ok": true,
+    "bytes": 3970,
+    "returnedHtml": false,
+    "validJson": true
+  },
+  {
+    "url": "https://127.0.0.1/api/threat-hunting",
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "ok": true,
+    "bytes": 73,
+    "returnedHtml": false,
+    "validJson": true
+  },
+  {
+    "url": "https://127.0.0.1/api/soc/attack-patterns",
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "ok": true,
+    "bytes": 3970,
+    "returnedHtml": false,
+    "validJson": true
+  },
+  {
+    "url": "https://127.0.0.1/api/soc/anomaly-analytics",
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "ok": true,
+    "bytes": 298,
+    "returnedHtml": false,
+    "validJson": true
+  },
+  {
+    "url": "https://127.0.0.1/api/soc/wazuh/agents",
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "ok": true,
+    "bytes": 701,
+    "returnedHtml": false,
+    "validJson": true
+  },
+  {
+    "url": "https://127.0.0.1/api/soc/mission-control",
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "ok": true,
+    "bytes": 1895,
+    "returnedHtml": false,
+    "validJson": true
+  },
+  {
+    "url": "https://127.0.0.1/api/soc/system-health",
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "ok": true,
+    "bytes": 861,
+    "returnedHtml": false,
+    "validJson": true
+  },
+  {
+    "url": "https://127.0.0.1/api/soc/wazuh/status",
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "ok": true,
+    "bytes": 1629,
+    "returnedHtml": false,
+    "validJson": true
+  },
+  {
+    "url": "https://127.0.0.1/api/alerts",
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "ok": true,
+    "bytes": 426141,
+    "returnedHtml": false,
+    "validJson": true
+  },
+  {
+    "url": "https://127.0.0.1/api/soc/identity",
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "ok": true,
+    "bytes": 309,
+    "returnedHtml": false,
+    "validJson": true
+  },
+  {
+    "url": "https://127.0.0.1/api/assets/summary",
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "ok": true,
+    "bytes": 643,
+    "returnedHtml": false,
+    "validJson": true
+  },
+  {
+    "url": "https://127.0.0.1/api/soc/assets",
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "ok": true,
+    "bytes": 67433,
+    "returnedHtml": false,
+    "validJson": true
+  },
+  {
+    "url": "https://127.0.0.1/api/soc/user-risk-profile",
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "ok": true,
+    "bytes": 1435,
+    "returnedHtml": false,
+    "validJson": true
+  },
+  {
+    "url": "https://127.0.0.1/api/soc/soar",
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "ok": true,
+    "bytes": 32600,
+    "returnedHtml": false,
+    "validJson": true
+  },
+  {
+    "url": "https://127.0.0.1/api/soc/playbooks",
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "ok": true,
+    "bytes": 293,
+    "returnedHtml": false,
+    "validJson": true
+  },
+  {
+    "url": "https://127.0.0.1/api/soc/response-queue",
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "ok": true,
+    "bytes": 3755,
+    "returnedHtml": false,
+    "validJson": true
+  },
+  {
+    "url": "https://127.0.0.1/api/soc/containment-exports",
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "ok": true,
+    "bytes": 30591,
+    "returnedHtml": false,
+    "validJson": true
+  },
+  {
+    "url": "https://127.0.0.1/api/soc/vulnerabilities",
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "ok": true,
+    "bytes": 128781,
+    "returnedHtml": false,
+    "validJson": true
+  },
+  {
+    "url": "https://127.0.0.1/api/soc/security-posture",
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "ok": true,
+    "bytes": 537,
+    "returnedHtml": false,
+    "validJson": true
+  },
+  {
+    "url": "https://127.0.0.1/api/soc/threat-intel",
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "ok": true,
+    "bytes": 4548,
+    "returnedHtml": false,
+    "validJson": true
+  },
+  {
+    "url": "https://127.0.0.1/api/soc/compliance",
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "ok": true,
+    "bytes": 13080,
+    "returnedHtml": false,
+    "validJson": true
+  },
+  {
+    "url": "https://127.0.0.1/api/soc/audit-evidence",
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "ok": true,
+    "bytes": 5981,
+    "returnedHtml": false,
+    "validJson": true
+  },
+  {
+    "url": "https://127.0.0.1/api/soc/executive-pack",
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "ok": true,
+    "bytes": 1039,
+    "returnedHtml": false,
+    "validJson": true
+  },
+  {
+    "url": "https://127.0.0.1/api/soc/management-signoffs",
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "ok": true,
+    "bytes": 944,
+    "returnedHtml": false,
+    "validJson": true
+  },
+  {
+    "url": "https://127.0.0.1/api/soc/dr-resilience",
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "ok": true,
+    "bytes": 5778,
+    "returnedHtml": false,
+    "validJson": true
+  },
+  {
+    "url": "https://127.0.0.1/api/soc/performance",
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "ok": true,
+    "bytes": 4217,
+    "returnedHtml": false,
+    "validJson": true
+  },
+  {
+    "url": "https://127.0.0.1/api/soc/users-roles",
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "ok": true,
+    "bytes": 4878,
+    "returnedHtml": false,
+    "validJson": true
+  },
+  {
+    "url": "https://127.0.0.1/api/soc/settings",
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "ok": true,
+    "bytes": 4856,
+    "returnedHtml": false,
+    "validJson": true
+  }
+]

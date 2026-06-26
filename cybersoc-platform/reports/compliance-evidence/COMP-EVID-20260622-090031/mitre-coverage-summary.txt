@@ -1,0 +1,11 @@
+     mitre_tactic     | rules | enabled_rules 
+----------------------+-------+---------------
+ Credential Access    |     4 |             4
+ Execution            |     3 |             3
+ Command and Control  |     3 |             3
+ Initial Access       |     3 |             3
+ Persistence          |     2 |             2
+ Privilege Escalation |     1 |             1
+ Discovery            |     1 |             1
+(7 rows)
+

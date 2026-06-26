@@ -1,0 +1,104 @@
+{
+  "uid": "cybersoc-executive-scorecard",
+  "title": "CyberSOC Executive KPI and Maturity Scorecard",
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "60s",
+  "panels": [
+    {
+      "type": "stat",
+      "title": "SOC Maturity Score",
+      "gridPos": {"x": 0, "y": 0, "w": 4, "h": 4},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [{"refId": "A", "format": "table", "rawSql": "select soc_maturity_score from vw_executive_soc_kpis;"}]
+    },
+    {
+      "type": "stat",
+      "title": "Events 24h",
+      "gridPos": {"x": 4, "y": 0, "w": 4, "h": 4},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [{"refId": "A", "format": "table", "rawSql": "select events_24h from vw_executive_soc_kpis;"}]
+    },
+    {
+      "type": "stat",
+      "title": "Critical Alerts 24h",
+      "gridPos": {"x": 8, "y": 0, "w": 4, "h": 4},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [{"refId": "A", "format": "table", "rawSql": "select critical_alerts_24h from vw_executive_soc_kpis;"}]
+    },
+    {
+      "type": "stat",
+      "title": "Open Incidents",
+      "gridPos": {"x": 12, "y": 0, "w": 4, "h": 4},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [{"refId": "A", "format": "table", "rawSql": "select open_incidents from vw_executive_soc_kpis;"}]
+    },
+    {
+      "type": "stat",
+      "title": "Critical Vulnerabilities",
+      "gridPos": {"x": 16, "y": 0, "w": 4, "h": 4},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [{"refId": "A", "format": "table", "rawSql": "select critical_vulnerabilities from vw_executive_soc_kpis;"}]
+    },
+    {
+      "type": "stat",
+      "title": "SOAR Pending Review",
+      "gridPos": {"x": 20, "y": 0, "w": 4, "h": 4},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [{"refId": "A", "format": "table", "rawSql": "select soar_pending_review from vw_executive_soc_kpis;"}]
+    },
+    {
+      "type": "table",
+      "title": "SOC Maturity Scorecard",
+      "gridPos": {"x": 0, "y": 4, "w": 24, "h": 10},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "select domain_name, current_score, target_score, achievement_percent, maturity_level, owner_name, improvement_actions from vw_soc_maturity_scorecard;"
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "title": "Executive Top Risks",
+      "gridPos": {"x": 0, "y": 14, "w": 24, "h": 8},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "select risk_title, risk_category, severity, likelihood, risk_score, owner_name, due_date, risk_status from vw_executive_top_risks limit 20;"
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "title": "Compliance Status Summary",
+      "gridPos": {"x": 0, "y": 22, "w": 12, "h": 8},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "select framework_name, implementation_status, controls from vw_compliance_status_summary;"
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "title": "Management Action Tracker",
+      "gridPos": {"x": 12, "y": 22, "w": 12, "h": 8},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "select action_area, owner, action_required, priority from vw_management_action_tracker;"
+        }
+      ]
+    }
+  ]
+}

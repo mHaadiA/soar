@@ -1,0 +1,1 @@
+import{j as e}from"./index-BL98hyLq.js";import{S as s}from"./SocWorkspace-C8SX3HxW.js";function a(t){return e.jsx(s,{...t,title:"Executive Pulse",subtitle:"Unified mission status for analysts, managers, and executives.",endpoint:"summary",grafanaHint:"Executive overview"})}export{a as default};

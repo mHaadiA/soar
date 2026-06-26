@@ -1,0 +1,52 @@
+{
+  "uid": "cybersoc-production-readiness",
+  "title": "CyberSOC Production Readiness",
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "30s",
+  "panels": [
+    {
+      "type": "stat",
+      "title": "Total Events",
+      "gridPos": {"x": 0, "y": 0, "w": 6, "h": 4},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [{"refId": "A", "format": "table", "rawSql": "select count(*) from threat_events;"}]
+    },
+    {
+      "type": "stat",
+      "title": "Open Alerts",
+      "gridPos": {"x": 6, "y": 0, "w": 6, "h": 4},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [{"refId": "A", "format": "table", "rawSql": "select count(*) from alerts where status = 'open';"}]
+    },
+    {
+      "type": "stat",
+      "title": "Open Incidents",
+      "gridPos": {"x": 12, "y": 0, "w": 6, "h": 4},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [{"refId": "A", "format": "table", "rawSql": "select count(*) from incidents where status = 'open';"}]
+    },
+    {
+      "type": "stat",
+      "title": "Connected Integrations",
+      "gridPos": {"x": 18, "y": 0, "w": 6, "h": 4},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [{"refId": "A", "format": "table", "rawSql": "select count(*) from integrations where status = 'connected';"}]
+    },
+    {
+      "type": "table",
+      "title": "Retention Policy",
+      "gridPos": {"x": 0, "y": 4, "w": 24, "h": 8},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [{"refId": "A", "format": "table", "rawSql": "select table_name, retention_days, archive_before_delete, enabled, updated_at from soc_retention_policy order by table_name;"}]
+    },
+    {
+      "type": "table",
+      "title": "Database Table Sizes",
+      "gridPos": {"x": 0, "y": 12, "w": 24, "h": 8},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [{"refId": "A", "format": "table", "rawSql": "select relname as table_name, n_live_tup as estimated_rows, n_dead_tup as dead_rows, last_vacuum, last_autovacuum, last_analyze, last_autoanalyze from pg_stat_user_tables order by n_live_tup desc limit 20;"}]
+    }
+  ]
+}

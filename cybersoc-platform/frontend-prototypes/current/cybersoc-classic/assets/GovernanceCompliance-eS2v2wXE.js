@@ -1,0 +1,1 @@
+import{j as n}from"./index-BL98hyLq.js";import{S as a}from"./SocWorkspace-C8SX3HxW.js";function i(e){return n.jsx(a,{...e,title:"Governance and Compliance",subtitle:"Governance cadence, signoffs, evidence packs, and control gaps.",endpoint:"compliance",grafanaHint:"Day 26 compliance evidence"})}export{i as default};

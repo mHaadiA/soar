@@ -1,0 +1,5 @@
+wave_id,item_name,item_type,source_ip,hostname,owner_team,owner_contact,business_service,criticality,protocol,port,expected_telemetry,target_date,notes
+WAVE-01-CRITICAL-NETWORK,Firewall Branch 01,firewall,10.10.10.1,BR-FW-01,Network Security,network@example.local,Branch Connectivity,high,udp,5514,Firewall traffic deny allow threat logs,2026-05-31,Replace sample data
+WAVE-02-IDENTITY-ENDPOINTS,Domain Controller 01,windows_ad,REPLACE_DC_IP,AD-DC-01,AD Team,ad@example.local,Identity Services,critical,tcp,1514,Windows Security Kerberos account management PowerShell events,2026-05-31,Replace DC IP before import
+WAVE-02-IDENTITY-ENDPOINTS,Linux Server 01,linux_endpoint,REPLACE_LINUX_IP,LINUX-01,Linux Team,linux@example.local,Server Operations,high,tcp,1514,auth syslog sudo ssh auditd events,2026-05-31,Replace Linux IP before import
+WAVE-03-APPLICATION-LOGS,Critical Web App 01,application_log,REPLACE_APP_IP,APP-01,Application Team,app@example.local,Citizen Service,critical,udp,5514,web access error auth application security logs,2026-06-07,Replace application IP

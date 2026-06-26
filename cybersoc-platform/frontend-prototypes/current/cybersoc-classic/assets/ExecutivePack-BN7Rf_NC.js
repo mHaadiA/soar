@@ -1,0 +1,1 @@
+import{j as t}from"./index-BL98hyLq.js";import{S as a}from"./SocWorkspace-C8SX3HxW.js";function n(e){return t.jsx(a,{...e,title:"Executive Management Pack",subtitle:"CIO/CISO scorecards, decisions, and board-ready report register.",endpoint:"executive-pack",grafanaHint:"Day 27 executive management"})}export{n as default};

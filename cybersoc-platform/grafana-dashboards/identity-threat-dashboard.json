@@ -1,0 +1,88 @@
+{
+  "uid": "cybersoc-identity-threats",
+  "title": "CyberSOC Identity Threat Monitoring",
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "30s",
+  "panels": [
+    {
+      "type": "table",
+      "title": "Identity Event Summary",
+      "gridPos": {"x": 0, "y": 0, "w": 24, "h": 8},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "select source_type, event_type, event_id, severity, events_24h, unique_accounts, unique_sources, unique_computers, avg_identity_risk, last_seen from vw_identity_event_summary;"
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "title": "Failed Logons 24h",
+      "gridPos": {"x": 0, "y": 8, "w": 12, "h": 8},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "select account_name, source_ip, computer_name, failure_reason, failed_logons, first_seen, last_seen from vw_ad_failed_logons_24h limit 50;"
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "title": "Top Identity Accounts 24h",
+      "gridPos": {"x": 12, "y": 8, "w": 12, "h": 8},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "select account_name, events, failed_logons, successful_logons, lockouts, privileged_changes, max_risk_score, last_seen from vw_identity_top_accounts_24h limit 50;"
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "title": "Privileged Account Changes",
+      "gridPos": {"x": 0, "y": 16, "w": 24, "h": 8},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "select timestamp, computer_name, actor_account, target_user, group_name, windows_event_id, normalized_type, identity_risk_score from vw_privileged_account_changes limit 50;"
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "title": "Suspicious PowerShell Activity",
+      "gridPos": {"x": 0, "y": 24, "w": 24, "h": 8},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "select timestamp, computer_name, account_name, src_ip, process_name, command_preview, identity_risk_score, normalized_severity from vw_powershell_activity_24h limit 50;"
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "title": "Identity Alerts",
+      "gridPos": {"x": 0, "y": 32, "w": 24, "h": 8},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "select rule_id, title, severity, alerts_24h, last_seen from vw_identity_alert_summary;"
+        }
+      ]
+    }
+  ]
+}

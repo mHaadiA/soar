@@ -1,0 +1,18 @@
+services:
+  siem-soar-wazuh-ui:
+    image: cybersoc-platform-frontend
+    container_name: cybersoc-siem-soar-wazuh-ui
+    restart: unless-stopped
+    command: ["nginx", "-c", "/etc/nginx/nginx.conf", "-g", "daemon off;"]
+    ports:
+      - "0.0.0.0:8088:80"
+    volumes:
+      - ./siem-soar-wazuh-ui:/usr/share/nginx/html:ro
+      - ./siem-soar-wazuh-ui/nginx-standalone.conf:/etc/nginx/nginx.conf:ro
+    networks:
+      - cybersoc_network
+
+networks:
+  cybersoc_network:
+    external: true
+    name: cybersoc-platform_cybersoc-network

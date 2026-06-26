@@ -1,0 +1,118 @@
+{
+  "uid": "cybersoc-day27-exec-pack",
+  "title": "CyberSOC Day 27 Executive Management Pack and SLA Scorecards",
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "60s",
+  "panels": [
+    {
+      "type": "stat",
+      "title": "Review Cycles",
+      "gridPos": {"x": 0, "y": 0, "w": 3, "h": 4},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [{"refId": "A", "format": "table", "rawSql": "select review_cycles from vw_day27_executive_pack_score;"}]
+    },
+    {
+      "type": "stat",
+      "title": "Scorecard Items",
+      "gridPos": {"x": 3, "y": 0, "w": 3, "h": 4},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [{"refId": "A", "format": "table", "rawSql": "select scorecard_items from vw_day27_executive_pack_score;"}]
+    },
+    {
+      "type": "stat",
+      "title": "Scorecard Attention",
+      "gridPos": {"x": 6, "y": 0, "w": 3, "h": 4},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [{"refId": "A", "format": "table", "rawSql": "select scorecard_attention_items from vw_day27_executive_pack_score;"}]
+    },
+    {
+      "type": "stat",
+      "title": "SLA Scorecards",
+      "gridPos": {"x": 9, "y": 0, "w": 3, "h": 4},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [{"refId": "A", "format": "table", "rawSql": "select sla_scorecards from vw_day27_executive_pack_score;"}]
+    },
+    {
+      "type": "stat",
+      "title": "SLA Attention",
+      "gridPos": {"x": 12, "y": 0, "w": 3, "h": 4},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [{"refId": "A", "format": "table", "rawSql": "select sla_attention_items from vw_day27_executive_pack_score;"}]
+    },
+    {
+      "type": "stat",
+      "title": "Open Decisions",
+      "gridPos": {"x": 15, "y": 0, "w": 3, "h": 4},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [{"refId": "A", "format": "table", "rawSql": "select open_management_decisions from vw_day27_executive_pack_score;"}]
+    },
+    {
+      "type": "stat",
+      "title": "Open Followups",
+      "gridPos": {"x": 18, "y": 0, "w": 3, "h": 4},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [{"refId": "A", "format": "table", "rawSql": "select open_followups from vw_day27_executive_pack_score;"}]
+    },
+    {
+      "type": "stat",
+      "title": "Executive Reports",
+      "gridPos": {"x": 21, "y": 0, "w": 3, "h": 4},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [{"refId": "A", "format": "table", "rawSql": "select executive_reports from vw_day27_executive_pack_score;"}]
+    },
+    {
+      "type": "table",
+      "title": "Executive Scorecard",
+      "gridPos": {"x": 0, "y": 4, "w": 24, "h": 10},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "select scorecard_area, metric_name, metric_value, metric_unit, target_value, score_status, executive_commentary from vw_executive_scorecard_latest;"
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "title": "SLA Scorecard",
+      "gridPos": {"x": 0, "y": 14, "w": 24, "h": 8},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "select sla_area, total_items, within_sla, due_soon, breached, closed_items, sla_attainment_percent, risk_status, owner_team from vw_sla_scorecard_latest;"
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "title": "Management Decisions",
+      "gridPos": {"x": 0, "y": 22, "w": 24, "h": 8},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "select decision_area, decision_title, decision_owner, target_date, decision_status, timeline_status, evidence from vw_management_decision_queue;"
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "title": "Executive Reports",
+      "gridPos": {"x": 0, "y": 30, "w": 24, "h": 8},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "select id, report_title, report_type, report_file, report_status, prepared_by, reviewed_by, approved_by, created_at from vw_executive_report_register_latest limit 20;"
+        }
+      ]
+    }
+  ]
+}

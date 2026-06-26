@@ -1,0 +1,1 @@
+import{j as e}from"./index-BL98hyLq.js";import{S as n}from"./SocWorkspace-C8SX3HxW.js";function a(t){return e.jsx(n,{...t,title:"Detection Engineering and MITRE",subtitle:"Rule health, QA outcomes, coverage, and findings.",endpoint:"detection-qa",grafanaHint:"Day 24 detection QA"})}export{a as default};

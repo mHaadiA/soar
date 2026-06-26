@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Threat Intelligence Hub - CyberSOC</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;family=JetBrains+Mono:wght@400&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "on-secondary": "#2b3138",
+                      "tertiary-container": "#da9600",
+                      "on-tertiary-container": "#4f3400",
+                      "on-surface": "#e0e2ea",
+                      "surface": "#101419",
+                      "on-error": "#690005",
+                      "secondary-container": "#41474f",
+                      "surface-variant": "#32353b",
+                      "error": "#ffb4ab",
+                      "surface-container-low": "#181c21",
+                      "outline-variant": "#414752",
+                      "surface-dim": "#101419",
+                      "secondary-fixed": "#dde3ec",
+                      "on-surface-variant": "#c0c7d4",
+                      "surface-tint": "#a2c9ff",
+                      "on-secondary-fixed": "#161c23",
+                      "tertiary-fixed": "#ffddaf",
+                      "surface-bright": "#36393f",
+                      "on-primary": "#00315c",
+                      "on-background": "#e0e2ea",
+                      "on-tertiary": "#432c00",
+                      "outline": "#8b919d",
+                      "on-error-container": "#ffdad6",
+                      "primary-container": "#58a6ff",
+                      "surface-container-lowest": "#0b0e14",
+                      "tertiary-fixed-dim": "#ffba42",
+                      "on-primary-container": "#003a6b",
+                      "inverse-surface": "#e0e2ea",
+                      "inverse-primary": "#0060aa",
+                      "on-secondary-fixed-variant": "#41474f",
+                      "background": "#101419",
+                      "on-tertiary-fixed": "#281800",
+                      "primary": "#a2c9ff",
+                      "on-secondary-container": "#b0b5be",
+                      "primary-fixed-dim": "#a2c9ff",
+                      "on-tertiary-fixed-variant": "#614000",
+                      "on-primary-fixed-variant": "#004882",
+                      "secondary-fixed-dim": "#c1c7d0",
+                      "inverse-on-surface": "#2d3136",
+                      "tertiary": "#ffba42",
+                      "primary-fixed": "#d3e4ff",
+                      "secondary": "#c1c7d0",
+                      "on-primary-fixed": "#001c38",
+                      "surface-container": "#1c2025",
+                      "surface-container-highest": "#32353b",
+                      "surface-container-high": "#272a30",
+                      "error-container": "#93000a"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.25rem",
+                      "lg": "0.5rem",
+                      "xl": "0.75rem",
+                      "full": "9999px"
+              },
+              "spacing": {
+                      "md": "16px",
+                      "margin-mobile": "16px",
+                      "xl": "40px",
+                      "lg": "24px",
+                      "margin-desktop": "24px",
+                      "sm": "8px",
+                      "xs": "4px",
+                      "gutter": "16px",
+                      "base": "4px"
+              },
+              "fontFamily": {
+                      "headline-sm": ["Inter"],
+                      "body-sm": ["Inter"],
+                      "body-lg": ["Inter"],
+                      "display-lg": ["Inter"],
+                      "headline-md": ["Inter"],
+                      "label-bold": ["Inter"],
+                      "body-md": ["Inter"],
+                      "code-md": ["JetBrains Mono"]
+              },
+              "fontSize": {
+                      "headline-sm": ["18px", {"lineHeight": "24px", "fontWeight": "600"}],
+                      "body-sm": ["12px", {"lineHeight": "18px", "fontWeight": "400"}],
+                      "body-lg": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                      "display-lg": ["32px", {"lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "600"}],
+                      "headline-md": ["24px", {"lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                      "label-bold": ["12px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "600"}],
+                      "body-md": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                      "code-md": ["13px", {"lineHeight": "20px", "fontWeight": "400"}]
+              }
+            }
+          }
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .material-symbols-outlined.fill {
+            font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        /* Custom scrollbar for dark mode precision */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #414752; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #8b919d; }
+    </style>
+</head>
+<body class="bg-surface-container-lowest text-on-surface font-body-md antialiased min-h-screen overflow-hidden selection:bg-primary-container selection:text-on-primary-container">
+<!-- Global App Shell: SideNavBar -->
+<nav class="bg-surface border-r border-outline-variant flex flex-col h-screen fixed left-0 top-0 w-[240px] z-50">
+<div class="h-14 flex items-center px-lg border-b border-outline-variant">
+<span class="font-headline-sm text-headline-sm font-bold text-primary flex items-center gap-sm">
+<span class="material-symbols-outlined fill">security</span>
+                CyberSOC
+            </span>
+</div>
+<div class="flex-1 overflow-y-auto py-sm px-sm flex flex-col gap-xs">
+<!-- Tabs -->
+<a class="flex items-center gap-sm px-sm py-2 rounded text-on-surface-variant hover:bg-surface-variant hover:text-on-surface transition-colors duration-200" href="#">
+<span class="material-symbols-outlined text-[20px]">dashboard</span>
+<span class="font-label-bold text-label-bold">Mission Control</span>
+</a>
+<a class="flex items-center gap-sm px-sm py-2 rounded text-on-surface-variant hover:bg-surface-variant hover:text-on-surface transition-colors duration-200" href="#">
+<span class="material-symbols-outlined text-[20px]">security</span>
+<span class="font-label-bold text-label-bold">Incidents</span>
+</a>
+<a class="flex items-center gap-sm px-sm py-2 rounded text-on-surface-variant hover:bg-surface-variant hover:text-on-surface transition-colors duration-200" href="#">
+<span class="material-symbols-outlined text-[20px]">folder_open</span>
+<span class="font-label-bold text-label-bold">Cases</span>
+</a>
+<!-- Active Tab -->
+<a class="flex items-center gap-sm px-sm py-2 rounded text-primary bg-secondary-container/50 border-r-2 border-primary transition-colors duration-200" href="#">
+<span class="material-symbols-outlined fill text-[20px]">biotech</span>
+<span class="font-label-bold text-label-bold">Threat Intel</span>
+</a>
+<a class="flex items-center gap-sm px-sm py-2 rounded text-on-surface-variant hover:bg-surface-variant hover:text-on-surface transition-colors duration-200" href="#">
+<span class="material-symbols-outlined text-[20px]">inventory_2</span>
+<span class="font-label-bold text-label-bold">Assets</span>
+</a>
+<a class="flex items-center gap-sm px-sm py-2 rounded text-on-surface-variant hover:bg-surface-variant hover:text-on-surface transition-colors duration-200" href="#">
+<span class="material-symbols-outlined text-[20px]">bolt</span>
+<span class="font-label-bold text-label-bold">SOAR</span>
+</a>
+<a class="flex items-center gap-sm px-sm py-2 rounded text-on-surface-variant hover:bg-surface-variant hover:text-on-surface transition-colors duration-200" href="#">
+<span class="material-symbols-outlined text-[20px]">analytics</span>
+<span class="font-label-bold text-label-bold">Analytics</span>
+</a>
+<a class="flex items-center gap-sm px-sm py-2 rounded text-on-surface-variant hover:bg-surface-variant hover:text-on-surface transition-colors duration-200" href="#">
+<span class="material-symbols-outlined text-[20px]">assessment</span>
+<span class="font-label-bold text-label-bold">Reports</span>
+</a>
+<a class="flex items-center gap-sm px-sm py-2 rounded text-on-surface-variant hover:bg-surface-variant hover:text-on-surface transition-colors duration-200" href="#">
+<span class="material-symbols-outlined text-[20px]">groups</span>
+<span class="font-label-bold text-label-bold">Customers</span>
+</a>
+<a class="flex items-center gap-sm px-sm py-2 rounded text-on-surface-variant hover:bg-surface-variant hover:text-on-surface transition-colors duration-200" href="#">
+<span class="material-symbols-outlined text-[20px]">extension</span>
+<span class="font-label-bold text-label-bold">Integrations</span>
+</a>
+</div>
+<div class="p-sm border-t border-outline-variant">
+<a class="flex items-center gap-sm px-sm py-2 rounded text-on-surface-variant hover:bg-surface-variant hover:text-on-surface transition-colors duration-200" href="#">
+<span class="material-symbols-outlined text-[20px]">settings</span>
+<span class="font-label-bold text-label-bold">Settings</span>
+</a>
+</div>
+</nav>
+<!-- Global App Shell: TopNavBar -->
+<header class="bg-surface-container border-b border-outline-variant flex justify-between items-center h-14 pl-[256px] pr-6 w-full fixed top-0 z-40">
+<div class="flex items-center gap-md">
+<div class="relative w-64">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">search</span>
+<input class="w-full bg-surface-container-lowest border border-outline-variant rounded-full py-1.5 pl-10 pr-4 text-body-sm font-body-sm text-on-surface focus:outline-none focus:border-primary transition-colors" placeholder="Search workspace..." type="text"/>
+</div>
+</div>
+<div class="flex items-center gap-lg">
+<div class="flex items-center gap-sm border-r border-outline-variant pr-lg">
+<button class="text-on-surface-variant hover:text-primary transition-all cursor-pointer active:opacity-80 p-1 rounded-full hover:bg-surface-variant">
+<span class="material-symbols-outlined text-[20px]">health_and_safety</span>
+</button>
+<button class="text-on-surface-variant hover:text-primary transition-all cursor-pointer active:opacity-80 p-1 rounded-full hover:bg-surface-variant relative">
+<span class="material-symbols-outlined text-[20px]">notifications</span>
+<span class="absolute top-1 right-1 w-2 h-2 bg-error rounded-full"></span>
+</button>
+<button class="text-on-surface-variant hover:text-primary transition-all cursor-pointer active:opacity-80 p-1 rounded-full hover:bg-surface-variant">
+<span class="material-symbols-outlined text-[20px]">apps</span>
+</button>
+</div>
+<div class="flex items-center gap-sm cursor-pointer group">
+<div class="flex flex-col items-end">
+<span class="font-label-bold text-label-bold text-on-surface group-hover:text-primary transition-colors">Global Workspace</span>
+<span class="font-body-sm text-[10px] text-on-surface-variant">Enterprise MSSP</span>
+</div>
+<div class="w-8 h-8 rounded-full bg-surface-variant flex items-center justify-center border border-outline-variant overflow-hidden">
+<span class="material-symbols-outlined text-on-surface-variant">person</span>
+</div>
+</div>
+</div>
+</header>
+<!-- Main Content Canvas -->
+<main class="pl-[240px] pt-[56px] h-screen overflow-y-auto flex flex-col">
+<div class="p-lg flex-1 flex flex-col gap-lg max-w-[1600px] w-full mx-auto">
+<!-- Hero Search Interface -->
+<section class="flex flex-col gap-md pt-md">
+<div class="flex items-center justify-between">
+<h1 class="font-display-lg text-display-lg text-on-surface">Threat Intelligence Hub</h1>
+</div>
+<div class="relative w-full max-w-4xl bg-surface border border-outline-variant rounded-lg p-1 focus-within:border-primary focus-within:ring-1 focus-within:ring-primary shadow-lg flex items-center transition-all duration-200">
+<div class="pl-md pr-sm text-on-surface-variant flex items-center">
+<span class="material-symbols-outlined">manage_search</span>
+</div>
+<input class="flex-1 bg-transparent border-none text-on-surface font-body-lg text-body-lg focus:ring-0 py-lg px-xs placeholder-on-surface-variant/50" placeholder="Search Indicator of Compromise (IP, Domain, Hash, URL)..." type="text"/>
+<div class="pr-sm flex items-center gap-sm">
+<span class="font-body-sm text-body-sm text-on-surface-variant border border-outline-variant rounded px-2 py-1 bg-surface-container-low">⌘ K</span>
+<button class="bg-primary-container text-on-primary-container font-label-bold text-label-bold px-lg py-2 rounded-md hover:bg-primary transition-colors">Analyze</button>
+</div>
+</div>
+</section>
+<!-- Threat Feed Overview -->
+<section class="grid grid-cols-4 gap-md">
+<div class="bg-surface border border-outline-variant rounded-lg p-md flex flex-col justify-between hover:border-outline transition-colors cursor-pointer group">
+<div class="flex justify-between items-start mb-lg">
+<div class="flex items-center gap-sm">
+<div class="w-8 h-8 rounded bg-surface-variant flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[18px]">hub</span>
+</div>
+<span class="font-label-bold text-label-bold text-on-surface group-hover:text-primary transition-colors">MISP Core</span>
+</div>
+<span class="flex items-center gap-xs font-body-sm text-body-sm text-primary bg-primary/10 px-2 py-0.5 rounded-full border border-primary/20">
+<span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
+                            Active
+                        </span>
+</div>
+<div>
+<div class="font-headline-sm text-headline-sm text-on-surface mb-xs">124.5k</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant flex justify-between">
+<span>Indicators</span>
+<span>Sync: 2m ago</span>
+</div>
+</div>
+</div>
+<div class="bg-surface border border-outline-variant rounded-lg p-md flex flex-col justify-between hover:border-outline transition-colors cursor-pointer group">
+<div class="flex justify-between items-start mb-lg">
+<div class="flex items-center gap-sm">
+<div class="w-8 h-8 rounded bg-surface-variant flex items-center justify-center text-tertiary">
+<span class="material-symbols-outlined text-[18px]">public</span>
+</div>
+<span class="font-label-bold text-label-bold text-on-surface group-hover:text-primary transition-colors">AlienVault OTX</span>
+</div>
+<span class="flex items-center gap-xs font-body-sm text-body-sm text-primary bg-primary/10 px-2 py-0.5 rounded-full border border-primary/20">
+<span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
+                            Active
+                        </span>
+</div>
+<div>
+<div class="font-headline-sm text-headline-sm text-on-surface mb-xs">89.2k</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant flex justify-between">
+<span>Pulses</span>
+<span>Sync: 5m ago</span>
+</div>
+</div>
+</div>
+<div class="bg-surface border border-outline-variant rounded-lg p-md flex flex-col justify-between hover:border-outline transition-colors cursor-pointer group">
+<div class="flex justify-between items-start mb-lg">
+<div class="flex items-center gap-sm">
+<div class="w-8 h-8 rounded bg-surface-variant flex items-center justify-center text-on-surface">
+<span class="material-symbols-outlined text-[18px]">data_object</span>
+</div>
+<span class="font-label-bold text-label-bold text-on-surface group-hover:text-primary transition-colors">Custom STIX</span>
+</div>
+<span class="flex items-center gap-xs font-body-sm text-body-sm text-tertiary bg-tertiary/10 px-2 py-0.5 rounded-full border border-tertiary/20">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span>
+                            Degraded
+                        </span>
+</div>
+<div>
+<div class="font-headline-sm text-headline-sm text-on-surface mb-xs">12.1k</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant flex justify-between">
+<span>Objects</span>
+<span>Sync: 1h ago</span>
+</div>
+</div>
+</div>
+<div class="bg-surface border border-outline-variant border-dashed rounded-lg p-md flex flex-col justify-center items-center text-center hover:bg-surface-variant/50 transition-colors cursor-pointer group">
+<span class="material-symbols-outlined text-outline mb-sm group-hover:text-primary transition-colors text-[24px]">add_circle</span>
+<span class="font-label-bold text-label-bold text-on-surface-variant group-hover:text-on-surface transition-colors">Configure New Feed</span>
+</div>
+</section>
+<!-- Main Data View: Split Pane (Grid) -->
+<section class="grid grid-cols-3 gap-md flex-1 min-h-[500px]">
+<!-- IOC Explorer Table -->
+<div class="col-span-2 bg-surface border border-outline-variant rounded-lg flex flex-col overflow-hidden">
+<div class="p-md border-b border-outline-variant flex justify-between items-center bg-surface-container-low">
+<h2 class="font-headline-sm text-headline-sm text-on-surface flex items-center gap-sm">
+<span class="material-symbols-outlined text-[18px] text-primary">list_alt</span>
+                            Recent Analyzed Indicators
+                        </h2>
+<div class="flex gap-sm">
+<button class="p-1 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-variant transition-colors"><span class="material-symbols-outlined text-[18px]">filter_list</span></button>
+<button class="p-1 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-variant transition-colors"><span class="material-symbols-outlined text-[18px]">more_vert</span></button>
+</div>
+</div>
+<div class="flex-1 overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container border-b border-outline-variant font-label-bold text-label-bold text-on-surface-variant">
+<th class="py-2 px-md font-medium">Indicator</th>
+<th class="py-2 px-md font-medium">Type</th>
+<th class="py-2 px-md font-medium">Confidence</th>
+<th class="py-2 px-md font-medium">Source</th>
+<th class="py-2 px-md font-medium">Classification</th>
+<th class="py-2 px-md font-medium text-right">Last Seen</th>
+</tr>
+</thead>
+<tbody class="font-body-sm text-body-sm text-on-surface">
+<!-- Row 1 -->
+<tr class="border-b border-outline-variant hover:bg-surface-variant/30 transition-colors h-[36px] group cursor-pointer">
+<td class="px-md font-code-md text-code-md text-primary">185.17.43.12</td>
+<td class="px-md"><span class="bg-surface-variant text-on-surface px-2 py-0.5 rounded text-[10px] border border-outline-variant">IPv4</span></td>
+<td class="px-md">
+<div class="flex items-center gap-sm w-full max-w-[100px]">
+<span class="w-8 text-right text-[11px] text-error">98%</span>
+<div class="h-1.5 w-full bg-surface-variant rounded-full overflow-hidden">
+<div class="h-full bg-error w-[98%]"></div>
+</div>
+</div>
+</td>
+<td class="px-md text-on-surface-variant">MISP</td>
+<td class="px-md"><span class="text-error font-medium">Command &amp; Control</span></td>
+<td class="px-md text-right text-on-surface-variant">10m ago</td>
+</tr>
+<!-- Row 2 -->
+<tr class="border-b border-outline-variant hover:bg-surface-variant/30 transition-colors h-[36px] group cursor-pointer">
+<td class="px-md font-code-md text-code-md text-primary">login.secure-auth-portal.com</td>
+<td class="px-md"><span class="bg-surface-variant text-on-surface px-2 py-0.5 rounded text-[10px] border border-outline-variant">Domain</span></td>
+<td class="px-md">
+<div class="flex items-center gap-sm w-full max-w-[100px]">
+<span class="w-8 text-right text-[11px] text-tertiary">75%</span>
+<div class="h-1.5 w-full bg-surface-variant rounded-full overflow-hidden">
+<div class="h-full bg-tertiary w-[75%]"></div>
+</div>
+</div>
+</td>
+<td class="px-md text-on-surface-variant">AlienVault</td>
+<td class="px-md"><span class="text-tertiary font-medium">Phishing</span></td>
+<td class="px-md text-right text-on-surface-variant">45m ago</td>
+</tr>
+<!-- Row 3 -->
+<tr class="border-b border-outline-variant hover:bg-surface-variant/30 transition-colors h-[36px] group cursor-pointer bg-primary/5">
+<td class="px-md font-code-md text-code-md text-primary">e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</td>
+<td class="px-md"><span class="bg-surface-variant text-on-surface px-2 py-0.5 rounded text-[10px] border border-outline-variant">SHA-256</span></td>
+<td class="px-md">
+<div class="flex items-center gap-sm w-full max-w-[100px]">
+<span class="w-8 text-right text-[11px] text-error">100%</span>
+<div class="h-1.5 w-full bg-surface-variant rounded-full overflow-hidden">
+<div class="h-full bg-error w-[100%]"></div>
+</div>
+</div>
+</td>
+<td class="px-md text-on-surface-variant">VirusTotal</td>
+<td class="px-md"><span class="text-error font-medium">Ransomware</span></td>
+<td class="px-md text-right text-on-surface-variant">2h ago</td>
+</tr>
+<!-- Row 4 -->
+<tr class="border-b border-outline-variant hover:bg-surface-variant/30 transition-colors h-[36px] group cursor-pointer">
+<td class="px-md font-code-md text-code-md text-primary">user@internal-corp.net</td>
+<td class="px-md"><span class="bg-surface-variant text-on-surface px-2 py-0.5 rounded text-[10px] border border-outline-variant">Email</span></td>
+<td class="px-md">
+<div class="flex items-center gap-sm w-full max-w-[100px]">
+<span class="w-8 text-right text-[11px] text-on-surface-variant">15%</span>
+<div class="h-1.5 w-full bg-surface-variant rounded-full overflow-hidden">
+<div class="h-full bg-outline-variant w-[15%]"></div>
+</div>
+</div>
+</td>
+<td class="px-md text-on-surface-variant">Internal Logs</td>
+<td class="px-md"><span class="text-on-surface-variant font-medium">Suspicious Login</span></td>
+<td class="px-md text-right text-on-surface-variant">3h ago</td>
+</tr>
+<!-- Row 5 -->
+<tr class="border-b border-outline-variant hover:bg-surface-variant/30 transition-colors h-[36px] group cursor-pointer">
+<td class="px-md font-code-md text-code-md text-primary">http://malicious-payload.site/dl/update.exe</td>
+<td class="px-md"><span class="bg-surface-variant text-on-surface px-2 py-0.5 rounded text-[10px] border border-outline-variant">URL</span></td>
+<td class="px-md">
+<div class="flex items-center gap-sm w-full max-w-[100px]">
+<span class="w-8 text-right text-[11px] text-error">90%</span>
+<div class="h-1.5 w-full bg-surface-variant rounded-full overflow-hidden">
+<div class="h-full bg-error w-[90%]"></div>
+</div>
+</div>
+</td>
+<td class="px-md text-on-surface-variant">Custom STIX</td>
+<td class="px-md"><span class="text-error font-medium">Malware Dropper</span></td>
+<td class="px-md text-right text-on-surface-variant">5h ago</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<!-- Relationship Graph Visualization (Placeholder) -->
+<div class="col-span-1 bg-surface border border-outline-variant rounded-lg flex flex-col overflow-hidden relative">
+<div class="p-md border-b border-outline-variant bg-surface-container-low flex justify-between items-center z-10">
+<h2 class="font-headline-sm text-headline-sm text-on-surface flex items-center gap-sm">
+<span class="material-symbols-outlined text-[18px] text-tertiary">share</span>
+                            Relationship Map
+                        </h2>
+<span class="font-label-bold text-[10px] bg-surface-variant text-on-surface-variant px-2 py-1 rounded">Focus: e3b0c4...</span>
+</div>
+<!-- Stylized Canvas Area -->
+<div class="flex-1 bg-surface-container-lowest relative overflow-hidden flex items-center justify-center p-lg">
+<!-- Grid Background -->
+<div class="absolute inset-0 opacity-[0.03]" style="background-image: radial-gradient(#8b919d 1px, transparent 1px); background-size: 20px 20px;"></div>
+<!-- SVG Lines -->
+<svg class="absolute inset-0 w-full h-full pointer-events-none" style="z-index: 1;">
+<path class="opacity-50" d="M 50% 50% L 30% 30%" fill="none" stroke="#414752" stroke-dasharray="4 4" stroke-width="1.5"></path>
+<path class="opacity-50" d="M 50% 50% L 70% 25%" fill="none" stroke="#414752" stroke-width="1.5"></path>
+<path class="opacity-50" d="M 50% 50% L 80% 70%" fill="none" stroke="#414752" stroke-width="1.5"></path>
+<path class="opacity-80" d="M 50% 50% L 25% 75%" fill="none" stroke="#ffb4ab" stroke-width="2"></path> <!-- Highlighted link to C2 -->
+</svg>
+<!-- Nodes -->
+<div class="relative w-full h-full" style="z-index: 2;">
+<!-- Central Node (The Hash) -->
+<div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 flex flex-col items-center gap-xs cursor-pointer group">
+<div class="w-12 h-12 rounded-full bg-surface border-2 border-primary flex items-center justify-center shadow-[0_0_15px_rgba(162,201,255,0.2)] group-hover:scale-110 transition-transform">
+<span class="material-symbols-outlined text-primary">tag</span>
+</div>
+<span class="font-code-md text-[10px] text-on-surface bg-surface/80 px-2 py-0.5 rounded border border-outline-variant backdrop-blur-sm">e3b0c4...</span>
+</div>
+<!-- Related Node 1 (IP) -->
+<div class="absolute top-[30%] left-[30%] -translate-x-1/2 -translate-y-1/2 flex flex-col items-center gap-xs cursor-pointer group">
+<div class="w-8 h-8 rounded-full bg-surface border border-outline-variant flex items-center justify-center group-hover:border-primary transition-colors">
+<span class="material-symbols-outlined text-on-surface-variant text-[14px]">router</span>
+</div>
+<span class="font-code-md text-[9px] text-on-surface-variant">10.0.4.2</span>
+</div>
+<!-- Related Node 2 (Domain) -->
+<div class="absolute top-[25%] left-[70%] -translate-x-1/2 -translate-y-1/2 flex flex-col items-center gap-xs cursor-pointer group">
+<div class="w-8 h-8 rounded-full bg-surface border border-outline-variant flex items-center justify-center group-hover:border-primary transition-colors">
+<span class="material-symbols-outlined text-on-surface-variant text-[14px]">language</span>
+</div>
+<span class="font-code-md text-[9px] text-on-surface-variant">api.telemetry.net</span>
+</div>
+<!-- Related Node 3 (File) -->
+<div class="absolute top-[70%] left-[80%] -translate-x-1/2 -translate-y-1/2 flex flex-col items-center gap-xs cursor-pointer group">
+<div class="w-8 h-8 rounded-full bg-surface border border-outline-variant flex items-center justify-center group-hover:border-primary transition-colors">
+<span class="material-symbols-outlined text-on-surface-variant text-[14px]">description</span>
+</div>
+<span class="font-code-md text-[9px] text-on-surface-variant">payload.dll</span>
+</div>
+<!-- Related Node 4 (C2 IP - High Danger) -->
+<div class="absolute top-[75%] left-[25%] -translate-x-1/2 -translate-y-1/2 flex flex-col items-center gap-xs cursor-pointer group">
+<div class="w-10 h-10 rounded-full bg-error/10 border-2 border-error flex items-center justify-center shadow-[0_0_10px_rgba(255,180,171,0.2)] group-hover:scale-110 transition-transform">
+<span class="material-symbols-outlined text-error text-[16px]">cell_tower</span>
+</div>
+<span class="font-code-md text-[9px] text-error font-bold">185.17.43.12</span>
+</div>
+</div>
+<!-- Zoom Controls -->
+<div class="absolute bottom-sm right-sm flex flex-col bg-surface border border-outline-variant rounded z-20">
+<button class="p-1 text-on-surface-variant hover:text-on-surface hover:bg-surface-variant border-b border-outline-variant"><span class="material-symbols-outlined text-[16px]">add</span></button>
+<button class="p-1 text-on-surface-variant hover:text-on-surface hover:bg-surface-variant"><span class="material-symbols-outlined text-[16px]">remove</span></button>
+</div>
+</div>
+</div>
+</section>
+</div>
+</main>
+</body></html>

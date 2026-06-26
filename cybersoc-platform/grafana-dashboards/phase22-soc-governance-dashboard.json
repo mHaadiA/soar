@@ -1,0 +1,117 @@
+{
+  "uid": "cybersoc-phase22-governance",
+  "title": "CyberSOC Phase 22 Governance, Audit Evidence, and Signoffs",
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "60s",
+  "panels": [
+    {
+      "type": "stat",
+      "title": "Active Cadences",
+      "gridPos": {"x": 0, "y": 0, "w": 4, "h": 4},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [{"refId": "A", "format": "table", "rawSql": "select active_cadences from vw_phase22_governance_score;"}]
+    },
+    {
+      "type": "stat",
+      "title": "Cadence Due Items",
+      "gridPos": {"x": 4, "y": 0, "w": 4, "h": 4},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [{"refId": "A", "format": "table", "rawSql": "select cadence_due_items from vw_phase22_governance_score;"}]
+    },
+    {
+      "type": "stat",
+      "title": "Open Governance Actions",
+      "gridPos": {"x": 8, "y": 0, "w": 4, "h": 4},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [{"refId": "A", "format": "table", "rawSql": "select open_governance_actions from vw_phase22_governance_score;"}]
+    },
+    {
+      "type": "stat",
+      "title": "Exception Attention",
+      "gridPos": {"x": 12, "y": 0, "w": 4, "h": 4},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [{"refId": "A", "format": "table", "rawSql": "select exception_attention_items from vw_phase22_governance_score;"}]
+    },
+    {
+      "type": "stat",
+      "title": "Audit Evidence Items",
+      "gridPos": {"x": 16, "y": 0, "w": 4, "h": 4},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [{"refId": "A", "format": "table", "rawSql": "select audit_evidence_items from vw_phase22_governance_score;"}]
+    },
+    {
+      "type": "stat",
+      "title": "Pending Signoffs",
+      "gridPos": {"x": 20, "y": 0, "w": 4, "h": 4},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [{"refId": "A", "format": "table", "rawSql": "select pending_management_signoffs from vw_phase22_governance_score;"}]
+    },
+    {
+      "type": "table",
+      "title": "Governance Cadence",
+      "gridPos": {"x": 0, "y": 4, "w": 24, "h": 8},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "select id, cadence_name, cadence_type, frequency, owner_role, next_due_date, cadence_status, agenda from vw_governance_cadence_status;"
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "title": "Governance Action Queue",
+      "gridPos": {"x": 0, "y": 12, "w": 24, "h": 8},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "select id, action_title, action_area, priority, owner_name, due_date, status, timeline_status from vw_governance_action_queue limit 100;"
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "title": "Exception Review Queue",
+      "gridPos": {"x": 0, "y": 20, "w": 24, "h": 8},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "select id, exception_area, exception_title, risk_level, owner_name, approval_status, expiry_date, exception_lifecycle from vw_exception_review_queue limit 100;"
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "title": "Audit Evidence",
+      "gridPos": {"x": 0, "y": 28, "w": 12, "h": 8},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "select evidence_area, framework_name, status, evidence_items, latest_collection_date, expired_retention_items from vw_audit_evidence_summary;"
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "title": "Management Signoffs",
+      "gridPos": {"x": 12, "y": 28, "w": 12, "h": 8},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "select id, signoff_area, signoff_item, required_by_role, signoff_status, due_date, signoff_lifecycle, signed_off_by from vw_management_signoff_queue;"
+        }
+      ]
+    }
+  ]
+}

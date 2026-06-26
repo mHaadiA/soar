@@ -1,0 +1,4 @@
+services:
+  frontend:
+    volumes:
+      - ./frontend-worldclass-prototype/current:/usr/share/nginx/html/cybersoc-prototype:ro

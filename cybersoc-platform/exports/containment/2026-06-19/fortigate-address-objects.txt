@@ -1,0 +1,8 @@
+config firewall address
+end
+
+config firewall addrgrp
+    edit "CyberSOC_Blocklist"
+        set member
+    next
+end

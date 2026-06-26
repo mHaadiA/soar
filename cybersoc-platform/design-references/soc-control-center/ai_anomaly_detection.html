@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Anomaly Detection - SIEM & SOAR Platform</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body { 
+            background-color: #111827; 
+            color: white;
+        }
+        
+        .card { 
+            border-radius: 8px; 
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .anomaly-point {
+            fill: #ef4444;
+            stroke: white;
+            stroke-width: 1.5px;
+            cursor: pointer;
+        }
+        
+        .normal-point {
+            fill: #3b82f6;
+            opacity: 0.6;
+        }
+        
+        @keyframes highlight {
+            0%, 100% {
+                box-shadow: 0 0 0 0 rgba(239, 68, 68, 0);
+            }
+            50% {
+                box-shadow: 0 0 0 8px rgba(239, 68, 68, 0.3);
+            }
+        }
+        
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 44px;
+            height: 22px;
+        }
+        
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #374151;
+            transition: .4s;
+            border-radius: 22px;
+        }
+        
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        
+        input:checked + .toggle-slider {
+            background-color: #3b82f6;
+        }
+        
+        input:checked + .toggle-slider:before {
+            transform: translateX(22px);
+        }
+        
+        /* Custom slider styling */
+        .custom-slider {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: #374151;
+            outline: none;
+        }
+        
+        .custom-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #3b82f6;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div class="container mx-auto px-4 py-6">
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6">
+            <div>
+                <h1 class="text-2xl font-bold">AI-Based Anomaly Detection</h1>
+                <p class="text-gray-400 mt-1">Advanced threat hunting with machine learning algorithms</p>
+            </div>
+            <div class="flex items-center space-x-4 mt-3 md:mt-0">
+                <div class="flex items-center space-x-2">
+                    <span class="text-sm">Auto-analyze:</span>
+                    <label class="toggle-switch">
+                        <input type="checkbox" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                <select class="bg-gray-800 border border-gray-700 text-sm rounded px-3 py-2">
+                    <option>Last 24 Hours</option>
+                    <option>Last 7 Days</option>
+                    <option>Last 30 Days</option>
+                </select>
+            </div>
+        </div>
+        
+        <!-- Detection Summary -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+            <div class="card bg-gray-800 p-4">
+                <div class="flex justify-between">
+                    <div>
+                        <div class="text-gray-400 text-sm">Anomalies Detected</div>
+                        <div class="text-2xl font-bold mt-1">17</div>
+                    </div>
+                    <div class="p-2 bg-red-900 bg-opacity-50 text-red-400 rounded">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                        </svg>
+                    </div>
+                </div>
+                <div class="flex items-center mt-2">
+                    <span class="text-red-500 text-xs mr-1">+5</span>
+                    <span class="text-gray-400 text-xs">from baseline</span>
+                </div>
+            </div>
+            
+            <div class="card bg-gray-800 p-4">
+                <div class="flex justify-between">
+                    <div>
+                        <div class="text-gray-400 text-sm">Detection Accuracy</div>
+                        <div class="text-2xl font-bold mt-1">94.2%</div>
+                    </div>
+                    <div class="p-2 bg-green-900 bg-opacity-50 text-green-400 rounded">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                    </div>
+                </div>
+                <div class="flex items-center mt-2">
+                    <span class="text-green-500 text-xs mr-1">+2.7%</span>
+                    <span class="text-gray-400 text-xs">this week</span>
+                </div>
+            </div>
+            
+            <div class="card bg-gray-800 p-4">
+                <div class="flex justify-between">
+                    <div>
+                        <div class="text-gray-400 text-sm">Time Savings</div>
+                        <div class="text-2xl font-bold mt-1">78 hr</div>
+                    </div>
+                    <div class="p-2 bg-blue-900 bg-opacity-50 text-blue-400 rounded">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                    </div>
+                </div>
+                <div class="flex items-center mt-2">
+                    <span class="text-blue-500 text-xs mr-1">+12 hrs</span>
+                    <span class="text-gray-400 text-xs">this month</span>
+                </div>
+            </div>
+            
+            <div class="card bg-gray-800 p-4">
+                <div class="flex justify-between">
+                    <div>
+                        <div class="text-gray-400 text-sm">False Positives</div>
+                        <div class="text-2xl font-bold mt-1">3.8%</div>
+                    </div>
+                    <div class="p-2 bg-yellow-900 bg-opacity-50 text-yellow-400 rounded">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                    </div>
+                </div>
+                <div class="flex items-center mt-2">
+                    <span class="text-green-500 text-xs mr-1">-1.2%</span>
+                    <span class="text-gray-400 text-xs">improvement</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Main content area -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="lg:col-span-2">
+                <!-- Anomaly Timeline Visualization -->
+                <div class="card bg-gray-800 p-4 mb-6">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-xl font-semibold">Network Activity Anomaly Timeline</h2>
+                        
+                        <div class="flex items-center space-x-4">
+                            <div class="flex items-center space-x-2">
+                                <div class="h-3 w-3 bg-blue-500 rounded-full"></div>
+                                <span class="text-xs text-gray-400">Normal</span>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <div class="h-3 w-3 bg-red-500 rounded-full"></div>
+                                <span class="text-xs text-gray-400">Anomalous</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-gray-900 rounded p-4 h-80">
+                        <div id="anomaly-timeline" class="w-full h-full"></div>
+                    </div>
+                    
+                    <div class="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-4">
+                        <div>
+                            <div class="text-xs text-gray-400">Time Range</div>
+                            <div class="text-sm font-medium">Last 24 hours</div>
+                        </div>
+                        <div>
+                            <div class="text-xs text-gray-400">Data Points</div>
+                            <div class="text-sm font-medium">245,786</div>
+                        </div>
+                        <div>
+                            <div class="text-xs text-gray-400">ML Algorithm</div>
+                            <div class="text-sm font-medium">Isolation Forest</div>
+                        </div>
+                        <div>
+                            <div class="text-xs text-gray-400">Confidence Threshold</div>
+                            <div class="text-sm font-medium">95%</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- User Behavior Analysis -->
+                <div class="card bg-gray-800 p-4 mb-6">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-xl font-semibold">User Behavior Clustering</h2>
+                        
+                        <div class="flex items-center space-x-2">
+                            <span class="text-sm text-gray-400">Algorithm:</span>
+                            <select class="bg-gray-700 text-xs p-1 rounded">
+                                <option>K-Means</option>
+                                <option>DBSCAN</option>
+                                <option>Hierarchical</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-gray-900 rounded p-4 h-72">
+                        <div id="behavior-clusters" class="w-full h-full"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Right sidebar -->
+            <div class="lg:col-span-1 space-y-6">
+                <!-- ML Algorithm Settings -->
+                <div class="card bg-gray-800 p-4">
+                    <h2 class="text-xl font-semibold mb-4">AI Detection Settings</h2>
+                    
+                    <div class="space-y-4">
+                        <div>
+                            <label class="flex justify-between text-sm mb-1">
+                                <span>Sensitivity Threshold</span>
+                                <span class="text-blue-400">75%</span>
+                            </label>
+                            <input type="range" min="0" max="100" value="75" class="custom-slider w-full">
+                            <div class="flex justify-between text-xs text-gray-400 mt-1">
+                                <span>Low (fewer alerts)</span>
+                                <span>High (more alerts)</span>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <label class="flex justify-between text-sm mb-1">
+                                <span>Learning Rate</span>
+                                <span class="text-blue-400">Medium</span>
+                            </label>
+                            <input type="range" min="0" max="100" value="50" class="custom-slider w-full">
+                        </div>
+                        
+                        <div>
+                            <label class="flex justify-between text-sm mb-2">
+                                <span>Model Training</span>
+                                <span class="text-green-400">Active</span>
+                            </label>
+                            <div class="flex items-center space-x-2 mb-2">
+                                <label class="toggle-switch">
+                                    <input type="checkbox" checked>
+                                    <span class="toggle-slider"></span>
+                                </label>
+                                <span class="text-xs text-gray-400">Auto-train with new data</span>
+                            </div>
+                            <div class="text-xs text-gray-400">Last trained: 2 hours ago</div>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-4">
+                        <button class="bg-blue-600 hover:bg-blue-700 transition px-4 py-2 rounded text-sm w-full">
+                            Apply Settings
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Recent Detections -->
+                <div class="card bg-gray-800 p-4">
+                    <h2 class="text-xl font-semibold mb-4">Recent Detections</h2>
+                    
+                    <div class="space-y-3">
+                        <div class="p-2 bg-gray-700 rounded">
+                            <div class="flex justify-between">
+                                <div class="font-medium text-sm">Credential Stuffing Attempt</div>
+                                <span class="text-xs text-gray-400">5m ago</span>
+                            </div>
+                            <p class="text-xs text-gray-400 mt-1">Multiple failed logins across services</p>
+                            <div class="mt-2 flex justify-between items-center">
+                                <span class="bg-red-900 text-xs px-2 py-0.5 rounded">Critical</span>
+                                <button class="text-xs text-blue-400 hover:underline">View</button>
+                            </div>
+                        </div>
+                        
+                        <div class="p-2 bg-gray-700 rounded">
+                            <div class="flex justify-between">
+                                <div class="font-medium text-sm">Unusual Data Transfer</div>
+                                <span class="text-xs text-gray-400">27m ago</span>
+                            </div>
+                            <p class="text-xs text-gray-400 mt-1">Large outbound data transfer</p>
+                            <div class="mt-2 flex justify-between items-center">
+                                <span class="bg-yellow-900 text-xs px-2 py-0.5 rounded">Medium</span>
+                                <button class="text-xs text-blue-400 hover:underline">View</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Placeholder for visualization initialization
+            console.log("AI Anomaly Detection Dashboard Loaded");
+            
+            // Sample timeline chart
+            const timelineElement = document.getElementById('anomaly-timeline');
+            if (timelineElement) {
+                const ctx = document.createElement('canvas');
+                timelineElement.appendChild(ctx);
+                
+                new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: Array.from({length: 24}, (_, i) => `${i}:00`),
+                        datasets: [{
+                            label: 'Normal Traffic',
+                            data: [65, 59, 40, 35, 30, 25, 33, 45, 58, 70, 80, 85, 89, 92, 95, 90, 85, 80, 75, 70, 65, 60, 50, 45],
+                            borderColor: '#3b82f6',
+                            backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                            fill: true,
+                            tension: 0.4
+                        }, {
+                            label: 'Anomalies',
+                            data: [null, null, null, null, null, null, null, null, null, null, null, null, null, 120, 135, null, null, null, 100, null, null, null, null, null],
+                            borderColor: '#ef4444',
+                            backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                            fill: true,
+                            tension: 0.4,
+                            pointRadius: 6,
+                            pointBackgroundColor: '#ef4444'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                grid: {
+                                    color: 'rgba(75, 85, 99, 0.2)'
+                                },
+                                ticks: {
+                                    color: 'rgba(156, 163, 175, 1)'
+                                }
+                            },
+                            x: {
+                                grid: {
+                                    color: 'rgba(75, 85, 99, 0.2)'
+                                },
+                                ticks: {
+                                    color: 'rgba(156, 163, 175, 1)'
+                                }
+                            }
+                        },
+                        plugins: {
+                            legend: {
+                                labels: {
+                                    color: 'rgba(156, 163, 175, 1)'
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+            
+            // Sample behavior clusters chart
+            const behaviorElement = document.getElementById('behavior-clusters');
+            if (behaviorElement) {
+                const ctx = document.createElement('canvas');
+                behaviorElement.appendChild(ctx);
+                
+                new Chart(ctx, {
+                    type: 'scatter',
+                    data: {
+                        datasets: [{
+                            label: 'Normal Users',
+                            data: [
+                                {x: 20, y: 30}, {x: 25, y: 35}, {x: 15, y: 25}, {x: 20, y: 20}, 
+                                {x: 25, y: 25}, {x: 30, y: 30}, {x: 35, y: 35}, {x: 40, y: 40},
+                                {x: 45, y: 35}, {x: 50, y: 30}, {x: 55, y: 25}, {x: 50, y: 20}
+                            ],
+                            backgroundColor: '#3b82f6',
+                            pointRadius: 5,
+                            pointHoverRadius: 7,
+                        }, {
+                            label: 'Anomalous Users',
+                            data: [
+                                {x: 70, y: 70}, {x: 80, y: 15}, {x: 10, y: 75}
+                            ],
+                            backgroundColor: '#ef4444',
+                            pointRadius: 6,
+                            pointHoverRadius: 8,
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                title: {
+                                    display: true,
+                                    text: 'Resource Access Pattern',
+                                    color: 'rgba(156, 163, 175, 1)'
+                                },
+                                grid: {
+                                    color: 'rgba(75, 85, 99, 0.2)'
+                                },
+                                ticks: {
+                                    color: 'rgba(156, 163, 175, 1)'
+                                }
+                            },
+                            x: {
+                                beginAtZero: true,
+                                title: {
+                                    display: true,
+                                    text: 'Login Activity',
+                                    color: 'rgba(156, 163, 175, 1)'
+                                },
+                                grid: {
+                                    color: 'rgba(75, 85, 99, 0.2)'
+                                },
+                                ticks: {
+                                    color: 'rgba(156, 163, 175, 1)'
+                                }
+                            }
+                        },
+                        plugins: {
+                            legend: {
+                                labels: {
+                                    color: 'rgba(156, 163, 175, 1)'
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>

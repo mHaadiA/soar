@@ -1,0 +1,1 @@
+import{j as t}from"./index-BL98hyLq.js";import{S as e}from"./SocWorkspace-C8SX3HxW.js";function r(o){return t.jsx(e,{...o,title:"SOAR and Response",subtitle:"Approval-controlled recommendations, exports, and execution audit.",endpoint:"soar",grafanaHint:"SOAR automation"})}export{r as default};

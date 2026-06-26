@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SIEM & SOAR Mobile Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #111827; color: white; }
+        .scrolling-wrapper { overflow-x: auto; white-space: nowrap; }
+        .scrolling-wrapper::-webkit-scrollbar { display: none; }
+        .mobile-card { display: inline-block; white-space: normal; width: 85%; min-width: 250px; }
+        .notification-dot { animation: pulse 2s infinite; }
+        @keyframes pulse { 0% { opacity: 0.5; } 50% { opacity: 1; } 100% { opacity: 0.5; } }
+    </style>
+</head>
+<body>
+    <div class="w-full min-h-screen">
+        <!-- Mobile Header -->
+        <header class="bg-gray-900 w-full p-4 fixed top-0 left-0 z-10">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center">
+                    <button class="mr-3"><svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-gray-300" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" /></svg></button>
+                    <div>
+                        <h1 class="text-xl font-bold text-blue-400">SOC Dashboard</h1>
+                        <p class="text-xs text-gray-400">Mobile View</p>
+                    </div>
+                </div>
+                <div class="flex items-center">
+                    <div class="relative mr-5">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-gray-300" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" /></svg>
+                        <div class="absolute top-0 right-0 w-2 h-2 bg-red-500 rounded-full notification-dot"></div>
+                    </div>
+                    <div class="w-8 h-8 bg-blue-500 rounded-full"></div>
+                </div>
+            </div>
+        </header>
+        
+        <!-- Main Content Area -->
+        <main class="pt-20 pb-16 px-4">
+            <!-- Alert Summary -->
+            <div class="mb-4">
+                <div class="flex justify-between items-center mb-2">
+                    <h2 class="text-lg font-semibold">Alert Summary</h2>
+                    <select class="bg-gray-800 border border-gray-700 text-sm text-white rounded px-2 py-1">
+                        <option>Today</option>
+                        <option>Last 24h</option>
+                        <option>Last 7d</option>
+                    </select>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="bg-gray-800 p-3 rounded-lg">
+                        <div class="flex justify-between items-center mb-1">
+                            <div class="flex items-center">
+                                <div class="w-2 h-2 bg-red-500 rounded-full mr-2"></div>
+                                <span class="text-sm">Critical</span>
+                            </div>
+                            <span class="text-xl font-bold text-red-500">8</span>
+                        </div>
+                        <div class="text-xs text-gray-400">+2 from yesterday</div>
+                    </div>
+                    <div class="bg-gray-800 p-3 rounded-lg">
+                        <div class="flex justify-between items-center mb-1">
+                            <div class="flex items-center">
+                                <div class="w-2 h-2 bg-yellow-500 rounded-full mr-2"></div>
+                                <span class="text-sm">High</span>
+                            </div>
+                            <span class="text-xl font-bold text-yellow-500">16</span>
+                        </div>
+                        <div class="text-xs text-gray-400">-3 from yesterday</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Mobile-optimized Horizontal Scrolling Cards -->
+            <div class="mb-4">
+                <div class="flex justify-between items-center mb-2">
+                    <h2 class="text-lg font-semibold">Critical Incidents</h2>
+                    <div class="text-xs text-gray-400">Swipe →</div>
+                </div>
+                <div class="scrolling-wrapper -mx-4 px-4 py-1">
+                    <div class="mobile-card bg-gray-800 p-3 rounded-lg mr-3">
+                        <div class="flex justify-between mb-2">
+                            <span class="bg-red-500 text-white text-xs px-2 py-0.5 rounded">Critical</span>
+                            <span class="text-xs text-gray-400">10m ago</span>
+                        </div>
+                        <h3 class="font-medium mb-1">Database Authentication Bypass</h3>
+                        <p class="text-xs text-gray-300 mb-2">Multiple failed attempts followed by successful login</p>
+                        <div class="flex justify-between items-center">
+                            <div class="flex items-center">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-red-400 mr-1" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                </svg>
+                                <span class="text-xs text-gray-400">Needs Action</span>
+                            </div>
+                            <button class="text-xs bg-blue-600 text-white px-2 py-1 rounded">Respond</button>
+                        </div>
+                    </div>
+                    <div class="mobile-card bg-gray-800 p-3 rounded-lg mr-3">
+                        <div class="flex justify-between mb-2">
+                            <span class="bg-red-500 text-white text-xs px-2 py-0.5 rounded">Critical</span>
+                            <span class="text-xs text-gray-400">24m ago</span>
+                        </div>
+                        <h3 class="font-medium mb-1">Malware Detection</h3>
+                        <p class="text-xs text-gray-300 mb-2">Trojan.Emotet detected on 3 workstations</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+        
+        <!-- Mobile Navigation Bar -->
+        <nav class="bg-gray-900 fixed bottom-0 w-full flex justify-around py-2 border-t border-gray-800">
+            <button class="flex flex-col items-center justify-center w-1/5">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-blue-500" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+                </svg>
+                <span class="text-xs text-blue-500">Home</span>
+            </button>
+            <button class="flex flex-col items-center justify-center w-1/5">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-gray-500" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                </svg>
+                <span class="text-xs text-gray-500">Alerts</span>
+            </button>
+            <button class="flex flex-col items-center justify-center w-1/5 relative">
+                <div class="absolute -top-1 -right-1 w-3 h-3 bg-red-500 rounded-full"></div>
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-gray-500" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                </svg>
+                <span class="text-xs text-gray-500">Cases</span>
+            </button>
+        </nav>
+    </div>
+</body>
+</html>

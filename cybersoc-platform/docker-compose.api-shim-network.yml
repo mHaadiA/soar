@@ -1,0 +1,12 @@
+services:
+  api-shim:
+    networks:
+      default: {}
+      frontend_net:
+        aliases:
+          - api-shim
+
+networks:
+  frontend_net:
+    external: true
+    name: cybersoc-platform_cybersoc-network

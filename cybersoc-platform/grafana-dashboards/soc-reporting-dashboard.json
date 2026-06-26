@@ -1,0 +1,73 @@
+{
+  "uid": "cybersoc-soc-reporting",
+  "title": "CyberSOC SOC Reporting and Shift Handover",
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "30s",
+  "panels": [
+    {
+      "type": "stat",
+      "title": "Events Last 24h",
+      "gridPos": {"x": 0, "y": 0, "w": 4, "h": 4},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [{"refId": "A", "format": "table", "rawSql": "select events_24h from vw_soc_daily_kpis;"}]
+    },
+    {
+      "type": "stat",
+      "title": "Alerts Last 24h",
+      "gridPos": {"x": 4, "y": 0, "w": 4, "h": 4},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [{"refId": "A", "format": "table", "rawSql": "select alerts_24h from vw_soc_daily_kpis;"}]
+    },
+    {
+      "type": "stat",
+      "title": "Open Incidents",
+      "gridPos": {"x": 8, "y": 0, "w": 4, "h": 4},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [{"refId": "A", "format": "table", "rawSql": "select open_incidents from vw_soc_daily_kpis;"}]
+    },
+    {
+      "type": "stat",
+      "title": "SLA Breached",
+      "gridPos": {"x": 12, "y": 0, "w": 4, "h": 4},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [{"refId": "A", "format": "table", "rawSql": "select sla_breached from vw_soc_daily_kpis;"}]
+    },
+    {
+      "type": "stat",
+      "title": "Connected Integrations",
+      "gridPos": {"x": 16, "y": 0, "w": 4, "h": 4},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [{"refId": "A", "format": "table", "rawSql": "select connected_integrations from vw_soc_daily_kpis;"}]
+    },
+    {
+      "type": "stat",
+      "title": "Onboarded Sources",
+      "gridPos": {"x": 20, "y": 0, "w": 4, "h": 4},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [{"refId": "A", "format": "table", "rawSql": "select onboarded_sources from vw_soc_daily_kpis;"}]
+    },
+    {
+      "type": "table",
+      "title": "Daily Alert Summary",
+      "gridPos": {"x": 0, "y": 4, "w": 24, "h": 8},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [{"refId": "A", "format": "table", "rawSql": "select rule_id, title, severity, mitre_tactic, mitre_technique, alerts, last_seen from vw_soc_daily_alert_summary limit 20;"}]
+    },
+    {
+      "type": "table",
+      "title": "Open Analyst Queue",
+      "gridPos": {"x": 0, "y": 12, "w": 24, "h": 8},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [{"refId": "A", "format": "table", "rawSql": "select task_type, title, priority, assigned_to, status, due_at, related_incident from vw_soc_analyst_open_queue limit 50;"}]
+    },
+    {
+      "type": "table",
+      "title": "Recent Shift Handovers",
+      "gridPos": {"x": 0, "y": 20, "w": 24, "h": 8},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [{"refId": "A", "format": "table", "rawSql": "select shift_date, shift_name, outgoing_analyst, incoming_analyst, open_incidents, p1_incidents, p2_incidents, critical_alerts, high_alerts, handover_status, created_at from soc_shift_handover order by created_at desc limit 20;"}]
+    }
+  ]
+}

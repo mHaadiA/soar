@@ -1,0 +1,111 @@
+{
+  "uid": "cybersoc-day26-compliance",
+  "title": "CyberSOC Day 26 Compliance Evidence and Regulator Reporting",
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "60s",
+  "panels": [
+    {
+      "type": "stat",
+      "title": "Controls",
+      "gridPos": {"x": 0, "y": 0, "w": 3, "h": 4},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [{"refId": "A", "format": "table", "rawSql": "select total_controls from vw_day26_compliance_score;"}]
+    },
+    {
+      "type": "stat",
+      "title": "Implemented",
+      "gridPos": {"x": 3, "y": 0, "w": 3, "h": 4},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [{"refId": "A", "format": "table", "rawSql": "select implemented_controls from vw_day26_compliance_score;"}]
+    },
+    {
+      "type": "stat",
+      "title": "Implementation %",
+      "gridPos": {"x": 6, "y": 0, "w": 3, "h": 4},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [{"refId": "A", "format": "table", "rawSql": "select compliance_implementation_percent from vw_day26_compliance_score;"}]
+    },
+    {
+      "type": "stat",
+      "title": "Open Gaps",
+      "gridPos": {"x": 9, "y": 0, "w": 3, "h": 4},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [{"refId": "A", "format": "table", "rawSql": "select open_compliance_gaps from vw_day26_compliance_score;"}]
+    },
+    {
+      "type": "stat",
+      "title": "Evidence Runs",
+      "gridPos": {"x": 12, "y": 0, "w": 3, "h": 4},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [{"refId": "A", "format": "table", "rawSql": "select completed_evidence_runs from vw_day26_compliance_score;"}]
+    },
+    {
+      "type": "stat",
+      "title": "Evidence Items",
+      "gridPos": {"x": 15, "y": 0, "w": 3, "h": 4},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [{"refId": "A", "format": "table", "rawSql": "select collected_evidence_items from vw_day26_compliance_score;"}]
+    },
+    {
+      "type": "stat",
+      "title": "Regulator Reports",
+      "gridPos": {"x": 18, "y": 0, "w": 6, "h": 4},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [{"refId": "A", "format": "table", "rawSql": "select regulator_reports from vw_day26_compliance_score;"}]
+    },
+    {
+      "type": "table",
+      "title": "Compliance Control Detail",
+      "gridPos": {"x": 0, "y": 4, "w": 24, "h": 10},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "select framework_name, control_id, control_title, control_domain, implementation_status, responsible_team, evidence_frequency, risk_level, open_gaps from vw_compliance_control_detail_day26;"
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "title": "Compliance Gap Queue",
+      "gridPos": {"x": 0, "y": 14, "w": 24, "h": 8},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "select id, control_ref, gap_title, severity, owner_team, remediation_plan, target_date, gap_status, timeline_status from vw_compliance_gap_queue;"
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "title": "Latest Evidence Runs",
+      "gridPos": {"x": 0, "y": 22, "w": 24, "h": 8},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "select id, run_started_at, run_completed_at, run_status, total_evidence_items, collected_items, failed_items, output_dir from vw_compliance_evidence_latest_runs;"
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "title": "Regulator Reports",
+      "gridPos": {"x": 0, "y": 30, "w": 24, "h": 8},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "select id, report_title, report_type, report_period_start, report_period_end, report_file, report_status, prepared_by, reviewed_by, approved_by from vw_regulator_report_queue;"
+        }
+      ]
+    }
+  ]
+}

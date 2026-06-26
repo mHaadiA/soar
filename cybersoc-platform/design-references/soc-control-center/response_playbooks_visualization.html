@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIEM & SOAR Platform - Response Playbooks Visualization</title>
+    <style>
+        :root {
+            --primary-color: #1a56db;
+            --secondary-color: #7e3af2;
+            --success-color: #0e9f6e;
+            --danger-color: #e02424;
+            --warning-color: #ff5a1f;
+            --info-color: #3f83f8;
+            --dark-color: #111827;
+            --light-color: #f9fafb;
+            --gray-color: #6b7280;
+            --panel-bg: #ffffff;
+            --body-bg: #f3f4f6;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--body-bg);
+            color: var(--dark-color);
+        }
+        
+        .dashboard {
+            display: grid;
+            grid-template-columns: 220px 1fr;
+            grid-template-rows: 60px 1fr;
+            grid-template-areas:
+                "header header"
+                "sidebar main";
+            height: 100vh;
+        }
+        
+        .header {
+            grid-area: header;
+            background-color: var(--panel-bg);
+            border-bottom: 1px solid #e5e7eb;
+            display: flex;
+            align-items: center;
+            padding: 0 1.5rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            z-index: 10;
+        }
+        
+        .logo {
+            font-weight: 700;
+            font-size: 1.5rem;
+            color: var(--primary-color);
+            margin-right: 1.5rem;
+        }
+        
+        .header-search {
+            flex-grow: 1;
+            margin: 0 1.5rem;
+        }
+        
+        .search-input {
+            width: 100%;
+            max-width: 400px;
+            padding: 0.5rem 1rem;
+            border: 1px solid #e5e7eb;
+            border-radius: 4px;
+            font-size: 0.875rem;
+        }
+        
+        .header-actions {
+            display: flex;
+            align-items: center;
+        }
+        
+        .header-actions button {
+            background: none;
+            border: none;
+            color: var(--gray-color);
+            margin-left: 1rem;
+            cursor: pointer;
+            font-size: 1.25rem;
+        }
+        
+        .sidebar {
+            grid-area: sidebar;
+            background-color: var(--dark-color);
+            color: #9ca3af;
+            padding: 1.5rem 1rem;
+            overflow-y: auto;
+        }
+        
+        .nav-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .nav-group-title {
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+            color: #6b7280;
+            margin-bottom: 0.5rem;
+            padding: 0 0.5rem;
+        }
+        
+        .nav-item {
+            display: flex;
+            align-items: center;
+            padding: 0.5rem;
+            border-radius: 4px;
+            color: #d1d5db;
+            text-decoration: none;
+            margin-bottom: 0.25rem;
+            transition: background-color 0.2s;
+        }
+        
+        .nav-item:hover, .nav-item.active {
+            background-color: rgba(255, 255, 255, 0.1);
+            color: #fff;
+        }
+        
+        .nav-item i {
+            margin-right: 0.75rem;
+            width: 1rem;
+            text-align: center;
+        }
+        
+        .main {
+            grid-area: main;
+            padding: 1.5rem;
+            overflow-y: auto;
+        }
+        
+        .btn {
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            border: none;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: #1e429f;
+        }
+        
+        .btn-secondary {
+            background-color: white;
+            border: 1px solid #d1d5db;
+            color: var(--dark-color);
+        }
+        
+        .btn-secondary:hover {
+            background-color: #f9fafb;
+        }
+        
+        .btn-outline {
+            background-color: transparent;
+            border: 1px solid var(--primary-color);
+            color: var(--primary-color);
+        }
+        
+        .btn-outline:hover {
+            background-color: rgba(26, 86, 219, 0.1);
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.5rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-align: center;
+            white-space: nowrap;
+            vertical-align: middle;
+        }
+        
+        .badge-success {
+            background-color: rgba(14, 159, 110, 0.1);
+            color: var(--success-color);
+        }
+        
+        .badge-warning {
+            background-color: rgba(255, 90, 31, 0.1);
+            color: var(--warning-color);
+        }
+        
+        /* Specific to playbooks visualization */
+        .playbook-container {
+            display: flex;
+            height: 80vh;
+            gap: 1.5rem;
+        }
+        
+        .playbook-sidebar {
+            width: 320px;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .playbook-library {
+            background-color: var(--panel-bg);
+            border-radius: 0.5rem;
+            overflow: hidden;
+            margin-bottom: 1rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+        
+        .playbook-library-header {
+            padding: 1rem;
+            border-bottom: 1px solid #e5e7eb;
+            font-weight: 600;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .playbook-library-body {
+            height: 400px;
+            overflow-y: auto;
+        }
+        
+        .playbook-item {
+            padding: 1rem;
+            border-bottom: 1px solid #e5e7eb;
+            cursor: pointer;
+        }
+        
+        .playbook-item:hover {
+            background-color: rgba(0, 0, 0, 0.02);
+        }
+        
+        .playbook-item:last-child {
+            border-bottom: none;
+        }
+        
+        .playbook-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+        
+        .playbook-item-name {
+            font-weight: 500;
+        }
+        
+        .playbook-item-description {
+            font-size: 0.875rem;
+            color: var(--gray-color);
+        }
+        
+        .playbook-item-meta {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.75rem;
+            color: var(--gray-color);
+            margin-top: 0.5rem;
+        }
+        
+        .playbook-actions {
+            background-color: var(--panel-bg);
+            border-radius: 0.5rem;
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+        
+        .playbook-actions-header {
+            padding: 1rem;
+            border-bottom: 1px solid #e5e7eb;
+            font-weight: 600;
+        }
+        
+        .playbook-actions-body {
+            height: 200px;
+            overflow-y: auto;
+            padding: 1rem;
+        }
+        
+        .action-category {
+            margin-bottom: 1rem;
+        }
+        
+        .action-category-title {
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+        
+        .action-items {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+        
+        .action-item {
+            background-color: #f9fafb;
+            border: 1px solid #e5e7eb;
+            border-radius: 4px;
+            padding: 0.5rem;
+            font-size: 0.875rem;
+            cursor: grab;
+        }
+        
+        .action-item:hover {
+            background-color: #e5e7eb;
+        }
+        
+        .playbook-main {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .playbook-editor {
+            background-color: var(--panel-bg);
+            border-radius: 0.5rem;
+            overflow: hidden;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+        
+        .playbook-editor-header {
+            padding: 1rem;
+            border-bottom: 1px solid #e5e7eb;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .playbook-editor-title {
+            font-weight: 600;
+        }
+        
+        .playbook-editor-body {
+            flex-grow: 1;
+            overflow: hidden;
+            position: relative;
+            background-color: #f9fafb;
+            background-image: radial-gradient(#e5e7eb 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+        
+        .workflow-canvas {
+            width: 100%;
+            height: 100%;
+            position: relative;
+        }
+        
+        .node {
+            position: absolute;
+            background-color: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 4px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            padding: 1rem;
+            min-width: 200px;
+            z-index: 2;
+        }
+        
+        .node-trigger {
+            border-left: 4px solid var(--primary-color);
+        }
+        
+        .node-action {
+            border-left: 4px solid var(--success-color);
+        }
+        
+        .node-condition {
+            border-left: 4px solid var(--warning-color);
+        }
+        
+        .node-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+        
+        .node-title {
+            font-weight: 500;
+        }
+        
+        .node-body {
+            font-size: 0.875rem;
+        }
+        
+        .connector {
+            position: absolute;
+            border-top: 2px solid #9ca3af;
+            z-index: 1;
+        }
+        
+        .connector::after {
+            content: '';
+            position: absolute;
+            right: 0;
+            top: -5px;
+            border-width: 4px;
+            border-style: solid;
+            border-color: transparent transparent transparent #9ca3af;
+        }
+        
+        .playbook-metrics {
+            background-color: var(--panel-bg);
+            border-radius: 0.5rem;
+            overflow: hidden;
+            margin-top: 1rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+        
+        .playbook-metrics-header {
+            padding: 1rem;
+            border-bottom: 1px solid #e5e7eb;
+            font-weight: 600;
+        }
+        
+        .playbook-metrics-body {
+            padding: 1rem;
+            display: flex;
+            gap: 1rem;
+        }
+        
+        .metric-card {
+            flex-grow: 1;
+            background-color: #f9fafb;
+            border-radius: 4px;
+            padding: 1rem;
+            text-align: center;
+        }
+        
+        .metric-value {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+        
+        .metric-label {
+            font-size: 0.875rem;
+            color: var(--gray-color);
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard">
+        <header class="header">
+            <div class="logo">SIEM & SOAR</div>
+            <div class="header-search">
+                <input type="text" class="search-input" placeholder="Search...">
+            </div>
+            <div class="header-actions">
+                <button>📊</button>
+                <button>🔔</button>
+                <button>👤</button>
+            </div>
+        </header>
+        
+        <aside class="sidebar">
+            <div class="nav-group">
+                <div class="nav-group-title">Main</div>
+                <a href="#" class="nav-item">
+                    <i>📊</i> Dashboard
+                </a>
+                <a href="#" class="nav-item">
+                    <i>🔍</i> Events
+                </a>
+                <a href="#" class="nav-item">
+                    <i>⚠️</i> Alerts
+                </a>
+                <a href="#" class="nav-item">
+                    <i>📁</i> Cases
+                </a>
+            </div>
+            
+            <div class="nav-group">
+                <div class="nav-group-title">Analysis</div>
+                <a href="#" class="nav-item">
+                    <i>🎯</i> Threat Hunting
+                </a>
+                <a href="#" class="nav-item">
+                    <i>🧠</i> UEBA
+                </a>
+                <a href="#" class="nav-item">
+                    <i>🌐</i> Network Analysis
+                </a>
+                <a href="#" class="nav-item">
+                    <i>📊</i> Custom Queries
+                </a>
+            </div>
+            
+            <div class="nav-group">
+                <div class="nav-group-title">Automation</div>
+                <a href="#" class="nav-item active">
+                    <i>🤖</i> Playbooks
+                </a>
+                <a href="#" class="nav-item">
+                    <i>⚙️</i> Integrations
+                </a>
+                <a href="#" class="nav-item">
+                    <i>📜</i> Rules
+                </a>
+            </div>
+            
+            <div class="nav-group">
+                <div class="nav-group-title">Configuration</div>
+                <a href="#" class="nav-item">
+                    <i>📡</i> Data Sources
+                </a>
+                <a href="#" class="nav-item">
+                    <i>👥</i> Users & Roles
+                </a>
+                <a href="#" class="nav-item">
+                    <i>⚙️</i> Settings
+                </a>
+            </div>
+        </aside>
+        
+        <main class="main">
+            <div class="panel-header" style="padding: 0 0 1rem 0; margin-bottom: 1rem">
+                <h2 class="panel-title" style="font-size: 1.5rem;">Automated Response Playbooks</h2>
+                <div>
+                    <button class="btn btn-secondary">Save Playbook</button>
+                    <button class="btn btn-primary">New Playbook</button>
+                </div>
+            </div>
+            
+            <div class="playbook-container">
+                <div class="playbook-sidebar">
+                    <div class="playbook-library">
+                        <div class="playbook-library-header">
+                            <span>Playbook Library</span>
+                            <span>
+                                <select style="padding: 0.25rem; border-radius: 4px; border: 1px solid #e5e7eb;">
+                                    <option>All Playbooks</option>
+                                    <option>Active Playbooks</option>
+                                    <option>Draft Playbooks</option>
+                                </select>
+                            </span>
+                        </div>
+                        <div class="playbook-library-body">
+                            <div class="playbook-item">
+                                <div class="playbook-item-header">
+                                    <div class="playbook-item-name">Phishing Response</div>
+                                    <div class="badge badge-success">Active</div>
+                                </div>
+                                <div class="playbook-item-description">Automated investigation and response for phishing incidents</div>
+                                <div class="playbook-item-meta">
+                                    <span>Last run: 2 hours ago</span>
+                                    <span>•</span>
+                                    <span>Success rate: 94%</span>
+                                </div>
+                            </div>
+                            <div class="playbook-item">
+                                <div class="playbook-item-header">
+                                    <div class="playbook-item-name">Malware Containment</div>
+                                    <div class="badge badge-success">Active</div>
+                                </div>
+                                <div class="playbook-item-description">Isolate infected hosts and prevent malware spread</div>
+                                <div class="playbook-item-meta">
+                                    <span>Last run: 18 hours ago</span>
+                                    <span>•</span>
+                                    <span>Success rate: 88%</span>
+                                </div>
+                            </div>
+                            <div class="playbook-item">
+                                <div class="playbook-item-header">
+                                    <div class="playbook-item-name">Ransomware Response</div>
+                                    <div class="badge badge-success">Active</div>
+                                </div>
+                                <div class="playbook-item-description">Emergency response for ransomware attacks</div>
+                                <div class="playbook-item-meta">
+                                    <span>Last run: 5 days ago</span>
+                                    <span>•</span>
+                                    <span>Success rate: 92%</span>
+                                </div>
+                            </div>
+                            <div class="playbook-item">
+                                <div class="playbook-item-header">
+                                    <div class="playbook-item-name">Account Takeover</div>
+                                    <div class="badge badge-success">Active</div>
+                                </div>
+                                <div class="playbook-item-description">Respond to suspected account compromise</div>
+                                <div class="playbook-item-meta">
+                                    <span>Last run: 3 days ago</span>
+                                    <span>•</span>
+                                    <span>Success rate: 96%</span>
+                                </div>
+                            </div>
+                            <div class="playbook-item">
+                                <div class="playbook-item-header">
+                                    <div class="playbook-item-name">Data Exfiltration</div>
+                                    <div class="badge badge-warning">Draft</div>
+                                </div>
+                                <div class="playbook-item-description">Detect and respond to data exfiltration attempts</div>
+                                <div class="playbook-item-meta">
+                                    <span>Created: Yesterday</span>
+                                    <span>•</span>
+                                    <span>By: jsmith</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="playbook-actions">
+                        <div class="playbook-actions-header">
+                            Action Blocks
+                        </div>
+                        <div class="playbook-actions-body">
+                            <div class="action-category">
+                                <div class="action-category-title">Triggers</div>
+                                <div class="action-items">
+                                    <div class="action-item">Alert Trigger</div>
+                                    <div class="action-item">Schedule Trigger</div>
+                                    <div class="action-item">Manual Trigger</div>
+                                </div>
+                            </div>
+                            
+                            <div class="action-category">
+                                <div class="action-category-title">Actions</div>
+                                <div class="action-items">
+                                    <div class="action-item">Email Notification</div>
+                                    <div class="action-item">Block IP</div>
+                                    <div class="action-item">Isolate Host</div>
+                                    <div class="action-item">Reset Password</div>
+                                    <div class="action-item">Create Ticket</div>
+                                    <div class="action-item">Enrich IOC</div>
+                                </div>
+                            </div>
+                            
+                            <div class="action-category">
+                                <div class="action-category-title">Logic</div>
+                                <div class="action-items">
+                                    <div class="action-item">If Condition</div>
+                                    <div class="action-item">Switch</div>
+                                    <div class="action-item">Loop</div>
+                                    <div class="action-item">Delay</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="playbook-main">
+                    <div class="playbook-editor">
+                        <div class="playbook-editor-header">
+                            <div class="playbook-editor-title">Phishing Response Playbook</div>
+                            <div>
+                                <button class="btn btn-secondary">Test</button>
+                                <button class="btn btn-outline">Export</button>
+                            </div>
+                        </div>
+                        <div class="playbook-editor-body">
+                            <div class="workflow-canvas">
+                                <div class="node node-trigger" style="top: 40px; left: 300px;">
+                                    <div class="node-header">
+                                        <div class="node-title">Phishing Alert Trigger</div>
+                                        <div>⋮</div>
+                                    </div>
+                                    <div class="node-body">
+                                        Triggered when a phishing alert is detected.
+                                    </div>
+                                </div>
+                                
+                                <div class="connector" style="top: 100px; left: 400px; width: 100px;"></div>
+                                
+                                <div class="node node-action" style="top: 120px; left: 300px;">
+                                    <div class="node-header">
+                                        <div class="node-title">Enrich Email IOCs</div>
+                                        <div>⋮</div>
+                                    </div>
+                                    <div class="node-body">
+                                        Extract and enrich email indicators (URLs, attachments, sender).
+                                    </div>
+                                </div>
+                                
+                                <div class="connector" style="top: 180px; left: 400px; width: 100px;"></div>
+                                
+                                <div class="node node-condition" style="top: 200px; left: 300px;">
+                                    <div class="node-header">
+                                        <div class="node-title">Check Reputation</div>
+                                        <div>⋮</div>
+                                    </div>
+                                    <div class="node-body">
+                                        Evaluate reputation scores of extracted IOCs.
+                                    </div>
+                                </div>
+                                
+                                <div class="connector" style="top: 260px; left: 300px; width: 100px; transform: rotate(-45deg); transform-origin: left;"></div>
+                                <div class="connector" style="top: 260px; left: 500px; width: 100px; transform: rotate(45deg); transform-origin: left;"></div>
+                                
+                                <div class="node node-action" style="top: 300px; left: 150px;">
+                                    <div class="node-header">
+                                        <div class="node-title">High Risk Response</div>
+                                        <div>⋮</div>
+                                    </div>
+                                    <div class="node-body">
+                                        Block sender, quarantine email, notify security team.
+                                    </div>
+                                </div>
+                                
+                                <div class="node node-action" style="top: 300px; left: 450px;">
+                                    <div class="node-header">
+                                        <div class="node-title">Low Risk Response</div>
+                                        <div>⋮</div>
+                                    </div>
+                                    <div class="node-body">
+                                        Add warning banner to email, notify recipient.
+                                    </div>
+                                </div>
+                                
+                                <div class="connector" style="top: 360px; left: 250px; width: 100px; transform: rotate(45deg); transform-origin: left;"></div>
+                                <div class="connector" style="top: 360px; left: 550px; width: 100px; transform: rotate(-45deg); transform-origin: left;"></div>
+                                
+                                <div class="node node-action" style="top: 400px; left: 300px;">
+                                    <div class="node-header">
+                                        <div class="node-title">Document Incident</div>
+                                        <div>⋮</div>
+                                    </div>
+                                    <div class="node-body">
+                                        Create case and document findings.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="playbook-metrics">
+                        <div class="playbook-metrics-header">
+                            Playbook Performance Metrics
+                        </div>
+                        <div class="playbook-metrics-body">
+                            <div class="metric-card">
+                                <div class="metric-value">94%</div>
+                                <div class="metric-label">Success Rate</div>
+                            </div>
+                            <div class="metric-card">
+                                <div class="metric-value">3m 12s</div>
+                                <div class="metric-label">Average Run Time</div>
+                            </div>
+                            <div class="metric-card">
+                                <div class="metric-value">124</div>
+                                <div class="metric-label">Total Executions</div>
+                            </div>
+                            <div class="metric-card">
+                                <div class="metric-value">18</div>
+                                <div class="metric-label">Blocked Threats</div>
+                            </div>
+                            <div class="metric-card">
+                                <div class="metric-value">92%</div>
+                                <div class="metric-label">Automation Rate</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</body>
+</html>

@@ -1,0 +1,1706 @@
+{
+  "routes": [
+    {
+      "label": "Mission Control",
+      "page": "Mission Control",
+      "expected": "Navigate to module and render without forbidden error text",
+      "result": "pass",
+      "url": "https://127.0.0.1/mission",
+      "forbiddenHits": []
+    },
+    {
+      "label": "Command Dashboard",
+      "page": "Command Dashboard",
+      "expected": "Navigate to module and render without forbidden error text",
+      "result": "pass",
+      "url": "https://127.0.0.1/command",
+      "forbiddenHits": []
+    },
+    {
+      "label": "SOC Performance",
+      "page": "SOC Performance",
+      "expected": "Navigate to module and render without forbidden error text",
+      "result": "pass",
+      "url": "https://127.0.0.1/performance",
+      "forbiddenHits": []
+    },
+    {
+      "label": "Digital Twin",
+      "page": "Digital Twin",
+      "expected": "Navigate to module and render without forbidden error text",
+      "result": "pass",
+      "url": "https://127.0.0.1/twin",
+      "forbiddenHits": []
+    },
+    {
+      "label": "Global Attack Map",
+      "page": "Global Attack Map",
+      "expected": "Navigate to module and render without forbidden error text",
+      "result": "pass",
+      "url": "https://127.0.0.1/map",
+      "forbiddenHits": []
+    },
+    {
+      "label": "Alerts",
+      "page": "Alerts",
+      "expected": "Navigate to module and render without forbidden error text",
+      "result": "pass",
+      "url": "https://127.0.0.1/alerts",
+      "forbiddenHits": []
+    },
+    {
+      "label": "Alert Lifecycle",
+      "page": "Alert Lifecycle",
+      "expected": "Navigate to module and render without forbidden error text",
+      "result": "pass",
+      "url": "https://127.0.0.1/alerts/lifecycle",
+      "forbiddenHits": []
+    },
+    {
+      "label": "Incidents",
+      "page": "Incidents",
+      "expected": "Navigate to module and render without forbidden error text",
+      "result": "pass",
+      "url": "https://127.0.0.1/incidents",
+      "forbiddenHits": []
+    },
+    {
+      "label": "Investigation",
+      "page": "Investigation",
+      "expected": "Navigate to module and render without forbidden error text",
+      "result": "pass",
+      "url": "https://127.0.0.1/investigation",
+      "forbiddenHits": []
+    },
+    {
+      "label": "Log Sources",
+      "page": "Log Sources",
+      "expected": "Navigate to module and render without forbidden error text",
+      "result": "pass",
+      "url": "https://127.0.0.1/log-sources",
+      "forbiddenHits": []
+    },
+    {
+      "label": "Integrations",
+      "page": "Integrations",
+      "expected": "Navigate to module and render without forbidden error text",
+      "result": "pass",
+      "url": "https://127.0.0.1/integrations",
+      "forbiddenHits": []
+    },
+    {
+      "label": "Parser Quality",
+      "page": "Parser Quality",
+      "expected": "Navigate to module and render without forbidden error text",
+      "result": "pass",
+      "url": "https://127.0.0.1/parser-quality",
+      "forbiddenHits": []
+    },
+    {
+      "label": "Data Quality",
+      "page": "Data Quality",
+      "expected": "Navigate to module and render without forbidden error text",
+      "result": "pass",
+      "url": "https://127.0.0.1/data-quality",
+      "forbiddenHits": []
+    },
+    {
+      "label": "Network Topology",
+      "page": "Network Topology",
+      "expected": "Navigate to module and render without forbidden error text",
+      "result": "pass",
+      "url": "https://127.0.0.1/topology",
+      "forbiddenHits": []
+    },
+    {
+      "label": "Geographic Map",
+      "page": "Geographic Map",
+      "expected": "Navigate to module and render without forbidden error text",
+      "result": "pass",
+      "url": "https://127.0.0.1/map/geographic",
+      "forbiddenHits": []
+    },
+    {
+      "label": "Threat Heat Map",
+      "page": "Threat Heat Map",
+      "expected": "Navigate to module and render without forbidden error text",
+      "result": "pass",
+      "url": "https://127.0.0.1/map/heat",
+      "forbiddenHits": []
+    },
+    {
+      "label": "Detection QA",
+      "page": "Detection QA",
+      "expected": "Navigate to module and render without forbidden error text",
+      "result": "pass",
+      "url": "https://127.0.0.1/detection-qa",
+      "forbiddenHits": []
+    },
+    {
+      "label": "MITRE Coverage",
+      "page": "MITRE Coverage",
+      "expected": "Navigate to module and render without forbidden error text",
+      "result": "pass",
+      "url": "https://127.0.0.1/mitre",
+      "forbiddenHits": []
+    },
+    {
+      "label": "Threat Hunting",
+      "page": "Threat Hunting",
+      "expected": "Navigate to module and render without forbidden error text",
+      "result": "pass",
+      "url": "https://127.0.0.1/hunting",
+      "forbiddenHits": []
+    },
+    {
+      "label": "Attack Patterns",
+      "page": "Attack Patterns",
+      "expected": "Navigate to module and render without forbidden error text",
+      "result": "pass",
+      "url": "https://127.0.0.1/attack-patterns",
+      "forbiddenHits": []
+    },
+    {
+      "label": "Anomaly Analytics",
+      "page": "Anomaly Analytics",
+      "expected": "Navigate to module and render without forbidden error text",
+      "result": "pass",
+      "url": "https://127.0.0.1/anomalies",
+      "forbiddenHits": []
+    },
+    {
+      "label": "Wazuh Endpoint",
+      "page": "Wazuh Endpoint",
+      "expected": "Navigate to module and render without forbidden error text",
+      "result": "pass",
+      "url": "https://127.0.0.1/wazuh",
+      "forbiddenHits": []
+    },
+    {
+      "label": "Identity / AD",
+      "page": "Identity / AD",
+      "expected": "Navigate to module and render without forbidden error text",
+      "result": "pass",
+      "url": "https://127.0.0.1/identity",
+      "forbiddenHits": []
+    },
+    {
+      "label": "Asset Management",
+      "page": "Asset Management",
+      "expected": "Navigate to module and render without forbidden error text",
+      "result": "pass",
+      "url": "https://127.0.0.1/assets",
+      "forbiddenHits": []
+    },
+    {
+      "label": "User Risk Profile",
+      "page": "User Risk Profile",
+      "expected": "Navigate to module and render without forbidden error text",
+      "result": "pass",
+      "url": "https://127.0.0.1/user-risk",
+      "forbiddenHits": []
+    },
+    {
+      "label": "SOAR",
+      "page": "SOAR",
+      "expected": "Navigate to module and render without forbidden error text",
+      "result": "pass",
+      "url": "https://127.0.0.1/soar",
+      "forbiddenHits": []
+    },
+    {
+      "label": "Playbooks",
+      "page": "Playbooks",
+      "expected": "Navigate to module and render without forbidden error text",
+      "result": "pass",
+      "url": "https://127.0.0.1/playbooks",
+      "forbiddenHits": []
+    },
+    {
+      "label": "Response Queue",
+      "page": "Response Queue",
+      "expected": "Navigate to module and render without forbidden error text",
+      "result": "pass",
+      "url": "https://127.0.0.1/response",
+      "forbiddenHits": []
+    },
+    {
+      "label": "Containment",
+      "page": "Containment",
+      "expected": "Navigate to module and render without forbidden error text",
+      "result": "pass",
+      "url": "https://127.0.0.1/containment",
+      "forbiddenHits": []
+    },
+    {
+      "label": "Vulnerability",
+      "page": "Vulnerability",
+      "expected": "Navigate to module and render without forbidden error text",
+      "result": "pass",
+      "url": "https://127.0.0.1/vulnerability",
+      "forbiddenHits": []
+    },
+    {
+      "label": "Security Posture",
+      "page": "Security Posture",
+      "expected": "Navigate to module and render without forbidden error text",
+      "result": "pass",
+      "url": "https://127.0.0.1/posture",
+      "forbiddenHits": []
+    },
+    {
+      "label": "Threat Intel",
+      "page": "Threat Intel",
+      "expected": "Navigate to module and render without forbidden error text",
+      "result": "pass",
+      "url": "https://127.0.0.1/intel",
+      "forbiddenHits": []
+    },
+    {
+      "label": "Compliance",
+      "page": "Compliance",
+      "expected": "Navigate to module and render without forbidden error text",
+      "result": "pass",
+      "url": "https://127.0.0.1/compliance",
+      "forbiddenHits": []
+    },
+    {
+      "label": "Audit Evidence",
+      "page": "Audit Evidence",
+      "expected": "Navigate to module and render without forbidden error text",
+      "result": "pass",
+      "url": "https://127.0.0.1/evidence",
+      "forbiddenHits": []
+    },
+    {
+      "label": "Executive Pack",
+      "page": "Executive Pack",
+      "expected": "Navigate to module and render without forbidden error text",
+      "result": "pass",
+      "url": "https://127.0.0.1/executive",
+      "forbiddenHits": []
+    },
+    {
+      "label": "Signoffs",
+      "page": "Signoffs",
+      "expected": "Navigate to module and render without forbidden error text",
+      "result": "pass",
+      "url": "https://127.0.0.1/signoffs",
+      "forbiddenHits": []
+    },
+    {
+      "label": "Backup / DR",
+      "page": "Backup / DR",
+      "expected": "Navigate to module and render without forbidden error text",
+      "result": "pass",
+      "url": "https://127.0.0.1/dr",
+      "forbiddenHits": []
+    },
+    {
+      "label": "Performance",
+      "page": "Performance",
+      "expected": "Navigate to module and render without forbidden error text",
+      "result": "pass",
+      "url": "https://127.0.0.1/performance",
+      "forbiddenHits": []
+    },
+    {
+      "label": "Reports",
+      "page": "Reports",
+      "expected": "Navigate to module and render without forbidden error text",
+      "result": "pass",
+      "url": "https://127.0.0.1/reports",
+      "forbiddenHits": []
+    },
+    {
+      "label": "Users / RBAC",
+      "page": "Users / RBAC",
+      "expected": "Navigate to module and render without forbidden error text",
+      "result": "pass",
+      "url": "https://127.0.0.1/users",
+      "forbiddenHits": []
+    },
+    {
+      "label": "Settings",
+      "page": "Settings",
+      "expected": "Navigate to module and render without forbidden error text",
+      "result": "pass",
+      "url": "https://127.0.0.1/settings",
+      "forbiddenHits": []
+    }
+  ],
+  "buttons": [
+    {
+      "page": "Mission Control",
+      "label": "Open Control Plane",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Mission Control",
+      "label": "Active Threats503Pivot",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Mission Control",
+      "label": "Critical / High Alerts0Pivot",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Mission Control",
+      "label": "Open Incidents14702Pivot",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Mission Control",
+      "label": "Sources18Pivot",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Mission Control",
+      "label": "Data QualityN/APivot",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Mission Control",
+      "label": "Detection QAN/APivot",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Mission Control",
+      "label": "Wazuh / Source Warnings5Pivot",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Mission Control",
+      "label": "ComplianceN/APivot",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Mission Control",
+      "label": "Open incidents require case follow-up14702 items need analyst attention.14702",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Mission Control",
+      "label": "Disconnected or stale sources require review5 items need analyst attention.5",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Mission Control",
+      "label": "Wazuh Managerwazuh · last update 6/20/2026, 3:58:05 PMerror",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Command Dashboard",
+      "label": "Refresh live data",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "SOC Performance",
+      "label": "Alerts 24h501",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "SOC Performance",
+      "label": "Critical Alerts0",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "SOC Performance",
+      "label": "High Alerts2",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "SOC Performance",
+      "label": "Open Incidents14702",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "SOC Performance",
+      "label": "MTTD0Requires workflow timestamps from real alert detection records.",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "SOC Performance",
+      "label": "MTTA5.01Requires analyst acknowledgement timestamps.",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "SOC Performance",
+      "label": "MTTRAwaiting live dataRequires linked incident closure timestamps.",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "SOC Performance",
+      "label": "SLA %Awaiting live dataRequires complete MTTD, MTTA, and MTTR workflow evidence.",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "SOC Performance",
+      "label": "Wazuh Agents1",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "SOC Performance",
+      "label": "Active Agents1",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "SOC Performance",
+      "label": "SCA Failures0",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "SOC Performance",
+      "label": "Vulnerabilities0",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Digital Twin",
+      "label": "Refresh",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Digital Twin",
+      "label": "Register / Refresh Integrations",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Alerts",
+      "label": "wazuh",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Alerts",
+      "label": "/login?id=1 union select password",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Alerts",
+      "label": "Start Investigation",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "visible",
+      "result": "skipped_state_changing"
+    },
+    {
+      "page": "Alerts",
+      "label": "Create / Link Incident",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "visible",
+      "result": "skipped_state_changing"
+    },
+    {
+      "page": "Alert Lifecycle",
+      "label": "Sangfor security/platform event detectedmedium · wazuhNo linked case",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Alert Lifecycle",
+      "label": "Sangfor security/platform event detectedmedium · wazuhNo linked case",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Alert Lifecycle",
+      "label": "Sangfor security/platform event detectedmedium · wazuhNo linked case",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Alert Lifecycle",
+      "label": "Sangfor security/platform event detectedmedium · wazuhNo linked case",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Alert Lifecycle",
+      "label": "Sangfor security/platform event detectedmedium · wazuhNo linked case",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Alert Lifecycle",
+      "label": "Sangfor security/platform event detectedmedium · wazuhNo linked case",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Alert Lifecycle",
+      "label": "Sangfor security/platform event detectedmedium · wazuhNo linked case",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Alert Lifecycle",
+      "label": "Sangfor security/platform event detectedmedium · wazuhNo linked case",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Alert Lifecycle",
+      "label": "Sangfor security/platform event detectedmedium · wazuhNo linked case",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Alert Lifecycle",
+      "label": "Sangfor security/platform event detectedmedium · wazuhNo linked case",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Alert Lifecycle",
+      "label": "Sangfor security/platform event detectedmedium · wazuhNo linked case",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Alert Lifecycle",
+      "label": "Sangfor security/platform event detectedmedium · wazuhNo linked case",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Incidents",
+      "label": "Create Incident",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "visible",
+      "result": "skipped_state_changing"
+    },
+    {
+      "page": "Incidents",
+      "label": "Total incidents0Open",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Incidents",
+      "label": "Open0Open",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Incidents",
+      "label": "Investigating0Open",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Incidents",
+      "label": "Resolved0Open",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Incidents",
+      "label": "Open alerts",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Incidents",
+      "label": "AlertsOpen module",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Incidents",
+      "label": "ForensicsOpen module",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Incidents",
+      "label": "ReportsOpen module",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Incidents",
+      "label": "IntegrationsOpen module",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Log Sources",
+      "label": "total23",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Log Sources",
+      "label": "connected18",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Log Sources",
+      "label": "disconnected5",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Log Sources",
+      "label": "sourceRegister17",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Log Sources",
+      "label": "oemSupported9",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Integrations",
+      "label": "Endpoint / Cloudhealthy17 source rows in ingestion register",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Integrations",
+      "label": "Wazuh Managererrorsiem • wazuh",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Integrations",
+      "label": "TheHivehealthyresponse • thehive_project",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Integrations",
+      "label": "Cortexhealthyresponse • thehive_project",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Integrations",
+      "label": "MISPhealthythreat-intel • misp",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Integrations",
+      "label": "Feedback LooppartialFeedback remains read-only until explicit response workflows are enabled.",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Integrations",
+      "label": "Wazuh Managersiem • wazuherror",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Integrations",
+      "label": "TheHiveresponse • thehive_projecthealthy",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Integrations",
+      "label": "Cortexresponse • thehive_projecthealthy",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Integrations",
+      "label": "MISPthreat-intel • misphealthy",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Integrations",
+      "label": "Grafana/grafananot_configured",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Integrations",
+      "label": "PostgreSQLBacked by backend database configuration.configured",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Parser Quality",
+      "label": "Open Data Quality",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Parser Quality",
+      "label": "Quality Score0.00Latest parser quality score",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Parser Quality",
+      "label": "Events 24h0Raw events seen in the last 24h",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Parser Quality",
+      "label": "Parsed 24h0Successfully parsed events",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Parser Quality",
+      "label": "Regression Failures0Latest regression result",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Data Quality",
+      "label": "Open Parser Quality",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Data Quality",
+      "label": "Quality Score0.00Latest data quality score",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Data Quality",
+      "label": "Parsed Events0Events with successful parsing",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Data Quality",
+      "label": "Enriched Events0Events enriched with downstream context",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Data Quality",
+      "label": "Parser Warnings0Latest regression warning count",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Network Topology",
+      "label": "totalNodes27",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Geographic Map",
+      "label": "geoConfiguredfalse",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Geographic Map",
+      "label": "events24h503",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Geographic Map",
+      "label": "uniqueSourceIps0",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Geographic Map",
+      "label": "uniqueDestinationIps0",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Threat Heat Map",
+      "label": "range24h",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Threat Heat Map",
+      "label": "events24h503",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Detection QA",
+      "label": "enabled_test_cases5",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Detection QA",
+      "label": "latest_total_tests5",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Detection QA",
+      "label": "latest_passed_tests3",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Detection QA",
+      "label": "latest_failed_tests1",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Detection QA",
+      "label": "latest_warning_tests1",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Detection QA",
+      "label": "mitre_coverage_items0",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "MITRE Coverage",
+      "label": "enabled_test_cases5",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "MITRE Coverage",
+      "label": "latest_total_tests5",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "MITRE Coverage",
+      "label": "latest_passed_tests3",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "MITRE Coverage",
+      "label": "latest_failed_tests1",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "MITRE Coverage",
+      "label": "latest_warning_tests1",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "MITRE Coverage",
+      "label": "mitre_coverage_items0",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Threat Hunting",
+      "label": "New Hunt",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Threat Hunting",
+      "label": "Active Hunts0Open",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Threat Hunting",
+      "label": "Total Queries0Open",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Threat Hunting",
+      "label": "Findings0Open",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Threat Hunting",
+      "label": "Executions0Open",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Threat Hunting",
+      "label": "Open threat intel",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Threat Hunting",
+      "label": "Create huntOpen module",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "visible",
+      "result": "skipped_state_changing"
+    },
+    {
+      "page": "Threat Hunting",
+      "label": "Open reportsOpen module",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Threat Hunting",
+      "label": "Open settingsOpen module",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Attack Patterns",
+      "label": "enabled_test_cases5",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Attack Patterns",
+      "label": "latest_total_tests5",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Attack Patterns",
+      "label": "latest_passed_tests3",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Attack Patterns",
+      "label": "latest_failed_tests1",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Attack Patterns",
+      "label": "latest_warning_tests1",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Attack Patterns",
+      "label": "mitre_coverage_items0",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Anomaly Analytics",
+      "label": "StatusAwaiting live KPI dataEndpoint returned no KPI fields. Check the source provenance panel and /api/soc/performance.",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Identity / AD",
+      "label": "StatusAwaiting live KPI dataEndpoint returned no KPI fields. Check the source provenance panel and /api/soc/performance.",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Asset Management",
+      "label": "All",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Asset Management",
+      "label": "Win",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Asset Management",
+      "label": "Linux",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Asset Management",
+      "label": "Mac",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Asset Management",
+      "label": "Other",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Asset Management",
+      "label": "Clear Filters",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Asset Management",
+      "label": "Deploy Agent",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "visible",
+      "result": "skipped_state_changing"
+    },
+    {
+      "page": "Asset Management",
+      "label": "Refresh",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Asset Management",
+      "label": "Export",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Asset Management",
+      "label": "Open Wazuh Endpoint",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Asset Management",
+      "label": "Open Vulnerability Exposure",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "User Risk Profile",
+      "label": "StatusAwaiting live KPI dataEndpoint returned no KPI fields. Check the source provenance panel and /api/soc/performance.",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "SOAR",
+      "label": "total_recommendations2",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "SOAR",
+      "label": "pending_review2",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "SOAR",
+      "label": "approved_recommendations0",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "visible",
+      "result": "skipped_state_changing"
+    },
+    {
+      "page": "SOAR",
+      "label": "rejected_recommendations0",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "visible",
+      "result": "skipped_state_changing"
+    },
+    {
+      "page": "SOAR",
+      "label": "total_executions0",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "SOAR",
+      "label": "pending_export0",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Playbooks",
+      "label": "StatusAwaiting live KPI dataEndpoint returned no KPI fields. Check the source provenance panel and /api/soc/performance.",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Response Queue",
+      "label": "StatusAwaiting live KPI dataEndpoint returned no KPI fields. Check the source provenance panel and /api/soc/performance.",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Containment",
+      "label": "StatusAwaiting live KPI dataEndpoint returned no KPI fields. Check the source provenance panel and /api/soc/performance.",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Vulnerability",
+      "label": "total117",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Vulnerability",
+      "label": "criticalHigh102",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Vulnerability",
+      "label": "open117",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Security Posture",
+      "label": "total_controls10",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Security Posture",
+      "label": "implemented_controls9",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Security Posture",
+      "label": "partial_controls1",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Security Posture",
+      "label": "open_compliance_gaps4",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Security Posture",
+      "label": "completed_evidence_runs17",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Security Posture",
+      "label": "collected_evidence_items272",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Threat Intel",
+      "label": "StatusAwaiting live KPI dataEndpoint returned no KPI fields. Check the source provenance panel and /api/soc/performance.",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Compliance",
+      "label": "total_controls10",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Compliance",
+      "label": "implemented_controls9",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Compliance",
+      "label": "partial_controls1",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Compliance",
+      "label": "open_compliance_gaps4",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Compliance",
+      "label": "completed_evidence_runs17",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Compliance",
+      "label": "collected_evidence_items272",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Audit Evidence",
+      "label": "StatusAwaiting live KPI dataEndpoint returned no KPI fields. Check the source provenance panel and /api/soc/performance.",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Executive Pack",
+      "label": "readinessStatefresh",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Executive Pack",
+      "label": "generatedAt2026-06-20T18:42:13.540Z",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Signoffs",
+      "label": "StatusAwaiting live KPI dataEndpoint returned no KPI fields. Check the source provenance panel and /api/soc/performance.",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Backup / DR",
+      "label": "total_drills5",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Backup / DR",
+      "label": "passed_drills5",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Backup / DR",
+      "label": "failed_drills0",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Backup / DR",
+      "label": "backup_availabletrue",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Backup / DR",
+      "label": "backup_verifiedtrue",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Backup / DR",
+      "label": "restore_testedtrue",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Performance",
+      "label": "Alerts 24h501",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Performance",
+      "label": "Critical Alerts0",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Performance",
+      "label": "High Alerts2",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Performance",
+      "label": "Open Incidents14702",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Performance",
+      "label": "MTTD0Requires workflow timestamps from real alert detection records.",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Performance",
+      "label": "MTTA5.01Requires analyst acknowledgement timestamps.",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Performance",
+      "label": "MTTRAwaiting live dataRequires linked incident closure timestamps.",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Performance",
+      "label": "SLA %Awaiting live dataRequires complete MTTD, MTTA, and MTTR workflow evidence.",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Performance",
+      "label": "Wazuh Agents1",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Performance",
+      "label": "Active Agents1",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Performance",
+      "label": "SCA Failures0",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Performance",
+      "label": "Vulnerabilities0",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Reports",
+      "label": "Last 30 Days",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Reports",
+      "label": "Export PDF",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Reports",
+      "label": "Open map",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Reports",
+      "label": "GlobalFin Corp92/100",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Reports",
+      "label": "AeroDynamics LLC78/100",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Reports",
+      "label": "MediHealth Systems71/100",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Reports",
+      "label": "TechStart Inc45/100",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Reports",
+      "label": "LogisticsHub38/100",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Users / RBAC",
+      "label": "StatusAwaiting live KPI dataEndpoint returned no KPI fields. Check the source provenance panel and /api/soc/performance.",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Settings",
+      "label": "UI Modeproduction",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Settings",
+      "label": "Grafana URL/grafana",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Settings",
+      "label": "Frontend1.0.0",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Settings",
+      "label": "Backendunknown",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Settings",
+      "label": "Cyber Stealth",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Settings",
+      "label": "High Contrast",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Settings",
+      "label": "Solarized Dark",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Settings",
+      "label": "Corporate Blue",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Settings",
+      "label": "Matrix Green",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Settings",
+      "label": "Crimson Alert",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Settings",
+      "label": "Open reports and evidence",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    },
+    {
+      "page": "Settings",
+      "label": "Change Password",
+      "expected": "Visible button is either clickable or disabled with UI state",
+      "actual": "Inventoried only during route sweep; workflow APIs are covered by API audit.",
+      "result": "visible_not_clicked"
+    }
+  ]
+}

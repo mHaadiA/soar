@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SOC Performance Metrics - SIEM & SOAR Platform</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body { 
+            background-color: #111827; 
+            color: white;
+        }
+        
+        .card { 
+            border-radius: 8px; 
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .metric-card {
+            transition: transform 0.2s;
+        }
+        
+        .metric-card:hover {
+            transform: translateY(-2px);
+        }
+        
+        .live-indicator {
+            animation: blink 1s infinite;
+        }
+        
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0.3; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container mx-auto px-4 py-6">
+        <!-- Header -->
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6">
+            <div>
+                <h1 class="text-3xl font-bold">SOC Performance Metrics</h1>
+                <p class="text-gray-400 mt-1">Real-time security operations center performance dashboard</p>
+                <div class="flex items-center mt-2">
+                    <div class="w-2 h-2 bg-green-500 rounded-full live-indicator mr-1"></div>
+                    <span class="text-xs text-green-400">LIVE DATA</span>
+                </div>
+            </div>
+            <div class="flex items-center space-x-4 mt-3 md:mt-0">
+                <select id="timeRange" class="bg-gray-800 border border-gray-700 text-sm rounded px-3 py-2">
+                    <option value="1h">Last Hour</option>
+                    <option value="24h" selected>Last 24 Hours</option>
+                    <option value="7d">Last 7 Days</option>
+                    <option value="30d">Last 30 Days</option>
+                </select>
+                <button id="refreshBtn" class="bg-blue-600 hover:bg-blue-700 px-3 py-2 rounded text-sm flex items-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                    </svg>
+                    Refresh
+                </button>
+            </div>
+        </div>
+        
+        <!-- Key Performance Indicators -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+            <div class="metric-card card bg-gradient-to-br from-blue-900 to-blue-800 p-4">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <div class="text-gray-300 text-sm">Mean Time to Detect (MTTD)</div>
+                        <div id="mttd" class="text-2xl font-bold mt-1">12.3 min</div>
+                        <div class="text-xs text-blue-300 mt-1">Target: < 15 min</div>
+                    </div>
+                    <div class="p-2 bg-blue-700 bg-opacity-50 text-blue-300 rounded">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="metric-card card bg-gradient-to-br from-green-900 to-green-800 p-4">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <div class="text-gray-300 text-sm">Mean Time to Respond (MTTR)</div>
+                        <div id="mttr" class="text-2xl font-bold mt-1">28.7 min</div>
+                        <div class="text-xs text-green-300 mt-1">Target: < 30 min</div>
+                    </div>
+                    <div class="p-2 bg-green-700 bg-opacity-50 text-green-300 rounded">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                        </svg>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="metric-card card bg-gradient-to-br from-purple-900 to-purple-800 p-4">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <div class="text-gray-300 text-sm">Alert Accuracy</div>
+                        <div id="alertAccuracy" class="text-2xl font-bold mt-1">91.2%</div>
+                        <div class="text-xs text-purple-300 mt-1">Target: > 85%</div>
+                    </div>
+                    <div class="p-2 bg-purple-700 bg-opacity-50 text-purple-300 rounded">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="metric-card card bg-gradient-to-br from-orange-900 to-orange-800 p-4">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <div class="text-gray-300 text-sm">Incident Resolution Rate</div>
+                        <div id="resolutionRate" class="text-2xl font-bold mt-1">96.8%</div>
+                        <div class="text-xs text-orange-300 mt-1">Target: > 95%</div>
+                    </div>
+                    <div class="p-2 bg-orange-700 bg-opacity-50 text-orange-300 rounded">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Performance Charts -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+            <!-- Alert Volume Trend -->
+            <div class="card bg-gray-800 p-4">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-xl font-semibold">Alert Volume Trend</h2>
+                    <div class="flex items-center">
+                        <div class="w-2 h-2 bg-blue-500 rounded-full live-indicator mr-1"></div>
+                        <span class="text-xs text-blue-400">LIVE</span>
+                    </div>
+                </div>
+                <div class="bg-gray-900 rounded p-4 h-64">
+                    <canvas id="alertVolumeChart"></canvas>
+                </div>
+            </div>
+            
+            <!-- Response Time Distribution -->
+            <div class="card bg-gray-800 p-4">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-xl font-semibold">Response Time Distribution</h2>
+                    <div class="flex items-center">
+                        <div class="w-2 h-2 bg-green-500 rounded-full live-indicator mr-1"></div>
+                        <span class="text-xs text-green-400">LIVE</span>
+                    </div>
+                </div>
+                <div class="bg-gray-900 rounded p-4 h-64">
+                    <canvas id="responseTimeChart"></canvas>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Analyst Performance & SOAR Automation -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+            <!-- Analyst Performance -->
+            <div class="card bg-gray-800 p-4">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-xl font-semibold">Analyst Performance</h2>
+                    <div class="flex items-center">
+                        <div class="w-2 h-2 bg-purple-500 rounded-full live-indicator mr-1"></div>
+                        <span class="text-xs text-purple-400">LIVE</span>
+                    </div>
+                </div>
+                <div id="analystPerformance" class="space-y-4">
+                    <div class="bg-gray-900 bg-opacity-50 p-3 rounded-lg">
+                        <div class="flex justify-between items-center">
+                            <div>
+                                <div class="font-medium">Sarah Chen</div>
+                                <div class="text-sm text-gray-400">Alerts Handled: 45</div>
+                            </div>
+                            <div class="text-right text-sm">
+                                <div>Avg Time: 12.3 min</div>
+                                <div class="text-green-400">Accuracy: 94.2%</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-gray-900 bg-opacity-50 p-3 rounded-lg">
+                        <div class="flex justify-between items-center">
+                            <div>
+                                <div class="font-medium">Mike Rodriguez</div>
+                                <div class="text-sm text-gray-400">Alerts Handled: 38</div>
+                            </div>
+                            <div class="text-right text-sm">
+                                <div>Avg Time: 15.7 min</div>
+                                <div class="text-green-400">Accuracy: 91.8%</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-gray-900 bg-opacity-50 p-3 rounded-lg">
+                        <div class="flex justify-between items-center">
+                            <div>
+                                <div class="font-medium">Alex Johnson</div>
+                                <div class="text-sm text-gray-400">Alerts Handled: 52</div>
+                            </div>
+                            <div class="text-right text-sm">
+                                <div>Avg Time: 10.9 min</div>
+                                <div class="text-green-400">Accuracy: 96.1%</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- SOAR Automation Metrics -->
+            <div class="card bg-gray-800 p-4">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-xl font-semibold">SOAR Automation Metrics</h2>
+                    <div class="flex items-center">
+                        <div class="w-2 h-2 bg-yellow-500 rounded-full live-indicator mr-1"></div>
+                        <span class="text-xs text-yellow-400">LIVE</span>
+                    </div>
+                </div>
+                <div id="soarMetrics" class="space-y-4">
+                    <div class="bg-gray-900 bg-opacity-50 p-3 rounded-lg">
+                        <div class="flex justify-between items-center">
+                            <div>
+                                <div class="text-sm text-gray-400">Total Executions</div>
+                                <div class="text-xl font-bold">127</div>
+                            </div>
+                            <div class="text-right">
+                                <div class="text-sm text-gray-400">Success Rate</div>
+                                <div class="text-xl font-bold text-green-400">94.5%</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-gray-900 bg-opacity-50 p-3 rounded-lg">
+                        <div class="flex justify-between items-center">
+                            <div>
+                                <div class="text-sm text-gray-400">Avg Actions/Execution</div>
+                                <div class="text-xl font-bold">3.2</div>
+                            </div>
+                            <div class="text-right">
+                                <div class="text-sm text-gray-400">Time Saved</div>
+                                <div class="text-xl font-bold text-blue-400">1905 min</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="space-y-2">
+                        <div class="text-sm font-medium">Recent Executions</div>
+                        <div class="bg-gray-700 bg-opacity-50 p-2 rounded text-xs">
+                            <div class="flex justify-between">
+                                <span>Malware Response</span>
+                                <span class="text-green-400">COMPLETED</span>
+                            </div>
+                            <div class="text-gray-400 mt-1">Actions: 4/4</div>
+                        </div>
+                        <div class="bg-gray-700 bg-opacity-50 p-2 rounded text-xs">
+                            <div class="flex justify-between">
+                                <span>Phishing Investigation</span>
+                                <span class="text-yellow-400">RUNNING</span>
+                            </div>
+                            <div class="text-gray-400 mt-1">Actions: 2/3</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Threat Intelligence & Compliance -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Threat Intelligence Feed -->
+            <div class="card bg-gray-800 p-4">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-xl font-semibold">Threat Intelligence Feed</h2>
+                    <div class="flex items-center">
+                        <div class="w-2 h-2 bg-red-500 rounded-full live-indicator mr-1"></div>
+                        <span class="text-xs text-red-400">LIVE</span>
+                    </div>
+                </div>
+                <div id="threatIntelFeed" class="space-y-3 max-h-80 overflow-y-auto">
+                    <div class="bg-gray-900 bg-opacity-50 p-3 rounded-lg border-l-4 border-orange-500">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <div class="font-medium">IOC</div>
+                                <div class="text-sm text-gray-300 mt-1">Malicious domain: evil-command.malware[.]xyz</div>
+                            </div>
+                            <div class="text-xs px-2 py-1 rounded-full bg-orange-900 text-orange-200">HIGH</div>
+                        </div>
+                    </div>
+                    <div class="bg-gray-900 bg-opacity-50 p-3 rounded-lg border-l-4 border-red-500">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <div class="font-medium">CVE</div>
+                                <div class="text-sm text-gray-300 mt-1">CVE-2024-12345: RCE in popular web framework</div>
+                            </div>
+                            <div class="text-xs px-2 py-1 rounded-full bg-red-900 text-red-200">CRITICAL</div>
+                        </div>
+                    </div>
+                    <div class="bg-gray-900 bg-opacity-50 p-3 rounded-lg border-l-4 border-yellow-500">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <div class="font-medium">Campaign</div>
+                                <div class="text-sm text-gray-300 mt-1">Phishing campaign targeting financial sector</div>
+                            </div>
+                            <div class="text-xs px-2 py-1 rounded-full bg-yellow-900 text-yellow-200">MEDIUM</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Compliance Status -->
+            <div class="card bg-gray-800 p-4">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-xl font-semibold">Compliance Status</h2>
+                    <div class="flex items-center">
+                        <div class="w-2 h-2 bg-green-500 rounded-full live-indicator mr-1"></div>
+                        <span class="text-xs text-green-400">LIVE</span>
+                    </div>
+                </div>
+                <div id="complianceStatus" class="space-y-4">
+                    <div class="bg-gray-900 bg-opacity-50 p-3 rounded-lg">
+                        <div class="flex justify-between items-center mb-2">
+                            <div class="font-medium">NIST CSF</div>
+                            <div class="text-sm px-2 py-1 rounded-full bg-green-900 text-green-200">COMPLIANT</div>
+                        </div>
+                        <div class="w-full bg-gray-700 rounded-full h-2">
+                            <div class="bg-green-500 h-2 rounded-full" style="width: 92%"></div>
+                        </div>
+                        <div class="text-sm text-gray-400 mt-1">92% compliant</div>
+                    </div>
+                    <div class="bg-gray-900 bg-opacity-50 p-3 rounded-lg">
+                        <div class="flex justify-between items-center mb-2">
+                            <div class="font-medium">ISO 27001</div>
+                            <div class="text-sm px-2 py-1 rounded-full bg-green-900 text-green-200">COMPLIANT</div>
+                        </div>
+                        <div class="w-full bg-gray-700 rounded-full h-2">
+                            <div class="bg-green-500 h-2 rounded-full" style="width: 89%"></div>
+                        </div>
+                        <div class="text-sm text-gray-400 mt-1">89% compliant</div>
+                    </div>
+                    <div class="bg-gray-900 bg-opacity-50 p-3 rounded-lg">
+                        <div class="flex justify-between items-center mb-2">
+                            <div class="font-medium">PCI DSS</div>
+                            <div class="text-sm px-2 py-1 rounded-full bg-yellow-900 text-yellow-200">NEEDS ATTENTION</div>
+                        </div>
+                        <div class="w-full bg-gray-700 rounded-full h-2">
+                            <div class="bg-yellow-500 h-2 rounded-full" style="width: 78%"></div>
+                        </div>
+                        <div class="text-sm text-gray-400 mt-1">78% compliant</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        let alertVolumeChart, responseTimeChart;
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeDashboard();
+        });
+        
+        function initializeDashboard() {
+            // Initialize charts
+            initializeCharts();
+            
+            // Set up event listeners
+            document.getElementById('refreshBtn').addEventListener('click', forceRefresh);
+            document.getElementById('timeRange').addEventListener('change', handleTimeRangeChange);
+            
+            // Start real-time updates
+            startRealTimeUpdates();
+        }
+        
+        function initializeCharts() {
+            // Alert Volume Chart
+            const alertVolumeCtx = document.getElementById('alertVolumeChart').getContext('2d');
+            alertVolumeChart = new Chart(alertVolumeCtx, {
+                type: 'line',
+                data: {
+                    labels: generateTimeLabels(),
+                    datasets: [{
+                        label: 'Critical Alerts',
+                        data: generateRandomData(24, 0, 15),
+                        borderColor: '#ef4444',
+                        backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                        tension: 0.4
+                    }, {
+                        label: 'High Alerts',
+                        data: generateRandomData(24, 5, 25),
+                        borderColor: '#f97316',
+                        backgroundColor: 'rgba(249, 115, 22, 0.1)',
+                        tension: 0.4
+                    }, {
+                        label: 'Medium Alerts',
+                        data: generateRandomData(24, 10, 40),
+                        borderColor: '#eab308',
+                        backgroundColor: 'rgba(234, 179, 8, 0.1)',
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: 'rgba(75, 85, 99, 0.2)' },
+                            ticks: { color: 'rgba(156, 163, 175, 1)' }
+                        },
+                        x: {
+                            grid: { color: 'rgba(75, 85, 99, 0.2)' },
+                            ticks: { color: 'rgba(156, 163, 175, 1)' }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            labels: { color: 'rgba(156, 163, 175, 1)' }
+                        }
+                    }
+                }
+            });
+            
+            // Response Time Chart
+            const responseTimeCtx = document.getElementById('responseTimeChart').getContext('2d');
+            responseTimeChart = new Chart(responseTimeCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['< 15 min', '15-30 min', '30-60 min', '> 60 min'],
+                    datasets: [{
+                        data: [45, 30, 20, 5],
+                        backgroundColor: [
+                            '#10b981',
+                            '#eab308',
+                            '#f97316',
+                            '#ef4444'
+                        ]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { color: 'rgba(156, 163, 175, 1)' }
+                        }
+                    }
+                }
+            });
+        }
+        
+        function startRealTimeUpdates() {
+            // Update metrics every 30 seconds
+            setInterval(updateMetrics, 30000);
+            
+            // Update charts every 5 minutes
+            setInterval(updateCharts, 300000);
+        }
+        
+        function updateMetrics() {
+            // Simulate real-time metric updates
+            const mttd = 8 + Math.random() * 10; // 8-18 minutes
+            const mttr = 15 + Math.random() * 20; // 15-35 minutes
+            const accuracy = 85 + Math.random() * 12; // 85-97%
+            const resolution = 92 + Math.random() * 6; // 92-98%
+            
+            document.getElementById('mttd').textContent = mttd.toFixed(1) + ' min';
+            document.getElementById('mttr').textContent = mttr.toFixed(1) + ' min';
+            document.getElementById('alertAccuracy').textContent = accuracy.toFixed(1) + '%';
+            document.getElementById('resolutionRate').textContent = resolution.toFixed(1) + '%';
+        }
+        
+        function updateCharts() {
+            // Update alert volume chart with new data
+            const now = new Date();
+            const newLabel = now.toLocaleTimeString();
+            
+            // Add new data point
+            alertVolumeChart.data.labels.push(newLabel);
+            alertVolumeChart.data.datasets[0].data.push(Math.floor(Math.random() * 15));
+            alertVolumeChart.data.datasets[1].data.push(5 + Math.floor(Math.random() * 20));
+            alertVolumeChart.data.datasets[2].data.push(10 + Math.floor(Math.random() * 30));
+            
+            // Keep only last 24 data points
+            if (alertVolumeChart.data.labels.length > 24) {
+                alertVolumeChart.data.labels.shift();
+                alertVolumeChart.data.datasets.forEach(dataset => dataset.data.shift());
+            }
+            
+            alertVolumeChart.update('none');
+        }
+        
+        function generateTimeLabels() {
+            const labels = [];
+            const now = new Date();
+            for (let i = 23; i >= 0; i--) {
+                const time = new Date(now.getTime() - i * 60 * 60 * 1000);
+                labels.push(time.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
+            }
+            return labels;
+        }
+        
+        function generateRandomData(count, min, max) {
+            return Array.from({ length: count }, () => Math.floor(Math.random() * (max - min + 1)) + min);
+        }
+        
+        async function forceRefresh() {
+            const refreshBtn = document.getElementById('refreshBtn');
+            refreshBtn.disabled = true;
+            refreshBtn.innerHTML = '<svg class="animate-spin h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="m4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>Refreshing...';
+            
+            try {
+                // Simulate refresh delay
+                await new Promise(resolve => setTimeout(resolve, 1000));
+                
+                // Update all metrics and charts
+                updateMetrics();
+                updateCharts();
+                
+            } catch (error) {
+                console.error('Refresh error:', error);
+            } finally {
+                refreshBtn.disabled = false;
+                refreshBtn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>Refresh';
+            }
+        }
+        
+        function handleTimeRangeChange() {
+            // Regenerate charts based on selected time range
+            const timeRange = document.getElementById('timeRange').value;
+            
+            let labelCount, dataPoints;
+            switch (timeRange) {
+                case '1h':
+                    labelCount = 12; // 5-minute intervals
+                    dataPoints = 12;
+                    break;
+                case '24h':
+                    labelCount = 24; // hourly
+                    dataPoints = 24;
+                    break;
+                case '7d':
+                    labelCount = 7; // daily
+                    dataPoints = 7;
+                    break;
+                case '30d':
+                    labelCount = 30; // daily
+                    dataPoints = 30;
+                    break;
+                default:
+                    labelCount = 24;
+                    dataPoints = 24;
+            }
+            
+            // Update chart data
+            alertVolumeChart.data.labels = generateTimeLabels(labelCount, timeRange);
+            alertVolumeChart.data.datasets[0].data = generateRandomData(dataPoints, 0, 15);
+            alertVolumeChart.data.datasets[1].data = generateRandomData(dataPoints, 5, 25);
+            alertVolumeChart.data.datasets[2].data = generateRandomData(dataPoints, 10, 40);
+            alertVolumeChart.update();
+        }
+    </script>
+</body>
+</html>

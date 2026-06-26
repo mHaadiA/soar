@@ -1,0 +1,1 @@
+import{j as t}from"./index-BL98hyLq.js";import{S as e}from"./SocWorkspace-C8SX3HxW.js";function n(a){return t.jsx(e,{...a,title:"Performance, Retention, and Capacity",subtitle:"API latency, DB health, capacity forecast, and performance actions.",endpoint:"performance-capacity",grafanaHint:"Day 29 performance capacity"})}export{n as default};

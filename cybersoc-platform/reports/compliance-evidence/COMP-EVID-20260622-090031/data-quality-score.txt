@@ -1,0 +1,5 @@
+ data_quality_score | total_events_24h | parsed_events_24h | enriched_events_24h | avg_parser_quality | open_parser_findings | parser_regression_failed | parser_regression_warnings 
+--------------------+------------------+-------------------+---------------------+--------------------+----------------------+--------------------------+----------------------------
+               0.00 |                0 |                 0 |                   0 |                    |                    2 |                        0 |                          0
+(1 row)
+

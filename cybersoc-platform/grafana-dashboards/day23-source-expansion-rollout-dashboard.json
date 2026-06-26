@@ -1,0 +1,118 @@
+{
+  "uid": "cybersoc-day23-source-expansion-rollout",
+  "title": "CyberSOC Day 23 Source Expansion and Endpoint Rollout",
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "60s",
+  "panels": [
+    {
+      "type": "stat",
+      "title": "Total Waves",
+      "gridPos": {"x": 0, "y": 0, "w": 3, "h": 4},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [{"refId": "A", "format": "table", "rawSql": "select total_waves from vw_day23_rollout_score;"}]
+    },
+    {
+      "type": "stat",
+      "title": "Rollout Items",
+      "gridPos": {"x": 3, "y": 0, "w": 3, "h": 4},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [{"refId": "A", "format": "table", "rawSql": "select total_rollout_items from vw_day23_rollout_score;"}]
+    },
+    {
+      "type": "stat",
+      "title": "Validated Items",
+      "gridPos": {"x": 6, "y": 0, "w": 3, "h": 4},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [{"refId": "A", "format": "table", "rawSql": "select validated_items from vw_day23_rollout_score;"}]
+    },
+    {
+      "type": "stat",
+      "title": "Accepted Items",
+      "gridPos": {"x": 9, "y": 0, "w": 3, "h": 4},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [{"refId": "A", "format": "table", "rawSql": "select accepted_items from vw_day23_rollout_score;"}]
+    },
+    {
+      "type": "stat",
+      "title": "Overdue Items",
+      "gridPos": {"x": 12, "y": 0, "w": 3, "h": 4},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [{"refId": "A", "format": "table", "rawSql": "select overdue_items from vw_day23_rollout_score;"}]
+    },
+    {
+      "type": "stat",
+      "title": "Open Blockers",
+      "gridPos": {"x": 15, "y": 0, "w": 3, "h": 4},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [{"refId": "A", "format": "table", "rawSql": "select open_blockers from vw_day23_rollout_score;"}]
+    },
+    {
+      "type": "stat",
+      "title": "Items with Events 24h",
+      "gridPos": {"x": 18, "y": 0, "w": 3, "h": 4},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [{"refId": "A", "format": "table", "rawSql": "select items_with_events_24h from vw_day23_rollout_score;"}]
+    },
+    {
+      "type": "stat",
+      "title": "Parsed 24h",
+      "gridPos": {"x": 21, "y": 0, "w": 3, "h": 4},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [{"refId": "A", "format": "table", "rawSql": "select items_with_parsed_events_24h from vw_day23_rollout_score;"}]
+    },
+    {
+      "type": "table",
+      "title": "Rollout Wave Status",
+      "gridPos": {"x": 0, "y": 4, "w": 24, "h": 8},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "select id, wave_name, wave_type, owner_team, priority, planned_start, planned_end, wave_status, total_items, validated_items, accepted_items, overdue_items, calculated_status from vw_rollout_wave_status;"
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "title": "Rollout Item Detail",
+      "gridPos": {"x": 0, "y": 12, "w": 24, "h": 10},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "select wave_id, item_name, item_type, source_ip, hostname, owner_team, criticality, onboarding_status, validation_status, acceptance_status, events_24h, parsed_events_24h, last_seen, rollout_status from vw_rollout_item_detail;"
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "title": "Latest Rollout Evidence",
+      "gridPos": {"x": 0, "y": 22, "w": 24, "h": 8},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "select item_id, wave_id, item_name, item_type, source_ip, validation_status, acceptance_status, evidence_file, collected_at from vw_rollout_evidence_latest;"
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "title": "Rollout Blockers",
+      "gridPos": {"x": 0, "y": 30, "w": 24, "h": 8},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "select wave_id, item_name, blocker_title, blocker_area, severity, owner_team, blocker_status, due_date, blocker_timeline_status from vw_rollout_blocker_queue;"
+        }
+      ]
+    }
+  ]
+}

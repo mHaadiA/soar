@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIEM & SOAR Unified Security Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+</head>
+<body class="bg-gray-900 text-white">
+    <header class="bg-gray-800 border-b border-gray-700 py-3">
+        <div class="container mx-auto px-4">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-blue-400 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                    </svg>
+                    <div>
+                        <h1 class="text-2xl font-bold text-blue-400">SIEM & SOAR Unified Dashboard</h1>
+                        <p class="text-xs text-gray-400">Enterprise Security Management Platform</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center space-x-3">
+                    <div class="text-sm">
+                        <span class="text-gray-400">Last updated:</span>
+                        <span id="lastUpdated">Just now</span>
+                    </div>
+                    <button class="bg-blue-600 hover:bg-blue-700 px-3 py-1.5 rounded-md flex items-center text-sm">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                        </svg>
+                        Refresh
+                    </button>
+                    <div class="flex items-center">
+                        <div class="w-2 h-2 bg-green-500 rounded-full mr-1"></div>
+                        <span class="text-xs text-gray-300">Live</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Real-time Threat Intelligence Feed -->
+    <div class="bg-red-900 bg-opacity-40 border-b border-red-800">
+        <div class="container mx-auto px-4 py-1 overflow-hidden whitespace-nowrap">
+            <div class="animate-marquee inline-block">
+                <span class="px-2 font-medium">⚠️ CRITICAL ALERT:</span> 
+                <span class="text-gray-200">Lateral movement campaign detected in financial sector targeting SAP systems.</span>
+                <span class="mx-4">|</span>
+                <span class="px-2 font-medium">🔍 NEW IOC:</span>
+                <span class="text-gray-200">Domain command-cnc.malicious[.]xyz associated with Emotet campaign.</span>
+                <span class="mx-4">|</span>
+                <span class="px-2 font-medium">⚠️ CVE:</span>
+                <span class="text-gray-200">Critical vulnerability CVE-2025-12345 being actively exploited in the wild.</span>
+                <span class="mx-4">|</span>
+                <span class="px-2 font-medium">🛡️ ADVISORY:</span>
+                <span class="text-gray-200">Microsoft released emergency patch for Windows authentication bypass - apply immediately.</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tab Navigation -->
+    <div class="bg-gray-800 border-b border-gray-700">
+        <div class="container mx-auto px-4">
+            <div class="flex overflow-x-auto">
+                <button class="py-3 px-4 text-sm font-medium text-blue-400 border-b-2 border-blue-400">Overview</button>
+                <button class="py-3 px-4 text-sm font-medium text-gray-400 border-b-2 border-transparent">Threat Intelligence</button>
+                <button class="py-3 px-4 text-sm font-medium text-gray-400 border-b-2 border-transparent">Network Security</button>
+                <button class="py-3 px-4 text-sm font-medium text-gray-400 border-b-2 border-transparent">Anomaly Detection</button>
+                <button class="py-3 px-4 text-sm font-medium text-gray-400 border-b-2 border-transparent">SOAR Playbooks</button>
+                <button class="py-3 px-4 text-sm font-medium text-gray-400 border-b-2 border-transparent">Reports</button>
+                <button class="py-3 px-4 text-sm font-medium text-gray-400 border-b-2 border-transparent">Settings</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Dashboard Content -->
+    <main class="container mx-auto px-4 py-5">
+        <!-- Summary Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 mb-5">
+            <!-- Critical Alerts Card -->
+            <div class="bg-gray-800 rounded-lg p-4 shadow">
+                <div class="flex justify-between">
+                    <div>
+                        <h2 class="text-lg font-semibold">Critical Alerts</h2>
+                        <p class="text-4xl font-bold text-red-500 mt-2">7</p>
+                        <p class="text-sm text-gray-400 mt-1">+3 since yesterday</p>
+                    </div>
+                    <div class="p-2 bg-red-900 bg-opacity-30 rounded-lg">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-red-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                        </svg>
+                    </div>
+                </div>
+                <div class="mt-3 h-10">
+                    <canvas id="criticalAlertsChart"></canvas>
+                </div>
+            </div>
+            
+            <!-- Active Cases Card -->
+            <div class="bg-gray-800 rounded-lg p-4 shadow">
+                <div class="flex justify-between">
+                    <div>
+                        <h2 class="text-lg font-semibold">Active Cases</h2>
+                        <p class="text-4xl font-bold text-yellow-500 mt-2">12</p>
+                        <p class="text-sm text-gray-400 mt-1">3 need attention</p>
+                    </div>
+                    <div class="p-2 bg-yellow-900 bg-opacity-30 rounded-lg">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-yellow-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                        </svg>
+                    </div>
+                </div>
+                <div class="mt-3 h-10">
+                    <canvas id="activeCasesChart"></canvas>
+                </div>
+            </div>
+            
+            <!-- System Health Card -->
+            <div class="bg-gray-800 rounded-lg p-4 shadow">
+                <div class="flex justify-between">
+                    <div>
+                        <h2 class="text-lg font-semibold">System Health</h2>
+                        <p class="text-4xl font-bold text-green-500 mt-2">98.2%</p>
+                        <p class="text-sm text-gray-400 mt-1">All systems operational</p>
+                    </div>
+                    <div class="p-2 bg-green-900 bg-opacity-30 rounded-lg">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-green-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                    </div>
+                </div>
+                <div class="mt-3 h-10">
+                    <canvas id="systemHealthChart"></canvas>
+                </div>
+            </div>
+            
+            <!-- Active Threats Card -->
+            <div class="bg-gray-800 rounded-lg p-4 shadow">
+                <div class="flex justify-between">
+                    <div>
+                        <h2 class="text-lg font-semibold">Active Threats</h2>
+                        <p class="text-4xl font-bold text-blue-500 mt-2">5</p>
+                        <p class="text-sm text-gray-400 mt-1">2 critical, 3 medium</p>
+                    </div>
+                    <div class="p-2 bg-blue-900 bg-opacity-30 rounded-lg">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                        </svg>
+                    </div>
+                </div>
+                <div class="mt-3 h-10">
+                    <canvas id="activeThreatsChart"></canvas>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Main Content Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+            <!-- Left Column -->
+            <div class="space-y-5">
+                <!-- Current Threat Campaign -->
+                <div class="bg-gray-800 rounded-lg p-4 shadow">
+                    <div class="flex justify-between items-center mb-3">
+                        <h3 class="text-lg font-semibold">Current Threat Campaign</h3>
+                        <span class="bg-red-900 bg-opacity-60 text-red-300 text-xs px-2 py-1 rounded-full">CRITICAL</span>
+                    </div>
+                    
+                    <div class="bg-red-900 bg-opacity-30 border border-red-800 border-opacity-50 p-3 rounded-lg mb-3">
+                        <div class="font-medium">Lateral Movement Campaign</div>
+                        <div class="text-sm text-gray-300 mt-1">Attacker using compromised credentials to move through the network targeting sensitive databases</div>
+                        <div class="mt-2 flex justify-between text-xs">
+                            <div>Detected: <span class="text-white">10:23 AM</span></div>
+                            <div>Status: <span class="text-red-400 font-medium">Active</span></div>
+                        </div>
+                    </div>
+                    
+                    <div class="space-y-3">
+                        <div class="flex justify-between text-sm">
+                            <span>Type:</span>
+                            <span>APT / Targeted</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span>MITRE Tactics:</span>
+                            <span class="text-blue-400">TA0008, TA0007</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span>Affected Systems:</span>
+                            <span>4 critical servers</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span>Response:</span>
+                            <span class="text-yellow-400">In Progress</span>
+                        </div>
+                    </div>
+                    
+                    <button class="w-full mt-3 bg-blue-600 hover:bg-blue-700 text-white py-2 px-4 rounded text-sm">View Campaign Details</button>
+                </div>
+
+                <!-- Recent Security Events -->
+                <div class="bg-gray-800 rounded-lg p-4 shadow">
+                    <div class="flex justify-between items-center mb-3">
+                        <h3 class="text-lg font-semibold">Recent Security Events</h3>
+                        <a href="#" class="text-blue-400 text-sm hover:text-blue-300">View All</a>
+                    </div>
+                    
+                    <div class="space-y-3 max-h-80 overflow-y-auto">
+                        <div class="bg-gray-900 bg-opacity-50 p-3 rounded-lg">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center">
+                                    <div class="p-1.5 rounded-full bg-red-900 bg-opacity-50 mr-2">
+                                        <div class="w-2 h-2 bg-red-500 rounded-full animate-pulse"></div>
+                                    </div>
+                                    <div class="font-medium">Failed Admin Login Attempts</div>
+                                </div>
+                                <div class="text-xs text-gray-400">13m ago</div>
+                            </div>
+                            <div class="mt-1 ml-5 text-sm text-gray-300">Multiple failed attempts from IP 203.0.113.42</div>
+                        </div>
+                        
+                        <div class="bg-gray-900 bg-opacity-50 p-3 rounded-lg">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center">
+                                    <div class="p-1.5 rounded-full bg-yellow-900 bg-opacity-50 mr-2">
+                                        <div class="w-2 h-2 bg-yellow-500 rounded-full"></div>
+                                    </div>
+                                    <div class="font-medium">Unusual File Access</div>
+                                </div>
+                                <div class="text-xs text-gray-400">42m ago</div>
+                            </div>
+                            <div class="mt-1 ml-5 text-sm text-gray-300">User john.doe accessed financial records outside of normal hours</div>
+                        </div>
+                        
+                        <div class="bg-gray-900 bg-opacity-50 p-3 rounded-lg">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center">
+                                    <div class="p-1.5 rounded-full bg-green-900 bg-opacity-50 mr-2">
+                                        <div class="w-2 h-2 bg-green-500 rounded-full"></div>
+                                    </div>
+                                    <div class="font-medium">Firewall Rule Update</div>
+                                </div>
+                                <div class="text-xs text-gray-400">1h ago</div>
+                            </div>
+                            <div class="mt-1 ml-5 text-sm text-gray-300">Automated response blocked outbound traffic to malicious IP</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Middle & Right Columns (Heat Map, Network Topology, Anomaly Detection) -->
+            <div class="lg:col-span-2 space-y-5">
+                <!-- Threat Heat Map -->
+                <div class="bg-gray-800 rounded-lg p-4 shadow">
+                    <div class="flex justify-between items-center mb-4">
+                        <div>
+                            <h3 class="text-lg font-semibold">Global Threat Heat Map</h3>
+                            <p class="text-xs text-gray-400">Threat intensity across geographic regions</p>
+                        </div>
+                        
+                        <div class="flex items-center space-x-2">
+                            <select class="bg-gray-700 border border-gray-600 text-white text-xs rounded px-2 py-1">
+                                <option>Heat Map</option>
+                                <option>Bubble Chart</option>
+                                <option>3D Surface</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div id="heatMapContainer" class="relative bg-gray-900 rounded-lg p-4 h-72">
+                        <!-- Heat map visualization will be rendered by JavaScript -->
+                    </div>
+                </div>
+                
+                <!-- Network Topology and Anomaly Detection -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <!-- Network Topology -->
+                    <div class="bg-gray-800 rounded-lg p-4 shadow">
+                        <div class="flex justify-between items-center mb-2">
+                            <h3 class="text-base font-semibold">Network Topology</h3>
+                            <a href="#" class="text-blue-400 text-xs hover:underline">View Full Map</a>
+                        </div>
+                        
+                        <div id="networkTopologyContainer" class="relative bg-gray-900 rounded-lg h-60 overflow-hidden">
+                            <!-- Network topology visualization will be rendered by JavaScript -->
+                        </div>
+                        
+                        <div class="mt-2 text-xs text-gray-400 flex justify-between">
+                            <span>3 zones, 142 devices</span>
+                            <span class="text-red-400">5 devices under attack</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Anomaly Detection -->
+                    <div class="bg-gray-800 rounded-lg p-4 shadow">
+                        <div class="flex justify-between items-center mb-2">
+                            <h3 class="text-base font-semibold">Anomaly Detection</h3>
+                            <a href="#" class="text-blue-400 text-xs hover:underline">View All Anomalies</a>
+                        </div>
+                        
+                        <div id="anomalyContainer" class="relative bg-gray-900 rounded-lg h-60 overflow-hidden">
+                            <!-- Anomaly detection visualization will be rendered by JavaScript -->
+                        </div>
+                        
+                        <div class="mt-2 text-xs text-gray-400 flex justify-between">
+                            <span>18 anomalies today</span>
+                            <span class="text-green-400">98.7% detection accuracy</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- SOAR Playbooks -->
+                <div class="bg-gray-800 rounded-lg p-4 shadow">
+                    <div class="flex justify-between items-center mb-3">
+                        <h3 class="text-lg font-semibold">Active SOAR Playbooks</h3>
+                        <a href="#" class="text-blue-400 text-sm hover:text-blue-300">View All</a>
+                    </div>
+                    
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full">
+                            <thead>
+                                <tr class="text-xs text-gray-400 border-b border-gray-700">
+                                    <th class="text-left pb-2">Playbook</th>
+                                    <th class="text-left pb-2">Trigger</th>
+                                    <th class="text-left pb-2">Status</th>
+                                    <th class="text-left pb-2">Progress</th>
+                                </tr>
+                            </thead>
+                            <tbody class="text-sm">
+                                <tr class="border-b border-gray-700">
+                                    <td class="py-2">Lateral Movement Response</td>
+                                    <td>Critical Alert</td>
+                                    <td><span class="text-yellow-400">In Progress</span></td>
+                                    <td>
+                                        <div class="w-full bg-gray-700 rounded-full h-1.5">
+                                            <div class="bg-blue-500 h-1.5 rounded-full" style="width: 60%"></div>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr class="border-b border-gray-700">
+                                    <td class="py-2">Endpoint Quarantine</td>
+                                    <td>Malware Detection</td>
+                                    <td><span class="text-green-400">Completed</span></td>
+                                    <td>
+                                        <div class="w-full bg-gray-700 rounded-full h-1.5">
+                                            <div class="bg-blue-500 h-1.5 rounded-full" style="width: 100%"></div>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="py-2">Threat Hunting</td>
+                                    <td>Manual</td>
+                                    <td><span class="text-purple-400">Scheduled</span></td>
+                                    <td>
+                                        <div class="w-full bg-gray-700 rounded-full h-1.5">
+                                            <div class="bg-blue-500 h-1.5 rounded-full" style="width: 0%"></div>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // This script will handle the real-time data simulation and visualizations
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize charts and visualizations
+            initSummaryCharts();
+            initHeatMap();
+            initNetworkTopology();
+            initAnomalyDetection();
+            
+            // Set up real-time updates
+            setupRealTimeUpdates();
+        });
+        
+        function initSummaryCharts() {
+            // Critical Alerts Chart
+            const criticalAlertsCtx = document.getElementById('criticalAlertsChart').getContext('2d');
+            new Chart(criticalAlertsCtx, {
+                type: 'line',
+                data: {
+                    labels: ['', '', '', '', '', '', '', '', '', '', '', ''],
+                    datasets: [{
+                        data: [3, 2, 4, 3, 5, 4, 7, 6, 5, 6, 7, 7],
+                        borderColor: 'rgba(239, 68, 68, 0.7)',
+                        backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                        borderWidth: 2,
+                        pointRadius: 0,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false }},
+                    scales: {
+                        x: { display: false },
+                        y: { display: false, beginAtZero: true }
+                    }
+                }
+            });
+            
+            // Create similar charts for other summary cards
+        }
+        
+        function initHeatMap() {
+            const container = document.getElementById('heatMapContainer');
+            const width = container.clientWidth;
+            const height = container.clientHeight;
+            
+            // Create SVG container
+            const svg = d3.select('#heatMapContainer')
+                .append('svg')
+                .attr('width', width)
+                .attr('height', height);
+                
+            // Define grid dimensions
+            const gridSize = 20;
+            const xCells = Math.floor(width / gridSize);
+            const yCells = Math.floor(height / gridSize);
+            
+            // Generate random data for the heat map
+            const data = [];
+            for (let i = 0; i < yCells; i++) {
+                for (let j = 0; j < xCells; j++) {
+                    // Generate more intense values in certain regions to simulate hotspots
+                    let value;
+                    if ((i < yCells/3 && j > xCells*2/3) || (i > yCells*2/3 && j < xCells/3)) {
+                        value = 0.7 + Math.random() * 0.3; // High threat areas
+                    } else if ((i > yCells/3 && i < yCells*2/3) && (j > xCells/3 && j < xCells*2/3)) {
+                        value = 0.3 + Math.random() * 0.4; // Medium threat areas
+                    } else {
+                        value = Math.random() * 0.3; // Low threat areas
+                    }
+                    
+                    // Add some random hotspots
+                    if (Math.random() < 0.03) {
+                        value = 0.85 + Math.random() * 0.15;
+                    }
+                    
+                    data.push({
+                        x: j,
+                        y: i,
+                        value: value
+                    });
+                }
+            }
+            
+            // Color scale
+            const colorScale = d3.scaleSequential()
+                .domain([0, 1])
+                .interpolator(d3.interpolateInferno);
+                
+            // Create tooltip
+            const tooltip = d3.select('#heatMapContainer')
+                .append('div')
+                .attr('class', 'absolute bg-gray-900 bg-opacity-95 p-2 rounded text-xs border border-gray-700')
+                .style('opacity', 0)
+                .style('pointer-events', 'none');
+            
+            // Draw heat map cells
+            svg.selectAll('rect')
+                .data(data)
+                .enter()
+                .append('rect')
+                .attr('x', d => d.x * gridSize)
+                .attr('y', d => d.y * gridSize)
+                .attr('width', gridSize)
+                .attr('height', gridSize)
+                .attr('fill', d => colorScale(d.value))
+                .attr('stroke', '#111827')
+                .attr('stroke-width', 1)
+                .style('transition', 'all 0.3s ease')
+                .on('mouseover', function(event, d) {
+                    d3.select(this)
+                        .attr('stroke', '#ffffff')
+                        .attr('stroke-width', 2);
+                    
+                    const threatLevel = d.value < 0.3 ? 'Low' : d.value < 0.7 ? 'Medium' : 'High';
+                    const regionNames = [
+                        'North America', 'Europe', 'Asia Pacific', 'South America', 
+                        'Africa', 'Middle East', 'Australia/NZ'
+                    ];
+                    const randomRegion = regionNames[Math.floor(Math.random() * regionNames.length)];
+                    const incidentCount = Math.floor(d.value * 100) + Math.floor(Math.random() * 20);
+                    
+                    tooltip.transition()
+                        .duration(200)
+                        .style('opacity', .9);
+                    tooltip.html(`
+                        <div class="font-semibold mb-1">Threat Intelligence</div>
+                        <div>Region: ${randomRegion}</div>
+                        <div>Threat Level: <span style="color: ${colorScale(d.value)}">${threatLevel}</span></div>
+                        <div>Incident Count: ${incidentCount}</div>
+                        <div>Attack Types: Brute Force, SQL Injection${d.value > 0.7 ? ', Ransomware' : ''}</div>
+                    `)
+                    .style('left', (event.pageX - container.getBoundingClientRect().left + 10) + 'px')
+                    .style('top', (event.pageY - container.getBoundingClientRect().top - 80) + 'px');
+                })
+                .on('mouseout', function() {
+                    d3.select(this)
+                        .attr('stroke', '#111827')
+                        .attr('stroke-width', 1);
+                    
+                    tooltip.transition()
+                        .duration(500)
+                        .style('opacity', 0);
+                });
+                
+            // Add some pulsing hotspot indicators for critical areas
+            const hotspots = data.filter(d => d.value > 0.9).slice(0, 5);
+            
+            svg.selectAll('circle.hotspot')
+                .data(hotspots)
+                .enter()
+                .append('circle')
+                .attr('class', 'animate-pulse')
+                .attr('cx', d => (d.x * gridSize) + (gridSize / 2))
+                .attr('cy', d => (d.y * gridSize) + (gridSize / 2))
+                .attr('r', 5)
+                .attr('fill', '#ef4444')
+                .attr('filter', 'blur(1px)');
+                
+            // Set up periodic updates for real-time simulation
+            setInterval(() => {
+                // Update about 10% of the cells with new values
+                const updateCount = Math.floor(data.length * 0.1);
+                for (let i = 0; i < updateCount; i++) {
+                    const randomIndex = Math.floor(Math.random() * data.length);
+                    data[randomIndex].value = Math.min(1, Math.max(0, data[randomIndex].value + (Math.random() * 0.4 - 0.2)));
+                }
+                
+                // Update the visualization
+                svg.selectAll('rect')
+                    .data(data)
+                    .transition()
+                    .duration(1000)
+                    .attr('fill', d => colorScale(d.value));
+                
+                // Update hotspots
+                const newHotspots = data.filter(d => d.value > 0.9).slice(0, 5);
+                
+                svg.selectAll('circle.hotspot')
+                    .remove();
+                    
+                svg.selectAll('circle.hotspot')
+                    .data(newHotspots)
+                    .enter()
+                    .append('circle')
+                    .attr('class', 'animate-pulse')
+                    .attr('cx', d => (d.x * gridSize) + (gridSize / 2))
+                    .attr('cy', d => (d.y * gridSize) + (gridSize / 2))
+                    .attr('r', 5)
+                    .attr('fill', '#ef4444')
+                    .attr('filter', 'blur(1px)');
+            }, 10000);
+        }
+        
+        function initNetworkTopology() {
+            const container = document.getElementById('networkTopologyContainer');
+            const width = container.clientWidth;
+            const height = container.clientHeight;
+            
+            // Create SVG for the network topology
+            const svg = d3.select('#networkTopologyContainer')
+                .append('svg')
+                .attr('width', width)
+                .attr('height', height);
+            
+            // Define security zones
+            const zones = [
+                { id: 'dmz', name: 'DMZ Zone', x: 30, y: 20, width: 150, height: height - 40, color: 'rgba(37, 99, 235, 0.1)', stroke: 'rgba(59, 130, 246, 0.3)' },
+                { id: 'internal', name: 'Internal Network', x: 210, y: 20, width: 220, height: height - 40, color: 'rgba(16, 185, 129, 0.1)', stroke: 'rgba(16, 185, 129, 0.3)' },
+                { id: 'secure', name: 'Secured Zone', x: 460, y: 20, width: 150, height: height - 40, color: 'rgba(124, 58, 237, 0.1)', stroke: 'rgba(124, 58, 237, 0.3)' }
+            ];
+            
+            // Define nodes (network devices)
+            const nodes = [
+                // DMZ Zone nodes
+                { id: 'web1', name: 'Web Server', x: 80, y: 60, zone: 'dmz', type: 'server', status: 'critical' },
+                { id: 'api1', name: 'API Gateway', x: 80, y: 120, zone: 'dmz', type: 'server', status: 'normal' },
+                { id: 'lb1', name: 'Load Balancer', x: 80, y: 180, zone: 'dmz', type: 'network', status: 'normal' },
+                
+                // Internal Zone nodes
+                { id: 'auth1', name: 'Auth Server', x: 260, y: 60, zone: 'internal', type: 'server', status: 'critical' },
+                { id: 'ws1', name: 'Workstation', x: 260, y: 120, zone: 'internal', type: 'workstation', status: 'normal' },
+                { id: 'ws2', name: 'Workstation', x: 260, y: 180, zone: 'internal', type: 'workstation', status: 'normal' },
+                { id: 'db1', name: 'DB Server', x: 350, y: 60, zone: 'internal', type: 'server', status: 'critical' },
+                { id: 'router1', name: 'Router', x: 350, y: 120, zone: 'internal', type: 'network', status: 'normal' },
+                
+                // Secure Zone nodes
+                { id: 'hrdb', name: 'HR Database', x: 510, y: 60, zone: 'secure', type: 'server', status: 'critical' },
+                { id: 'findb', name: 'Financial DB', x: 510, y: 120, zone: 'secure', type: 'server', status: 'normal' },
+                { id: 'backup', name: 'Backup Server', x: 510, y: 180, zone: 'secure', type: 'server', status: 'normal' }
+            ];
+            
+            // Define connections
+            const connections = [
+                { source: 'web1', target: 'auth1' },
+                { source: 'api1', target: 'auth1' },
+                { source: 'auth1', target: 'db1' },
+                { source: 'db1', target: 'hrdb' },
+                { source: 'db1', target: 'findb' },
+                { source: 'web1', target: 'lb1' },
+                { source: 'lb1', target: 'ws1' },
+                { source: 'api1', target: 'router1' }
+            ];
+            
+            // Define attack path
+            const attackPaths = [
+                { path: 'M80,60 C150,40 190,40 260,60', class: 'attack-path' },
+                { path: 'M260,60 C290,40 320,40 350,60', class: 'attack-path' },
+                { path: 'M350,60 C400,40 460,40 510,60', class: 'attack-path' }
+            ];
+            
+            // Draw zones
+            svg.selectAll('rect.zone')
+                .data(zones)
+                .enter()
+                .append('rect')
+                .attr('class', 'zone')
+                .attr('x', d => d.x)
+                .attr('y', d => d.y)
+                .attr('width', d => d.width)
+                .attr('height', d => d.height)
+                .attr('rx', 8)
+                .attr('fill', d => d.color)
+                .attr('stroke', d => d.stroke)
+                .attr('stroke-width', 1)
+                .attr('stroke-dasharray', '4');
+                
+            // Add zone labels
+            svg.selectAll('text.zone-label')
+                .data(zones)
+                .enter()
+                .append('text')
+                .attr('class', 'zone-label')
+                .attr('x', d => d.x + 10)
+                .attr('y', d => d.y + 20)
+                .attr('fill', d => d.stroke)
+                .attr('font-size', '12px')
+                .text(d => d.name);
+                
+            // Draw connections
+            connections.forEach(conn => {
+                const source = nodes.find(n => n.id === conn.source);
+                const target = nodes.find(n => n.id === conn.target);
+                
+                svg.append('line')
+                    .attr('x1', source.x)
+                    .attr('y1', source.y)
+                    .attr('x2', target.x)
+                    .attr('y2', target.y)
+                    .attr('stroke', 'rgba(59, 130, 246, 0.6)')
+                    .attr('stroke-width', 1);
+            });
+            
+            // Draw attack paths
+            attackPaths.forEach(path => {
+                svg.append('path')
+                    .attr('d', path.path)
+                    .attr('stroke', '#ef4444')
+                    .attr('stroke-width', 2)
+                    .attr('fill', 'none')
+                    .attr('class', path.class);
+            });
+            
+            // Draw nodes
+            const nodeElements = svg.selectAll('circle.node')
+                .data(nodes)
+                .enter()
+                .append('circle')
+                .attr('class', d => `node ${d.status === 'critical' ? 'animate-pulse' : ''}`)
+                .attr('cx', d => d.x)
+                .attr('cy', d => d.y)
+                .attr('r', 8)
+                .attr('fill', d => {
+                    switch(d.type) {
+                        case 'server': return '#3b82f6';
+                        case 'workstation': return '#10b981';
+                        case 'network': return '#a855f7';
+                        default: return '#6b7280';
+                    }
+                })
+                .attr('stroke', d => d.status === 'critical' ? '#ffffff' : 'none')
+                .attr('stroke-width', 1);
+                
+            // Add node labels
+            svg.selectAll('text.node-label')
+                .data(nodes)
+                .enter()
+                .append('text')
+                .attr('class', 'node-label')
+                .attr('x', d => d.x)
+                .attr('y', d => d.y + 20)
+                .attr('text-anchor', 'middle')
+                .attr('fill', 'white')
+                .attr('font-size', '10px')
+                .text(d => d.name);
+                
+            // Add attack indicators for critical nodes
+            svg.selectAll('circle.attack-indicator')
+                .data(nodes.filter(n => n.status === 'critical'))
+                .enter()
+                .append('circle')
+                .attr('class', 'attack-indicator animate-pulse')
+                .attr('cx', d => d.x)
+                .attr('cy', d => d.y)
+                .attr('r', 12)
+                .attr('fill', 'none')
+                .attr('stroke', '#ef4444')
+                .attr('stroke-width', 1);
+                
+            // Add alert badge
+            svg.append('rect')
+                .attr('x', width - 140)
+                .attr('y', 10)
+                .attr('width', 130)
+                .attr('height', 20)
+                .attr('rx', 4)
+                .attr('fill', 'rgba(30, 41, 59, 0.8)');
+                
+            svg.append('text')
+                .attr('x', width - 135)
+                .attr('y', 24)
+                .attr('fill', 'white')
+                .attr('font-size', '10px')
+                .text('Active Attack: Lateral Movement');
+                
+            // Set up periodic updates for real-time simulation
+            setInterval(() => {
+                // Randomly update node status
+                nodes.forEach(node => {
+                    if (Math.random() < 0.1) {
+                        if (node.status === 'critical') {
+                            node.status = Math.random() < 0.3 ? 'normal' : 'critical';
+                        } else {
+                            node.status = Math.random() < 0.05 ? 'critical' : 'normal';
+                        }
+                    }
+                });
+                
+                // Update nodes visualization
+                svg.selectAll('circle.node')
+                    .data(nodes)
+                    .attr('class', d => `node ${d.status === 'critical' ? 'animate-pulse' : ''}`)
+                    .attr('stroke', d => d.status === 'critical' ? '#ffffff' : 'none');
+                
+                // Update attack indicators
+                svg.selectAll('circle.attack-indicator').remove();
+                
+                svg.selectAll('circle.attack-indicator')
+                    .data(nodes.filter(n => n.status === 'critical'))
+                    .enter()
+                    .append('circle')
+                    .attr('class', 'attack-indicator animate-pulse')
+                    .attr('cx', d => d.x)
+                    .attr('cy', d => d.y)
+                    .attr('r', 12)
+                    .attr('fill', 'none')
+                    .attr('stroke', '#ef4444')
+                    .attr('stroke-width', 1);
+            }, 8000);
+        }
+        
+        function initAnomalyDetection() {
+            const container = document.getElementById('anomalyContainer');
+            const width = container.clientWidth;
+            const height = container.clientHeight;
+            
+            // Create SVG for anomaly detection visualization
+            const svg = d3.select('#anomalyContainer')
+                .append('svg')
+                .attr('width', width)
+                .attr('height', height);
+                
+            // Add grid background
+            svg.append('rect')
+                .attr('x', 0)
+                .attr('y', 0)
+                .attr('width', width)
+                .attr('height', height)
+                .attr('fill', 'rgba(71, 85, 105, 0.1)');
+                
+            // Create timeline baseline (normal behavior)
+            const points = [];
+            for (let i = 0; i < 8; i++) {
+                points.push({
+                    x: 50 + i * (width - 100) / 7,
+                    y: 140 + (Math.random() * 20 - 10)
+                });
+            }
+            
+            // Draw timeline baseline
+            const lineGenerator = d3.line()
+                .x(d => d.x)
+                .y(d => d.y)
+                .curve(d3.curveCardinal);
+                
+            svg.append('path')
+                .attr('d', lineGenerator(points))
+                .attr('stroke', 'rgba(59, 130, 246, 0.6)')
+                .attr('stroke-width', 2)
+                .attr('fill', 'none');
+                
+            // Add anomalous points
+            const anomalies = [
+                { x: 150, y: 80, confidence: 93.7, details: 'Admin Login Anomaly', user: 'admin@company.com', activity: 'Login from Singapore (first time)' },
+                { x: 320, y: 60, confidence: 87.2, details: 'Data Exfiltration', user: 'john.doe', activity: 'Unusual file transfer pattern detected' }
+            ];
+            
+            // Draw anomaly markers
+            anomalies.forEach(anomaly => {
+                // Background pulse
+                svg.append('circle')
+                    .attr('cx', anomaly.x)
+                    .attr('cy', anomaly.y)
+                    .attr('r', 12)
+                    .attr('fill', 'rgba(239, 68, 68, 0.3)')
+                    .attr('class', 'animate-pulse');
+                
+                // Center point
+                svg.append('circle')
+                    .attr('cx', anomaly.x)
+                    .attr('cy', anomaly.y)
+                    .attr('r', 5)
+                    .attr('fill', '#ef4444')
+                    .attr('class', 'animate-pulse');
+                    
+                // Vertical line to baseline
+                svg.append('line')
+                    .attr('x1', anomaly.x)
+                    .attr('y1', anomaly.y)
+                    .attr('x2', anomaly.x)
+                    .attr('y2', 140)
+                    .attr('stroke', 'rgba(239, 68, 68, 0.5)')
+                    .attr('stroke-width', 1)
+                    .attr('stroke-dasharray', '3');
+            });
+            
+            // Add prediction line
+            const predictionPoints = [
+                points[points.length - 2],
+                points[points.length - 1],
+                { x: width - 100, y: 130 + (Math.random() * 20 - 10) }
+            ];
+            
+            svg.append('path')
+                .attr('d', lineGenerator(predictionPoints))
+                .attr('stroke', 'rgba(124, 58, 237, 0.6)')
+                .attr('stroke-width', 2)
+                .attr('fill', 'none')
+                .attr('stroke-dasharray', '4');
+                
+            // Add predicted anomaly
+            svg.append('circle')
+                .attr('cx', width - 150)
+                .attr('cy', 95)
+                .attr('r', 12)
+                .attr('fill', 'rgba(124, 58, 237, 0.2)');
+                
+            svg.append('circle')
+                .attr('cx', width - 150)
+                .attr('cy', 95)
+                .attr('r', 5)
+                .attr('stroke', '#7c3aed')
+                .attr('stroke-width', 1.5)
+                .attr('fill', 'rgba(124, 58, 237, 0.3)');
+                
+            // Add X-axis labels
+            const today = new Date();
+            const days = [];
+            for (let i = 0; i < 6; i++) {
+                const d = new Date();
+                d.setDate(today.getDate() - 5 + i);
+                days.push(d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }));
+            }
+            days.push('Future');
+            
+            svg.selectAll('text.x-label')
+                .data(days)
+                .enter()
+                .append('text')
+                .attr('class', 'x-label')
+                .attr('x', (d, i) => 50 + i * (width - 100) / 7)
+                .attr('y', height - 10)
+                .attr('text-anchor', 'middle')
+                .attr('fill', 'rgba(156, 163, 175, 0.7)')
+                .attr('font-size', '10px')
+                .text(d => d);
+                
+            // Add tooltip for selected anomaly
+            svg.append('foreignObject')
+                .attr('x', 150 - 60)
+                .attr('y', 40)
+                .attr('width', 120)
+                .attr('height', 80)
+                .html(`
+                    <div class="bg-gray-900 bg-opacity-95 p-2 rounded text-xs border border-gray-700">
+                        <div class="font-semibold mb-1">Admin Login Anomaly</div>
+                        <div class="text-gray-300 mb-1">User: admin@company.com</div>
+                        <div>Login from Singapore (first time)</div>
+                        <div class="mt-1 text-red-400">Confidence: 93.7%</div>
+                    </div>
+                `);
+                
+            // Set up periodic updates for real-time simulation
+            setInterval(() => {
+                // Generate new anomalies
+                if (Math.random() < 0.3) {
+                    const newAnomalyX = 50 + Math.random() * (width - 100);
+                    const newAnomalyY = 60 + Math.random() * 100;
+                    
+                    // Background pulse
+                    svg.append('circle')
+                        .attr('cx', newAnomalyX)
+                        .attr('cy', newAnomalyY)
+                        .attr('r', 0)
+                        .attr('fill', 'rgba(239, 68, 68, 0.3)')
+                        .attr('class', 'animate-pulse')
+                        .transition()
+                        .duration(1000)
+                        .attr('r', 12);
+                    
+                    // Center point
+                    svg.append('circle')
+                        .attr('cx', newAnomalyX)
+                        .attr('cy', newAnomalyY)
+                        .attr('r', 0)
+                        .attr('fill', '#ef4444')
+                        .attr('class', 'animate-pulse')
+                        .transition()
+                        .duration(1000)
+                        .attr('r', 5);
+                        
+                    // Vertical line to baseline
+                    svg.append('line')
+                        .attr('x1', newAnomalyX)
+                        .attr('y1', newAnomalyY)
+                        .attr('x2', newAnomalyX)
+                        .attr('y2', 140)
+                        .attr('stroke', 'rgba(239, 68, 68, 0.5)')
+                        .attr('stroke-width', 1)
+                        .attr('stroke-dasharray', '3')
+                        .attr('opacity', 0)
+                        .transition()
+                        .duration(1000)
+                        .attr('opacity', 1);
+                }
+            }, 15000);
+        }
+        
+        function setupRealTimeUpdates() {
+            // Set up periodic updates to simulate real-time data
+            setInterval(() => {
+                // Update critical alerts
+                const criticalAlerts = document.getElementById('criticalAlerts');
+                let currentAlerts = parseInt(criticalAlerts.textContent);
+                if (Math.random() > 0.7) {
+                    currentAlerts += Math.random() > 0.5 ? 1 : -1;
+                    if (currentAlerts < 0) currentAlerts = 0;
+                    criticalAlerts.textContent = currentAlerts;
+                }
+                
+                // Update active cases
+                const activeCases = document.getElementById('activeCases');
+                if (activeCases && Math.random() > 0.8) {
+                    let currentCases = parseInt(activeCases.textContent);
+                    currentCases += Math.random() > 0.5 ? 1 : -1;
+                    if (currentCases < 0) currentCases = 0;
+                    activeCases.textContent = currentCases;
+                }
+                
+                // Update active threats
+                const activeThreats = document.getElementById('activeThreats');
+                if (activeThreats && Math.random() > 0.9) {
+                    let currentThreats = parseInt(activeThreats.textContent);
+                    currentThreats += Math.random() > 0.6 ? 1 : -1;
+                    if (currentThreats < 0) currentThreats = 0;
+                    activeThreats.textContent = currentThreats;
+                }
+                
+                // Update last updated time
+                document.getElementById('lastUpdated').textContent = new Date().toLocaleTimeString();
+                
+                // Update threat intelligence feed
+                updateThreatIntelFeed();
+            }, 5000); // Update every 5 seconds
+            
+            // Initialize threat intelligence feed
+            initThreatIntelFeed();
+        }
+        
+        function initThreatIntelFeed() {
+            // Intelligence feed items
+            const threatIntel = [
+                { type: '⚠️ CRITICAL ALERT', content: 'Lateral movement campaign detected in financial sector targeting SAP systems.' },
+                { type: '🔍 NEW IOC', content: 'Domain command-cnc.malicious[.]xyz associated with Emotet campaign.' },
+                { type: '⚠️ CVE', content: 'Critical vulnerability CVE-2025-12345 being actively exploited in the wild.' },
+                { type: '🛡️ ADVISORY', content: 'Microsoft released emergency patch for Windows authentication bypass - apply immediately.' },
+                { type: '🔍 NEW IOC', content: 'IP 192.0.2.123 identified as C2 server for ransomware campaign.' },
+                { type: '⚠️ CRITICAL ALERT', content: 'DDoS attack targeting financial institutions in progress.' },
+                { type: '🔒 ADVISORY', content: 'New phishing campaign impersonating IT support detected.' },
+                { type: '⚠️ CVE', content: 'Zero-day vulnerability discovered in popular VPN solution.' }
+            ];
+            
+            // Create the initial ticker content
+            updateTickerContent(threatIntel);
+        }
+        
+        function updateTickerContent(items) {
+            const tickerElement = document.querySelector('.news-ticker');
+            if (!tickerElement) return;
+            
+            let tickerContent = '';
+            
+            items.forEach((item, index) => {
+                tickerContent += `<span class="px-2 font-medium">${item.type}:</span>`;
+                tickerContent += `<span class="text-gray-200">${item.content}</span>`;
+                if (index < items.length - 1) {
+                    tickerContent += '<span class="mx-4">|</span>';
+                }
+            });
+            
+            const tickerContentElement = document.createElement('div');
+            tickerContentElement.className = 'animate-marquee inline-block';
+            tickerContentElement.innerHTML = tickerContent;
+            
+            // Clear previous content and add new
+            tickerElement.innerHTML = '';
+            tickerElement.appendChild(tickerContentElement);
+        }
+        
+        function updateThreatIntelFeed() {
+            // Occasionally add a new threat intel item
+            if (Math.random() > 0.7) {
+                const newIntelTypes = ['⚠️ CRITICAL ALERT', '🔍 NEW IOC', '⚠️ CVE', '🛡️ ADVISORY', '🔒 SECURITY UPDATE'];
+                const newIntelType = newIntelTypes[Math.floor(Math.random() * newIntelTypes.length)];
+                
+                const newIntelContents = [
+                    'New ransomware variant targeting healthcare sector detected.',
+                    'Suspicious PowerShell commands identified in multiple environments.',
+                    'Authentication bypass vulnerability in enterprise software.',
+                    'Threat actor group targeting critical infrastructure in Asia.',
+                    'Banking trojan distribution campaign via malicious email attachments.',
+                    'Supply chain compromise affecting software repositories.',
+                    'Credential harvesting campaign targeting government employees.'
+                ];
+                const newIntelContent = newIntelContents[Math.floor(Math.random() * newIntelContents.length)];
+                
+                // Create a new element for the ticker that appears to come in from the right
+                const tickerElement = document.querySelector('.news-ticker');
+                if (tickerElement) {
+                    const newAlert = document.createElement('div');
+                    newAlert.className = 'inline-block ml-4 bg-red-900 bg-opacity-60 px-2 py-1 rounded-sm';
+                    newAlert.innerHTML = `<span class="font-medium">${newIntelType}:</span> <span>${newIntelContent}</span>`;
+                    
+                    // Apply some animation
+                    newAlert.style.animation = 'fadeIn 1s';
+                    tickerElement.appendChild(newAlert);
+                    
+                    // Remove after some time to avoid cluttering
+                    setTimeout(() => {
+                        if (newAlert && newAlert.parentNode) {
+                            newAlert.parentNode.removeChild(newAlert);
+                        }
+                    }, 30000);
+                }
+            }
+        }
+    </script>
+</body>
+</html>

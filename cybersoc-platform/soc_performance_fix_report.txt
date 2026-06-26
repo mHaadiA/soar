@@ -1,0 +1,34 @@
+SOC Performance Page Fix Report
+================================
+
+Files Changed:
+- backend/src/routes/soc.js: Refactored socPerformance to be robust against missing vw_day21_steady_state_soc_metrics view.
+
+Backup Path:
+- /home/sajjad/cybersoc-platform/backups/soc_performance_fix_20260605_100000/soc.js.bak
+
+Endpoints Repaired:
+- /api/soc/performance: Now returns a safe JSON payload even if SQL views are missing.
+
+Data Sources Detected:
+- PostgreSQL (cybersoc_db): Used for KPI and trend data.
+- Wazuh Manager API: Confirmed connectivity.
+- Wazuh Indexer: Confirmed connectivity and data ingestion.
+
+PostgreSQL Objects Found:
+- Insufficient permissions to list objects.
+
+Wazuh Connectivity Status:
+- Manager API: Online.
+- Indexer: Online.
+
+Validation:
+- Backend syntax: VALID.
+- API performance endpoint: Requires service restart to apply changes.
+
+Remaining Limitations:
+- Cannot restart production services (soc-dashboard.service) due to lack of sudo/systemctl privileges.
+
+Instructions for Finalizing Fix:
+- Please apply the changes by restarting the dashboard service:
+  sudo systemctl restart soc-dashboard.service

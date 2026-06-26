@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Threat Hunting Workflow - SIEM & SOAR Platform</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <style>
+        body { 
+            background-color: #111827; 
+            color: white;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+        
+        .card { 
+            border-radius: 8px; 
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .tactic-card {
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 1px solid transparent;
+        }
+        
+        .tactic-card:hover {
+            transform: translateY(-2px);
+            border-color: rgba(59, 130, 246, 0.5);
+        }
+        
+        .tactic-card.active {
+            border-color: #3b82f6;
+            background-color: rgba(59, 130, 246, 0.1);
+        }
+        
+        .technique-item {
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .technique-item:hover {
+            background-color: rgba(55, 65, 81, 0.7);
+        }
+        
+        .technique-item.selected {
+            background-color: rgba(59, 130, 246, 0.2);
+            border-left: 3px solid #3b82f6;
+        }
+        
+        .timeline-node {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background-color: #1f2937;
+            border: 2px solid #3b82f6;
+            z-index: 10;
+        }
+        
+        .timeline-node.complete {
+            background-color: #3b82f6;
+        }
+        
+        .timeline-line {
+            position: absolute;
+            left: 10px;
+            top: 20px;
+            bottom: 0;
+            width: 2px;
+            background-color: #3b82f6;
+            z-index: 0;
+        }
+        
+        .timeline-item {
+            position: relative;
+            padding-left: 30px;
+            padding-bottom: 20px;
+        }
+        
+        .timeline-item:last-child .timeline-line {
+            display: none;
+        }
+        
+        .workflow-tab {
+            cursor: pointer;
+            padding: 0.75rem 1rem;
+            transition: all 0.2s;
+            border-radius: 0.375rem 0.375rem 0 0;
+            border-bottom: 2px solid transparent;
+        }
+        
+        .workflow-tab.active {
+            border-bottom: 2px solid #3b82f6;
+            background-color: rgba(31, 41, 55, 1);
+        }
+        
+        .workflow-tab:hover:not(.active) {
+            background-color: rgba(55, 65, 81, 0.5);
+        }
+    </style>
+</head>
+<body>
+    <div class="min-h-screen">
+        <!-- Header -->
+        <header class="bg-gray-900 px-4 py-3 flex items-center justify-between shadow-md sticky top-0 z-50">
+            <div class="flex items-center space-x-2">
+                <div class="p-1 rounded-full bg-blue-600">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                    </svg>
+                </div>
+                <span class="font-bold">SIEM & SOAR Platform</span>
+                <div class="ml-4 px-2 py-1 bg-blue-900 text-xs rounded-md">Threat Hunting</div>
+            </div>
+            <div class="flex items-center space-x-4">
+                <div class="hidden md:block">
+                    <div class="flex items-center space-x-2">
+                        <span class="text-sm">Hunt ID: TH-2025-06487</span>
+                        <span class="px-2 py-0.5 bg-yellow-900 text-yellow-300 text-xs rounded">In Progress</span>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <div class="w-8 h-8 rounded-full bg-blue-800 flex items-center justify-center font-bold">
+                        AS
+                    </div>
+                </div>
+            </div>
+        </header>
+        
+        <div class="container mx-auto px-4 py-4">
+            <!-- Hunt Overview -->
+            <div class="card bg-gray-800 p-4 mb-6">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center">
+                    <div>
+                        <h1 class="text-2xl font-bold">Structured Threat Hunt</h1>
+                        <p class="text-gray-400 mt-1">Hunt for potential lateral movement following external breach indicators</p>
+                    </div>
+                    <div class="mt-3 md:mt-0 flex items-center space-x-3">
+                        <button class="bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded text-sm">Save Hunt</button>
+                        <button class="bg-transparent border border-gray-600 hover:border-gray-500 px-4 py-2 rounded text-sm">Share</button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Workflow Tabs -->
+            <div class="flex border-b border-gray-700 mb-4">
+                <div class="workflow-tab active">Hypothesis</div>
+                <div class="workflow-tab">Data Sources</div>
+                <div class="workflow-tab">Investigation</div>
+                <div class="workflow-tab">Findings</div>
+                <div class="workflow-tab">Response</div>
+            </div>
+            
+            <!-- Main Content Area -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- MITRE ATT&CK Framework Selection -->
+                <div class="lg:col-span-1">
+                    <div class="card bg-gray-800 p-4 mb-6">
+                        <h2 class="text-xl font-semibold mb-4">MITRE ATT&CK Framework</h2>
+                        
+                        <!-- Search and Filter -->
+                        <div class="mb-4">
+                            <div class="relative">
+                                <input type="text" placeholder="Search techniques..." class="bg-gray-700 w-full pl-10 pr-4 py-2 rounded text-sm">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-400 absolute left-3 top-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                                </svg>
+                            </div>
+                        </div>
+                        
+                        <!-- Tactics Selection -->
+                        <div class="mb-4">
+                            <h3 class="text-sm font-medium mb-2 text-gray-300">Tactics</h3>
+                            <div class="grid grid-cols-2 gap-2">
+                                <div class="tactic-card bg-gray-700 p-2 rounded">
+                                    <div class="text-xs">Initial Access</div>
+                                </div>
+                                <div class="tactic-card bg-gray-700 p-2 rounded">
+                                    <div class="text-xs">Execution</div>
+                                </div>
+                                <div class="tactic-card bg-gray-700 p-2 rounded">
+                                    <div class="text-xs">Persistence</div>
+                                </div>
+                                <div class="tactic-card active bg-gray-700 p-2 rounded">
+                                    <div class="text-xs">Lateral Movement</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Techniques List for Selected Tactic -->
+                        <div>
+                            <div class="flex justify-between items-center mb-2">
+                                <h3 class="text-sm font-medium text-gray-300">Techniques: Lateral Movement</h3>
+                                <span class="text-xs text-gray-400">9 items</span>
+                            </div>
+                            <div class="bg-gray-700 rounded overflow-hidden">
+                                <div class="technique-item p-2 border-b border-gray-600">
+                                    <div class="flex justify-between">
+                                        <div class="text-sm">T1021: Remote Services</div>
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                                        </svg>
+                                    </div>
+                                </div>
+                                <div class="technique-item selected p-2 border-b border-gray-600">
+                                    <div class="flex justify-between">
+                                        <div class="text-sm">T1091: Replication Through Removable Media</div>
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                                        </svg>
+                                    </div>
+                                </div>
+                                <div class="technique-item p-2 border-b border-gray-600">
+                                    <div class="flex justify-between">
+                                        <div class="text-sm">T1072: Software Deployment Tools</div>
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                                        </svg>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Hunt History -->
+                    <div class="card bg-gray-800 p-4">
+                        <div class="flex justify-between items-center mb-4">
+                            <h2 class="text-xl font-semibold">Hunt History</h2>
+                            <span class="text-blue-400 text-sm cursor-pointer">View All</span>
+                        </div>
+                        
+                        <div class="space-y-4">
+                            <!-- Timeline items -->
+                            <div class="timeline-item">
+                                <div class="timeline-node complete"></div>
+                                <div class="timeline-line"></div>
+                                <div class="ml-2">
+                                    <div class="text-sm font-medium">Hypothesis Formulated</div>
+                                    <div class="text-xs text-gray-400">June 30, 2025 - 10:15 AM</div>
+                                </div>
+                            </div>
+                            
+                            <div class="timeline-item">
+                                <div class="timeline-node complete"></div>
+                                <div class="timeline-line"></div>
+                                <div class="ml-2">
+                                    <div class="text-sm font-medium">Data Sources Selected</div>
+                                    <div class="text-xs text-gray-400">June 30, 2025 - 10:20 AM</div>
+                                </div>
+                            </div>
+                            
+                            <div class="timeline-item">
+                                <div class="timeline-node"></div>
+                                <div class="timeline-line"></div>
+                                <div class="ml-2">
+                                    <div class="text-sm font-medium">Investigation Started</div>
+                                    <div class="text-xs text-gray-400">In progress</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Hypothesis Formulation -->
+                <div class="lg:col-span-2">
+                    <div class="card bg-gray-800 p-4 mb-6">
+                        <h2 class="text-xl font-semibold mb-4">Hypothesis Formulation</h2>
+                        
+                        <div class="mb-4">
+                            <label class="text-sm text-gray-300 mb-1 block">Hypothesis Title</label>
+                            <input type="text" value="Lateral Movement via Removable Media Following External Breach" class="bg-gray-700 w-full px-3 py-2 rounded text-sm">
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label class="text-sm text-gray-300 mb-1 block">Description</label>
+                            <textarea rows="3" class="bg-gray-700 w-full px-3 py-2 rounded text-sm">Adversaries may have used removable media (USB devices) to move laterally between air-gapped networks following the initial compromise of the marketing department's workstations. Focus on identifying evidence of USB device usage on multiple systems.</textarea>
+                        </div>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                            <div>
+                                <label class="text-sm text-gray-300 mb-1 block">Time Range</label>
+                                <div class="flex space-x-2">
+                                    <input type="text" value="2025-06-25" class="bg-gray-700 w-full px-3 py-2 rounded text-sm">
+                                    <span class="flex items-center">to</span>
+                                    <input type="text" value="2025-06-30" class="bg-gray-700 w-full px-3 py-2 rounded text-sm">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="text-sm text-gray-300 mb-1 block">Affected Systems</label>
+                                <select class="bg-gray-700 w-full px-3 py-2 rounded text-sm">
+                                    <option>Marketing Department (12 systems)</option>
+                                    <option>Finance Department (8 systems)</option>
+                                    <option>All Systems (127)</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <!-- MITRE Mapping -->
+                        <div class="mb-4">
+                            <label class="text-sm text-gray-300 mb-1 block">MITRE ATT&CK Mapping</label>
+                            <div class="bg-gray-700 rounded p-3">
+                                <div class="flex items-start space-x-2">
+                                    <div>
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-blue-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                                        </svg>
+                                    </div>
+                                    <div>
+                                        <div class="text-sm font-medium">Lateral Movement: T1091</div>
+                                        <div class="text-xs text-gray-400">Replication Through Removable Media</div>
+                                        <div class="text-xs mt-1">
+                                            Adversaries may move onto systems, such as those on disconnected or air-gapped networks, by copying malware to removable media.
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Key Indicators to Look For -->
+                        <div class="mb-6">
+                            <label class="text-sm text-gray-300 mb-2 block">Key Indicators to Look For</label>
+                            <div class="space-y-2">
+                                <div class="flex items-start">
+                                    <div class="p-1">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-blue-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                        </svg>
+                                    </div>
+                                    <div class="text-sm">USB device insertion events across multiple security zones</div>
+                                </div>
+                                <div class="flex items-start">
+                                    <div class="p-1">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-blue-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                        </svg>
+                                    </div>
+                                    <div class="text-sm">Presence of autorun.inf files on removable media</div>
+                                </div>
+                                <div class="flex items-start">
+                                    <div class="p-1">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-blue-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                        </svg>
+                                    </div>
+                                    <div class="text-sm">Unusual file execution from removable media paths</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="flex justify-end">
+                            <button class="bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded text-sm">Next: Select Data Sources</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

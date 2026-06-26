@@ -1,0 +1,20 @@
+services:
+  api-shim:
+    image: cybersoc-platform-backend
+    command: ["node", "/shim/shim.js"]
+    restart: unless-stopped
+    expose:
+      - "3101"
+    healthcheck:
+      disable: true
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: "5432"
+      POSTGRES_USER: "cybersoc"
+      POSTGRES_DB: "cybersoc_db"
+      POSTGRES_PASSWORD: "cybersoc_password"
+    volumes:
+      - ./api-shim/shim.js:/shim/shim.js:ro
+    depends_on:
+      postgres:
+        condition: service_healthy

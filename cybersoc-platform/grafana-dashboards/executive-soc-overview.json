@@ -1,0 +1,101 @@
+{
+  "uid": "cybersoc-executive-overview",
+  "title": "CyberSOC Executive Overview",
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "30s",
+  "panels": [
+    {
+      "type": "stat",
+      "title": "Total Threat Events",
+      "gridPos": {"x": 0, "y": 0, "w": 6, "h": 4},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "select threat_events from vw_soc_overview;"
+        }
+      ]
+    },
+    {
+      "type": "stat",
+      "title": "Events Last 24h",
+      "gridPos": {"x": 6, "y": 0, "w": 6, "h": 4},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "select events_last_24h from vw_soc_overview;"
+        }
+      ]
+    },
+    {
+      "type": "stat",
+      "title": "Open Alerts",
+      "gridPos": {"x": 12, "y": 0, "w": 6, "h": 4},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "select open_alerts from vw_soc_overview;"
+        }
+      ]
+    },
+    {
+      "type": "stat",
+      "title": "Critical Alerts",
+      "gridPos": {"x": 18, "y": 0, "w": 6, "h": 4},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "select critical_alerts from vw_soc_overview;"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Events Timeline - Last 24h",
+      "gridPos": {"x": 0, "y": 4, "w": 16, "h": 8},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [
+        {
+          "refId": "A",
+          "format": "time_series",
+          "rawSql": "select bucket as time, total as events from vw_events_timeline_5m order by bucket;"
+        }
+      ]
+    },
+    {
+      "type": "piechart",
+      "title": "Alerts by Severity",
+      "gridPos": {"x": 16, "y": 4, "w": 8, "h": 8},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "select severity, total from vw_alerts_by_severity;"
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "title": "Top Event Sources",
+      "gridPos": {"x": 0, "y": 12, "w": 24, "h": 8},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "select source, total, last_seen from vw_events_by_source;"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+services:
+  frontend:
+    volumes:
+      - ./frontend-final-ui/index.html:/usr/share/nginx/html/index.html:ro
+      - ./frontend-final-ui/cybersoc-data:/usr/share/nginx/html/cybersoc-data:ro
+      - ./frontend-final-ui/cybersoc-classic:/usr/share/nginx/html/cybersoc-classic:ro
+      - ./frontend-final-ui/cybersoc-management:/usr/share/nginx/html/cybersoc-management:ro

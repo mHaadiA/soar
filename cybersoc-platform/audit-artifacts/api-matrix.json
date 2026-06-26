@@ -1,0 +1,890 @@
+{
+  "generated_at": "2026-06-20T18:41:07.817Z",
+  "base_url": "http://127.0.0.1",
+  "total": 32,
+  "passed": 32,
+  "failed": 0,
+  "endpoints": [
+    {
+      "endpoint": "/health",
+      "url": "http://127.0.0.1/health",
+      "http_status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "valid_json": true,
+      "response_shape": "status,generated_at,timestamp,version,data_sources,warnings,services",
+      "envelope": true,
+      "freshness": null,
+      "data_sources": [
+        "postgres.connection",
+        "redis.connection",
+        "environment"
+      ],
+      "warnings": [],
+      "frontend_consumes": false,
+      "pass": true,
+      "result": "pass",
+      "reason": null,
+      "body_bytes": 259
+    },
+    {
+      "endpoint": "/api/health",
+      "url": "http://127.0.0.1/api/health",
+      "http_status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "valid_json": true,
+      "response_shape": "success,status,generated_at,generatedAt,freshness,dataFreshness,data_sources,sourceViews,warnings,data",
+      "envelope": true,
+      "freshness": {
+        "state": "awaiting_data",
+        "status": "empty",
+        "latest_event_at": null,
+        "lastEventAt": null,
+        "age_seconds": null,
+        "warnings": []
+      },
+      "data_sources": [
+        "postgres.connection",
+        "redis.connection"
+      ],
+      "warnings": [],
+      "frontend_consumes": true,
+      "pass": true,
+      "result": "pass",
+      "reason": null,
+      "body_bytes": 647
+    },
+    {
+      "endpoint": "/api/me",
+      "url": "http://127.0.0.1/api/me",
+      "http_status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "valid_json": true,
+      "response_shape": "success,status,generated_at,generatedAt,freshness,dataFreshness,data_sources,sourceViews,warnings,data",
+      "envelope": true,
+      "freshness": {
+        "state": "awaiting_data",
+        "status": "empty",
+        "latest_event_at": null,
+        "lastEventAt": null,
+        "age_seconds": null,
+        "warnings": [
+          "No authenticated user context supplied"
+        ]
+      },
+      "data_sources": [
+        "request.jwt"
+      ],
+      "warnings": [
+        "No authenticated user context supplied"
+      ],
+      "frontend_consumes": false,
+      "pass": true,
+      "result": "pass",
+      "reason": null,
+      "body_bytes": 515
+    },
+    {
+      "endpoint": "/api/integrations/status",
+      "url": "http://127.0.0.1/api/integrations/status",
+      "http_status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "valid_json": true,
+      "response_shape": "success,status,generated_at,generatedAt,freshness,dataFreshness,data_sources,sourceViews,warnings,data",
+      "envelope": true,
+      "freshness": {
+        "state": "awaiting_data",
+        "status": "empty",
+        "latest_event_at": null,
+        "lastEventAt": null,
+        "age_seconds": null,
+        "warnings": []
+      },
+      "data_sources": [
+        "docker-compose-service-catalog",
+        "live-health-probes"
+      ],
+      "warnings": [],
+      "frontend_consumes": true,
+      "pass": true,
+      "result": "pass",
+      "reason": null,
+      "body_bytes": 5192
+    },
+    {
+      "endpoint": "/api/soc/integrations/registry",
+      "url": "http://127.0.0.1/api/soc/integrations/registry",
+      "http_status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "valid_json": true,
+      "response_shape": "success,status,generated_at,generatedAt,freshness,dataFreshness,data_sources,sourceViews,warnings,data",
+      "envelope": true,
+      "freshness": {
+        "state": "awaiting_data",
+        "status": "empty",
+        "latest_event_at": null,
+        "lastEventAt": null,
+        "age_seconds": null,
+        "warnings": []
+      },
+      "data_sources": [
+        "docker-compose-service-catalog",
+        "live-health-probes"
+      ],
+      "warnings": [],
+      "frontend_consumes": false,
+      "pass": true,
+      "result": "pass",
+      "reason": null,
+      "body_bytes": 5098
+    },
+    {
+      "endpoint": "/api/soc/source-health",
+      "url": "http://127.0.0.1/api/soc/source-health",
+      "http_status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "valid_json": true,
+      "response_shape": "success,status,generated_at,generatedAt,freshness,dataFreshness,data_sources,sourceViews,warnings,data",
+      "envelope": true,
+      "freshness": {
+        "state": "awaiting_data",
+        "status": "empty",
+        "latest_event_at": null,
+        "lastEventAt": null,
+        "age_seconds": null,
+        "warnings": []
+      },
+      "data_sources": [
+        "live-health-probes"
+      ],
+      "warnings": [],
+      "frontend_consumes": true,
+      "pass": true,
+      "result": "pass",
+      "reason": null,
+      "body_bytes": 2696
+    },
+    {
+      "endpoint": "/api/soc/digital-twin",
+      "url": "http://127.0.0.1/api/soc/digital-twin",
+      "http_status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "valid_json": true,
+      "response_shape": "success,status,generated_at,generatedAt,freshness,dataFreshness,data_sources,sourceViews,warnings,data",
+      "envelope": true,
+      "freshness": {
+        "state": "fresh",
+        "status": "fresh",
+        "latest_event_at": "2026-06-20T18:39:11.794Z",
+        "lastEventAt": "2026-06-20T18:39:11.794Z",
+        "age_seconds": 110,
+        "warnings": []
+      },
+      "data_sources": [
+        "postgres.assets",
+        "wazuh-manager.agents",
+        "wazuh-indexer.wazuh-alerts-*",
+        "postgres.alerts",
+        "postgres.incidents.alert_links",
+        "live-health-probes"
+      ],
+      "warnings": [],
+      "frontend_consumes": true,
+      "pass": true,
+      "result": "pass",
+      "reason": null,
+      "body_bytes": 179870
+    },
+    {
+      "endpoint": "/api/soc/performance",
+      "url": "http://127.0.0.1/api/soc/performance",
+      "http_status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "valid_json": true,
+      "response_shape": "success,status,generated_at,generatedAt,freshness,dataFreshness,data_sources,sourceViews,warnings,data",
+      "envelope": true,
+      "freshness": {
+        "state": "fresh",
+        "status": "fresh",
+        "latest_event_at": "2026-06-20T18:39:11.794Z",
+        "lastEventAt": "2026-06-20T18:39:11.794Z",
+        "age_seconds": 110,
+        "warnings": []
+      },
+      "data_sources": [
+        "wazuh-indexer.wazuh-alerts-*",
+        "postgres.alerts",
+        "postgres.incidents.alert_links",
+        "postgres.incidents.open",
+        "postgres.incidents.created_24h",
+        "postgres.incidents.closed_24h",
+        "postgres.alerts.mttd_minutes",
+        "postgres.soc_investigations.mtta_minutes",
+        "postgres.incidents.mttr_minutes",
+        "postgres.incidents.sla_breaches",
+        "postgres.incidents.sla_attainment_pct",
+        "wazuh-manager.agents",
+        "wazuh-indexer.vulnerabilities",
+        "wazuh-indexer.sca-alerts",
+        "prometheus.ready"
+      ],
+      "warnings": [
+        "MTTR unavailable: no resolved or closed incidents with completion timestamps",
+        "SLA attainment unavailable: no resolved or closed incidents with SLA due dates"
+      ],
+      "frontend_consumes": true,
+      "pass": true,
+      "result": "pass",
+      "reason": null,
+      "body_bytes": 4217
+    },
+    {
+      "endpoint": "/api/soc/geolocation/status",
+      "url": "http://127.0.0.1/api/soc/geolocation/status",
+      "http_status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "valid_json": true,
+      "response_shape": "success,status,generated_at,generatedAt,freshness,dataFreshness,data_sources,sourceViews,warnings,data",
+      "envelope": true,
+      "freshness": {
+        "state": "awaiting_data",
+        "status": "empty",
+        "latest_event_at": null,
+        "lastEventAt": null,
+        "age_seconds": null,
+        "warnings": [
+          "GeoIP MMDB is not configured or not mounted",
+          "geoip2 package is not installed"
+        ]
+      },
+      "data_sources": [
+        "filesystem",
+        "node-module-resolution"
+      ],
+      "warnings": [
+        "GeoIP MMDB is not configured or not mounted",
+        "geoip2 package is not installed"
+      ],
+      "frontend_consumes": true,
+      "pass": true,
+      "result": "pass",
+      "reason": null,
+      "body_bytes": 870
+    },
+    {
+      "endpoint": "/api/soc/attack-map",
+      "url": "http://127.0.0.1/api/soc/attack-map",
+      "http_status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "valid_json": true,
+      "response_shape": "success,status,generated_at,generatedAt,freshness,dataFreshness,data_sources,sourceViews,warnings,data",
+      "envelope": true,
+      "freshness": {
+        "state": "fresh",
+        "status": "fresh",
+        "latest_event_at": "2026-06-20T18:39:11.794Z",
+        "lastEventAt": "2026-06-20T18:39:11.794Z",
+        "age_seconds": 111,
+        "warnings": []
+      },
+      "data_sources": [
+        "wazuh-indexer.wazuh-alerts-*",
+        "postgres.alerts",
+        "postgres.incidents.alert_links"
+      ],
+      "warnings": [
+        "GeoIP not configured; map plotting disabled until a licensed MMDB is mounted and geoip2 is installed",
+        "No public IP threat telemetry available in current live Wazuh/syslog/backend feeds"
+      ],
+      "frontend_consumes": true,
+      "pass": true,
+      "result": "pass",
+      "reason": null,
+      "body_bytes": 14128
+    },
+    {
+      "endpoint": "/api/alerts",
+      "url": "http://127.0.0.1/api/alerts",
+      "http_status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "valid_json": true,
+      "response_shape": "success,status,generated_at,generatedAt,freshness,dataFreshness,data_sources,sourceViews,warnings,data",
+      "envelope": true,
+      "freshness": {
+        "state": "fresh",
+        "status": "fresh",
+        "latest_event_at": "2026-06-20T18:39:11.794Z",
+        "lastEventAt": "2026-06-20T18:39:11.794Z",
+        "age_seconds": 111,
+        "warnings": []
+      },
+      "data_sources": [
+        "wazuh-indexer.wazuh-alerts-*",
+        "postgres.alerts",
+        "postgres.incidents.alert_links"
+      ],
+      "warnings": [],
+      "frontend_consumes": true,
+      "pass": true,
+      "result": "pass",
+      "reason": null,
+      "body_bytes": 426141
+    },
+    {
+      "endpoint": "/api/incidents",
+      "url": "http://127.0.0.1/api/incidents",
+      "http_status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "valid_json": true,
+      "response_shape": "success,status,generated_at,generatedAt,freshness,dataFreshness,data_sources,sourceViews,warnings,data",
+      "envelope": true,
+      "freshness": {
+        "state": "awaiting_data",
+        "status": "empty",
+        "latest_event_at": null,
+        "lastEventAt": null,
+        "age_seconds": null,
+        "warnings": []
+      },
+      "data_sources": [
+        "postgres.incidents"
+      ],
+      "warnings": [],
+      "frontend_consumes": true,
+      "pass": true,
+      "result": "pass",
+      "reason": null,
+      "body_bytes": 89504
+    },
+    {
+      "endpoint": "/api/cases",
+      "url": "http://127.0.0.1/api/cases",
+      "http_status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "valid_json": true,
+      "response_shape": "success,status,generated_at,generatedAt,freshness,dataFreshness,data_sources,sourceViews,warnings,data",
+      "envelope": true,
+      "freshness": {
+        "state": "awaiting_data",
+        "status": "empty",
+        "latest_event_at": null,
+        "lastEventAt": null,
+        "age_seconds": null,
+        "warnings": []
+      },
+      "data_sources": [
+        "postgres.incidents"
+      ],
+      "warnings": [],
+      "frontend_consumes": false,
+      "pass": true,
+      "result": "pass",
+      "reason": null,
+      "body_bytes": 96814
+    },
+    {
+      "endpoint": "/api/investigations",
+      "url": "http://127.0.0.1/api/investigations",
+      "http_status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "valid_json": true,
+      "response_shape": "success,status,generated_at,generatedAt,freshness,dataFreshness,data_sources,sourceViews,warnings,data",
+      "envelope": true,
+      "freshness": {
+        "state": "awaiting_data",
+        "status": "empty",
+        "latest_event_at": null,
+        "lastEventAt": null,
+        "age_seconds": null,
+        "warnings": []
+      },
+      "data_sources": [
+        "postgres.soc_investigations"
+      ],
+      "warnings": [],
+      "frontend_consumes": false,
+      "pass": true,
+      "result": "pass",
+      "reason": null,
+      "body_bytes": 2224
+    },
+    {
+      "endpoint": "/api/assets",
+      "url": "http://127.0.0.1/api/assets",
+      "http_status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "valid_json": true,
+      "response_shape": "success,status,generated_at,generatedAt,freshness,dataFreshness,data_sources,sourceViews,warnings,data",
+      "envelope": true,
+      "freshness": {
+        "state": "awaiting_data",
+        "status": "empty",
+        "latest_event_at": null,
+        "lastEventAt": null,
+        "age_seconds": null,
+        "warnings": []
+      },
+      "data_sources": [
+        "postgres.assets",
+        "wazuh-manager.agents"
+      ],
+      "warnings": [],
+      "frontend_consumes": true,
+      "pass": true,
+      "result": "pass",
+      "reason": null,
+      "body_bytes": 70901
+    },
+    {
+      "endpoint": "/api/assets/summary",
+      "url": "http://127.0.0.1/api/assets/summary",
+      "http_status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "valid_json": true,
+      "response_shape": "success,status,generated_at,generatedAt,freshness,dataFreshness,data_sources,sourceViews,warnings,data",
+      "envelope": true,
+      "freshness": {
+        "state": "awaiting_data",
+        "status": "empty",
+        "latest_event_at": null,
+        "lastEventAt": null,
+        "age_seconds": null,
+        "warnings": []
+      },
+      "data_sources": [
+        "postgres.assets",
+        "wazuh-manager.agents"
+      ],
+      "warnings": [],
+      "frontend_consumes": true,
+      "pass": true,
+      "result": "pass",
+      "reason": null,
+      "body_bytes": 643
+    },
+    {
+      "endpoint": "/api/log-sources",
+      "url": "http://127.0.0.1/api/log-sources",
+      "http_status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "valid_json": true,
+      "response_shape": "success,status,generated_at,generatedAt,freshness,dataFreshness,data_sources,sourceViews,warnings,data",
+      "envelope": true,
+      "freshness": {
+        "state": "awaiting_data",
+        "status": "empty",
+        "latest_event_at": null,
+        "lastEventAt": null,
+        "age_seconds": null,
+        "warnings": []
+      },
+      "data_sources": [
+        "live-health-probes",
+        "postgres.threat_events"
+      ],
+      "warnings": [],
+      "frontend_consumes": true,
+      "pass": true,
+      "result": "pass",
+      "reason": null,
+      "body_bytes": 5002
+    },
+    {
+      "endpoint": "/api/parser-quality",
+      "url": "http://127.0.0.1/api/parser-quality",
+      "http_status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "valid_json": true,
+      "response_shape": "success,status,generated_at,generatedAt,freshness,dataFreshness,data_sources,sourceViews,warnings,data",
+      "envelope": true,
+      "freshness": {
+        "state": "fresh",
+        "status": "fresh",
+        "latest_event_at": "2026-06-20T18:39:11.794Z",
+        "lastEventAt": "2026-06-20T18:39:11.794Z",
+        "age_seconds": 113,
+        "warnings": []
+      },
+      "data_sources": [
+        "wazuh-indexer.wazuh-alerts-*",
+        "postgres.alerts",
+        "postgres.incidents.alert_links",
+        "postgres.threat_events"
+      ],
+      "warnings": [],
+      "frontend_consumes": true,
+      "pass": true,
+      "result": "pass",
+      "reason": null,
+      "body_bytes": 1013
+    },
+    {
+      "endpoint": "/api/data-quality",
+      "url": "http://127.0.0.1/api/data-quality",
+      "http_status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "valid_json": true,
+      "response_shape": "success,status,generated_at,generatedAt,freshness,dataFreshness,data_sources,sourceViews,warnings,data",
+      "envelope": true,
+      "freshness": {
+        "state": "fresh",
+        "status": "fresh",
+        "latest_event_at": "2026-06-20T18:39:11.794Z",
+        "lastEventAt": "2026-06-20T18:39:11.794Z",
+        "age_seconds": 113,
+        "warnings": []
+      },
+      "data_sources": [
+        "wazuh-indexer.wazuh-alerts-*",
+        "postgres.alerts",
+        "postgres.incidents.alert_links",
+        "live-health-probes"
+      ],
+      "warnings": [],
+      "frontend_consumes": true,
+      "pass": true,
+      "result": "pass",
+      "reason": null,
+      "body_bytes": 1129
+    },
+    {
+      "endpoint": "/api/wazuh/summary",
+      "url": "http://127.0.0.1/api/wazuh/summary",
+      "http_status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "valid_json": true,
+      "response_shape": "success,status,generated_at,generatedAt,freshness,dataFreshness,data_sources,sourceViews,warnings,data",
+      "envelope": true,
+      "freshness": {
+        "state": "awaiting_data",
+        "status": "empty",
+        "latest_event_at": null,
+        "lastEventAt": null,
+        "age_seconds": null,
+        "warnings": []
+      },
+      "data_sources": [
+        "wazuh-manager-api",
+        "wazuh-indexer"
+      ],
+      "warnings": [],
+      "frontend_consumes": true,
+      "pass": true,
+      "result": "pass",
+      "reason": null,
+      "body_bytes": 1920
+    },
+    {
+      "endpoint": "/api/wazuh/agents",
+      "url": "http://127.0.0.1/api/wazuh/agents",
+      "http_status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "valid_json": true,
+      "response_shape": "success,status,generated_at,generatedAt,freshness,dataFreshness,data_sources,sourceViews,warnings,data",
+      "envelope": true,
+      "freshness": {
+        "state": "awaiting_data",
+        "status": "empty",
+        "latest_event_at": null,
+        "lastEventAt": null,
+        "age_seconds": null,
+        "warnings": []
+      },
+      "data_sources": [
+        "wazuh-manager.agents"
+      ],
+      "warnings": [],
+      "frontend_consumes": true,
+      "pass": true,
+      "result": "pass",
+      "reason": null,
+      "body_bytes": 616
+    },
+    {
+      "endpoint": "/api/wazuh/alerts",
+      "url": "http://127.0.0.1/api/wazuh/alerts",
+      "http_status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "valid_json": true,
+      "response_shape": "success,status,generated_at,generatedAt,freshness,dataFreshness,data_sources,sourceViews,warnings,data",
+      "envelope": true,
+      "freshness": {
+        "state": "awaiting_data",
+        "status": "empty",
+        "latest_event_at": null,
+        "lastEventAt": null,
+        "age_seconds": null,
+        "warnings": []
+      },
+      "data_sources": [
+        "wazuh-indexer.wazuh-alerts-*"
+      ],
+      "warnings": [],
+      "frontend_consumes": false,
+      "pass": true,
+      "result": "pass",
+      "reason": null,
+      "body_bytes": 79189
+    },
+    {
+      "endpoint": "/api/wazuh/sca",
+      "url": "http://127.0.0.1/api/wazuh/sca",
+      "http_status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "valid_json": true,
+      "response_shape": "success,status,generated_at,generatedAt,freshness,dataFreshness,data_sources,sourceViews,warnings,data",
+      "envelope": true,
+      "freshness": {
+        "state": "awaiting_data",
+        "status": "empty",
+        "latest_event_at": null,
+        "lastEventAt": null,
+        "age_seconds": null,
+        "warnings": []
+      },
+      "data_sources": [
+        "wazuh-indexer.sca-alerts"
+      ],
+      "warnings": [],
+      "frontend_consumes": false,
+      "pass": true,
+      "result": "pass",
+      "reason": null,
+      "body_bytes": 445
+    },
+    {
+      "endpoint": "/api/wazuh/vulnerabilities",
+      "url": "http://127.0.0.1/api/wazuh/vulnerabilities",
+      "http_status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "valid_json": true,
+      "response_shape": "success,status,generated_at,generatedAt,freshness,dataFreshness,data_sources,sourceViews,warnings,data",
+      "envelope": true,
+      "freshness": {
+        "state": "awaiting_data",
+        "status": "empty",
+        "latest_event_at": null,
+        "lastEventAt": null,
+        "age_seconds": null,
+        "warnings": []
+      },
+      "data_sources": [
+        "wazuh-indexer.wazuh-states-vulnerabilities-*"
+      ],
+      "warnings": [],
+      "frontend_consumes": false,
+      "pass": true,
+      "result": "pass",
+      "reason": null,
+      "body_bytes": 495
+    },
+    {
+      "endpoint": "/api/wazuh/fim",
+      "url": "http://127.0.0.1/api/wazuh/fim",
+      "http_status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "valid_json": true,
+      "response_shape": "success,status,generated_at,generatedAt,freshness,dataFreshness,data_sources,sourceViews,warnings,data",
+      "envelope": true,
+      "freshness": {
+        "state": "awaiting_data",
+        "status": "empty",
+        "latest_event_at": null,
+        "lastEventAt": null,
+        "age_seconds": null,
+        "warnings": []
+      },
+      "data_sources": [
+        "wazuh-indexer.fim-alerts"
+      ],
+      "warnings": [],
+      "frontend_consumes": false,
+      "pass": true,
+      "result": "pass",
+      "reason": null,
+      "body_bytes": 445
+    },
+    {
+      "endpoint": "/api/wazuh/mitre",
+      "url": "http://127.0.0.1/api/wazuh/mitre",
+      "http_status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "valid_json": true,
+      "response_shape": "success,status,generated_at,generatedAt,freshness,dataFreshness,data_sources,sourceViews,warnings,data",
+      "envelope": true,
+      "freshness": {
+        "state": "awaiting_data",
+        "status": "empty",
+        "latest_event_at": null,
+        "lastEventAt": null,
+        "age_seconds": null,
+        "warnings": []
+      },
+      "data_sources": [
+        "wazuh-indexer.mitre-alerts"
+      ],
+      "warnings": [],
+      "frontend_consumes": false,
+      "pass": true,
+      "result": "pass",
+      "reason": null,
+      "body_bytes": 449
+    },
+    {
+      "endpoint": "/api/wazuh/active-response",
+      "url": "http://127.0.0.1/api/wazuh/active-response",
+      "http_status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "valid_json": true,
+      "response_shape": "success,status,generated_at,generatedAt,freshness,dataFreshness,data_sources,sourceViews,warnings,data",
+      "envelope": true,
+      "freshness": {
+        "state": "awaiting_data",
+        "status": "empty",
+        "latest_event_at": null,
+        "lastEventAt": null,
+        "age_seconds": null,
+        "warnings": []
+      },
+      "data_sources": [
+        "wazuh-indexer.active-response-alerts"
+      ],
+      "warnings": [],
+      "frontend_consumes": false,
+      "pass": true,
+      "result": "pass",
+      "reason": null,
+      "body_bytes": 469
+    },
+    {
+      "endpoint": "/api/thehive/status",
+      "url": "http://127.0.0.1/api/thehive/status",
+      "http_status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "valid_json": true,
+      "response_shape": "success,status,generated_at,generatedAt,freshness,dataFreshness,data_sources,sourceViews,warnings,data",
+      "envelope": true,
+      "freshness": {
+        "state": "awaiting_data",
+        "status": "empty",
+        "latest_event_at": null,
+        "lastEventAt": null,
+        "age_seconds": null,
+        "warnings": []
+      },
+      "data_sources": [
+        "thehive.http"
+      ],
+      "warnings": [],
+      "frontend_consumes": false,
+      "pass": true,
+      "result": "pass",
+      "reason": null,
+      "body_bytes": 686
+    },
+    {
+      "endpoint": "/api/misp/status",
+      "url": "http://127.0.0.1/api/misp/status",
+      "http_status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "valid_json": true,
+      "response_shape": "success,status,generated_at,generatedAt,freshness,dataFreshness,data_sources,sourceViews,warnings,data",
+      "envelope": true,
+      "freshness": {
+        "state": "awaiting_data",
+        "status": "empty",
+        "latest_event_at": null,
+        "lastEventAt": null,
+        "age_seconds": null,
+        "warnings": []
+      },
+      "data_sources": [
+        "misp.https"
+      ],
+      "warnings": [],
+      "frontend_consumes": false,
+      "pass": true,
+      "result": "pass",
+      "reason": null,
+      "body_bytes": 658
+    },
+    {
+      "endpoint": "/api/cortex/status",
+      "url": "http://127.0.0.1/api/cortex/status",
+      "http_status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "valid_json": true,
+      "response_shape": "success,status,generated_at,generatedAt,freshness,dataFreshness,data_sources,sourceViews,warnings,data",
+      "envelope": true,
+      "freshness": {
+        "state": "awaiting_data",
+        "status": "empty",
+        "latest_event_at": null,
+        "lastEventAt": null,
+        "age_seconds": null,
+        "warnings": []
+      },
+      "data_sources": [
+        "cortex.http"
+      ],
+      "warnings": [],
+      "frontend_consumes": false,
+      "pass": true,
+      "result": "pass",
+      "reason": null,
+      "body_bytes": 678
+    },
+    {
+      "endpoint": "/api/prometheus/status",
+      "url": "http://127.0.0.1/api/prometheus/status",
+      "http_status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "valid_json": true,
+      "response_shape": "success,status,generated_at,generatedAt,freshness,dataFreshness,data_sources,sourceViews,warnings,data",
+      "envelope": true,
+      "freshness": {
+        "state": "awaiting_data",
+        "status": "empty",
+        "latest_event_at": null,
+        "lastEventAt": null,
+        "age_seconds": null,
+        "warnings": []
+      },
+      "data_sources": [
+        "prometheus.ready"
+      ],
+      "warnings": [],
+      "frontend_consumes": false,
+      "pass": true,
+      "result": "pass",
+      "reason": null,
+      "body_bytes": 692
+    },
+    {
+      "endpoint": "/api/syslog/status",
+      "url": "http://127.0.0.1/api/syslog/status",
+      "http_status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "valid_json": true,
+      "response_shape": "success,status,generated_at,generatedAt,freshness,dataFreshness,data_sources,sourceViews,warnings,data",
+      "envelope": true,
+      "freshness": {
+        "state": "awaiting_data",
+        "status": "empty",
+        "latest_event_at": null,
+        "lastEventAt": null,
+        "age_seconds": null,
+        "warnings": []
+      },
+      "data_sources": [
+        "tcp-probe",
+        "postgres.threat_events"
+      ],
+      "warnings": [],
+      "frontend_consumes": false,
+      "pass": true,
+      "result": "pass",
+      "reason": null,
+      "body_bytes": 765
+    }
+  ]
+}

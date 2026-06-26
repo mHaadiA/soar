@@ -1,0 +1,49 @@
+{
+  "uid": "cybersoc-detection-engineering",
+  "title": "CyberSOC Detection Engineering",
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "30s",
+  "panels": [
+    {
+      "type": "table",
+      "title": "Detection Rule Health",
+      "gridPos": {"x": 0, "y": 0, "w": 24, "h": 8},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "select id, name, severity, enabled, mitre_tactic, mitre_technique, confidence, alerts_total, alerts_24h, last_alert_seen from vw_detection_rule_health;"
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "title": "MITRE Coverage Summary",
+      "gridPos": {"x": 0, "y": 8, "w": 12, "h": 8},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "select mitre_tactic, rules, enabled_rules from vw_mitre_coverage_summary;"
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "title": "Alerts Last 24h by Rule",
+      "gridPos": {"x": 12, "y": 8, "w": 12, "h": 8},
+      "datasource": {"type": "postgres", "uid": "cybersoc-postgres"},
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "select rule_id, title, severity, mitre_tactic, mitre_technique, alerts_24h, last_seen from vw_alerts_last_24h_by_rule;"
+        }
+      ]
+    }
+  ]
+}

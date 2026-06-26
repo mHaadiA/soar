@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIEM & SOAR Threat Hunting Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #111827; color: white; }
+        .card { border-radius: 8px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); }
+        .highlight-row:hover { background-color: rgba(59, 130, 246, 0.1); }
+    </style>
+</head>
+<body>
+    <div class="container mx-auto px-4 py-8">
+        <h1 class="text-3xl font-bold text-blue-400 mb-6">Threat Hunting Dashboard</h1>
+        
+        <!-- Threat Hunting Stats -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+            <div class="bg-gray-800 rounded-lg p-4 flex items-center">
+                <div class="rounded-full bg-blue-900 p-3 mr-3">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
+                    </svg>
+                </div>
+                <div>
+                    <div class="text-gray-400 text-sm">Active Hunts</div>
+                    <div class="text-2xl font-bold">7</div>
+                </div>
+            </div>
+            
+            <div class="bg-gray-800 rounded-lg p-4 flex items-center">
+                <div class="rounded-full bg-green-900 p-3 mr-3">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-green-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                </div>
+                <div>
+                    <div class="text-gray-400 text-sm">Threats Discovered</div>
+                    <div class="text-2xl font-bold">15</div>
+                </div>
+            </div>
+            
+            <div class="bg-gray-800 rounded-lg p-4 flex items-center">
+                <div class="rounded-full bg-yellow-900 p-3 mr-3">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-yellow-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                </div>
+                <div>
+                    <div class="text-gray-400 text-sm">Avg. Investigation Time</div>
+                    <div class="text-2xl font-bold">2.5h</div>
+                </div>
+            </div>
+            
+            <div class="bg-gray-800 rounded-lg p-4 flex items-center">
+                <div class="rounded-full bg-purple-900 p-3 mr-3">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-purple-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    </svg>
+                </div>
+                <div>
+                    <div class="text-gray-400 text-sm">IOCs Extracted</div>
+                    <div class="text-2xl font-bold">247</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Threat Hunting Board -->
+        <div class="bg-gray-800 p-6 rounded-lg mb-6">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-xl font-semibold">Active Threat Hunts</h2>
+                <div class="flex items-center space-x-2">
+                    <select class="bg-gray-700 text-white px-3 py-1.5 rounded-md text-sm border border-gray-600">
+                        <option>All Hunts</option>
+                        <option>In Progress</option>
+                        <option>Completed</option>
+                        <option>High Priority</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="overflow-x-auto">
+                <table class="min-w-full">
+                    <thead>
+                        <tr class="border-b border-gray-700">
+                            <th class="py-2 px-4 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Hunt Name</th>
+                            <th class="py-2 px-4 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Hypothesis</th>
+                            <th class="py-2 px-4 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Status</th>
+                            <th class="py-2 px-4 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Progress</th>
+                            <th class="py-2 px-4 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Assigned To</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="border-b border-gray-700 highlight-row">
+                            <td class="py-3 px-4 text-sm">
+                                <div class="font-medium text-blue-400">APT Detection: Cobalt Strike</div>
+                                <div class="text-xs text-gray-400">Hunt ID: HT-2025-042</div>
+                            </td>
+                            <td class="py-3 px-4 text-sm">Detect Cobalt Strike beacons using memory patterns</td>
+                            <td class="py-3 px-4 text-sm">
+                                <span class="px-2 py-1 bg-blue-900/50 text-blue-300 rounded-full text-xs">In Progress</span>
+                            </td>
+                            <td class="py-3 px-4 text-sm">
+                                <div class="w-full bg-gray-600 rounded-full h-2">
+                                    <div class="bg-blue-500 h-2 rounded-full" style="width: 65%"></div>
+                                </div>
+                                <div class="text-xs text-gray-400 mt-1">65% Complete</div>
+                            </td>
+                            <td class="py-3 px-4 text-sm">Michael Rodriguez</td>
+                        </tr>
+                        <tr class="border-b border-gray-700 highlight-row">
+                            <td class="py-3 px-4 text-sm">
+                                <div class="font-medium text-blue-400">Lateral Movement: Pass-the-Hash</div>
+                                <div class="text-xs text-gray-400">Hunt ID: HT-2025-039</div>
+                            </td>
+                            <td class="py-3 px-4 text-sm">Identify potential Pass-the-Hash attacks</td>
+                            <td class="py-3 px-4 text-sm">
+                                <span class="px-2 py-1 bg-green-900/50 text-green-300 rounded-full text-xs">Completed</span>
+                            </td>
+                            <td class="py-3 px-4 text-sm">
+                                <div class="w-full bg-gray-600 rounded-full h-2">
+                                    <div class="bg-green-500 h-2 rounded-full" style="width: 100%"></div>
+                                </div>
+                                <div class="text-xs text-gray-400 mt-1">Completed</div>
+                            </td>
+                            <td class="py-3 px-4 text-sm">Lisa Chen</td>
+                        </tr>
+                        <tr class="border-b border-gray-700 highlight-row">
+                            <td class="py-3 px-4 text-sm">
+                                <div class="font-medium text-blue-400">Data Exfiltration: DNS Tunneling</div>
+                                <div class="text-xs text-gray-400">Hunt ID: HT-2025-041</div>
+                            </td>
+                            <td class="py-3 px-4 text-sm">Search for anomalous DNS queries</td>
+                            <td class="py-3 px-4 text-sm">
+                                <span class="px-2 py-1 bg-blue-900/50 text-blue-300 rounded-full text-xs">In Progress</span>
+                            </td>
+                            <td class="py-3 px-4 text-sm">
+                                <div class="w-full bg-gray-600 rounded-full h-2">
+                                    <div class="bg-blue-500 h-2 rounded-full" style="width: 35%"></div>
+                                </div>
+                                <div class="text-xs text-gray-400 mt-1">35% Complete</div>
+                            </td>
+                            <td class="py-3 px-4 text-sm">Sophie Williams</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- IOC Analysis -->
+        <div class="bg-gray-800 p-6 rounded-lg mb-6">
+            <h3 class="text-lg font-semibold mb-4">IOC Analysis: Cobalt Strike Campaign</h3>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                <div class="bg-gray-900 rounded-lg p-4">
+                    <h4 class="text-sm font-medium text-gray-400 mb-2">Network Indicators</h4>
+                    <ul class="space-y-2 text-sm">
+                        <li class="flex items-center justify-between">
+                            <div class="flex items-center">
+                                <span class="w-2 h-2 rounded-full bg-red-500 mr-2"></span>
+                                <span>45.77.65.211:443</span>
+                            </div>
+                            <span class="text-xs bg-red-900/40 text-red-400 rounded px-2 py-0.5">Malicious</span>
+                        </li>
+                        <li class="flex items-center justify-between">
+                            <div class="flex items-center">
+                                <span class="w-2 h-2 rounded-full bg-red-500 mr-2"></span>
+                                <span>cdn.servupdate[.]com</span>
+                            </div>
+                            <span class="text-xs bg-red-900/40 text-red-400 rounded px-2 py-0.5">C2 Domain</span>
+                        </li>
+                        <li class="flex items-center justify-between">
+                            <div class="flex items-center">
+                                <span class="w-2 h-2 rounded-full bg-yellow-500 mr-2"></span>
+                                <span>HTTP GET /jquery-3.3.9.min.js</span>
+                            </div>
+                            <span class="text-xs bg-yellow-900/40 text-yellow-400 rounded px-2 py-0.5">Suspicious</span>
+                        </li>
+                    </ul>
+                </div>
+                
+                <div class="bg-gray-900 rounded-lg p-4">
+                    <h4 class="text-sm font-medium text-gray-400 mb-2">Host Indicators</h4>
+                    <ul class="space-y-2 text-sm">
+                        <li class="flex items-center justify-between">
+                            <div class="flex items-center">
+                                <span class="w-2 h-2 rounded-full bg-red-500 mr-2"></span>
+                                <span>f8b24c149ff23e18c7709dbbc92016e6</span>
+                            </div>
+                            <span class="text-xs bg-red-900/40 text-red-400 rounded px-2 py-0.5">Beacon Hash</span>
+                        </li>
+                        <li class="flex items-center justify-between">
+                            <div class="flex items-center">
+                                <span class="w-2 h-2 rounded-full bg-red-500 mr-2"></span>
+                                <span>C:\temp\svc.exe</span>
+                            </div>
+                            <span class="text-xs bg-red-900/40 text-red-400 rounded px-2 py-0.5">Malicious Exec</span>
+                        </li>
+                        <li class="flex items-center justify-between">
+                            <div class="flex items-center">
+                                <span class="w-2 h-2 rounded-full bg-yellow-500 mr-2"></span>
+                                <span>Modified Registry Run Key</span>
+                            </div>
+                            <span class="text-xs bg-yellow-900/40 text-yellow-400 rounded px-2 py-0.5">Persistence</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- Detection Timeline -->
+            <h4 class="text-sm font-medium text-gray-400 mb-2">Attack Timeline</h4>
+            <div class="bg-gray-900 rounded-lg p-4">
+                <div class="relative">
+                    <div class="h-1 bg-gray-700 absolute top-4 left-0 right-0"></div>
+                    <div class="flex justify-between relative">
+                        <div class="text-center">
+                            <div class="w-4 h-4 rounded-full bg-red-500 mx-auto relative z-10"></div>
+                            <div class="mt-2 text-xs">10:15</div>
+                            <div class="text-xs text-gray-400">Initial Access</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="w-4 h-4 rounded-full bg-red-500 mx-auto relative z-10"></div>
+                            <div class="mt-2 text-xs">10:23</div>
+                            <div class="text-xs text-gray-400">PowerShell</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="w-4 h-4 rounded-full bg-red-500 mx-auto relative z-10"></div>
+                            <div class="mt-2 text-xs">10:29</div>
+                            <div class="text-xs text-gray-400">Beacon</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="w-4 h-4 rounded-full bg-red-500 mx-auto relative z-10"></div>
+                            <div class="mt-2 text-xs">10:42</div>
+                            <div class="text-xs text-gray-400">Credentials</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="w-4 h-4 rounded-full bg-red-500 mx-auto relative z-10"></div>
+                            <div class="mt-2 text-xs">11:07</div>
+                            <div class="text-xs text-gray-400">Lateral Movement</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

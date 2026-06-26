@@ -1,0 +1,35 @@
+{
+  "collection_time": "2026-06-12T17:47:20+00:00",
+  "server_info": {
+    "os": "Ubuntu 22.04.5 LTS",
+    "kernel": "5.15.0-119-generic",
+    "cpu_cores": 12,
+    "memory_total_gb": 31
+  },
+  "docker": {
+    "version": "29.5.3",
+    "containers": [
+    ],
+    "images": [
+    ],
+    "networks": [
+    ]
+  },
+  "ports": {
+    "listening": [
+{"protocol":"tcp", "port":"127.0.0.1:3000", "process":"users:(("docker-proxy",pid=2920003,fd=8))"},{"protocol":"tcp", "port":"127.0.0.1:9200", "process":"users:(("docker-proxy",pid=2902022,fd=8))"},{"protocol":"tcp", "port":"0.0.0.0:5601", "process":"users:(("docker-proxy",pid=2909431,fd=8))"},{"protocol":"tcp", "port":"0.0.0.0:1514", "process":"users:(("socat",pid=2952118,fd=5))"},{"protocol":"tcp", "port":"0.0.0.0:1515", "process":"users:(("socat",pid=3020051,fd=5))"}
+    ]
+  },
+  "environments": {
+    "wazuh_indexer_url": "not_set",
+    "elasticsearch_url": "not_set",
+    "kibana_url": "not_set"
+  },
+  "api_endpoints": {
+    "status": "checked"
+  },
+  "elasticsearch_indices": [
+
+  ],
+  "sample_alerts": 
+}

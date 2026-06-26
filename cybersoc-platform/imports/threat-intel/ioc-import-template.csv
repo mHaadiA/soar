@@ -1,0 +1,5 @@
+indicator_type,indicator_value,source_name,source_reference,threat_actor,malware_family,campaign_name,tlp,confidence,severity,expiry_days,tags
+ip,8.8.8.8,Manual CSV Import,example-ref,unknown,,test-campaign,amber,50,low,30,"test,demo"
+domain,malicious-example.test,Manual CSV Import,example-ref,unknown,,test-campaign,amber,80,high,30,"domain,test"
+url,http://malicious-example.test/payload,Manual CSV Import,example-ref,unknown,test-malware,test-campaign,amber,85,critical,30,"url,malware"
+hash,aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,Manual CSV Import,example-ref,unknown,test-malware,test-campaign,amber,90,critical,90,"sha256,malware"

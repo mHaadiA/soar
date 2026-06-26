@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIEM & SOAR Geographic Threat Map</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <script src="https://d3js.org/topojson.v3.min.js"></script>
+    <style>
+        body { background-color: #111827; color: white; }
+        .card { border-radius: 8px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); }
+        .pulse { animation: pulse-animation 2s infinite; }
+        @keyframes pulse-animation {
+            0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+        }
+        .attack-path {
+            stroke-dasharray: 5;
+            animation: dash 30s linear infinite;
+        }
+        @keyframes dash {
+            to {
+                stroke-dashoffset: 1000;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container mx-auto px-4 py-8">
+        <div class="flex justify-between items-center mb-6">
+            <h1 class="text-3xl font-bold text-blue-400">Geographic Threat Intelligence</h1>
+            <div class="flex space-x-4">
+                <select class="bg-gray-800 text-white px-4 py-2 rounded-md border border-gray-700">
+                    <option>Last 24 Hours</option>
+                    <option>Last 7 Days</option>
+                    <option>Last 30 Days</option>
+                </select>
+                <button class="bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded-md">Refresh</button>
+            </div>
+        </div>
+        
+        <!-- Main Map Section -->
+        <div class="bg-gray-800 p-6 rounded-lg mb-6">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-xl font-semibold">Live Attack Map</h2>
+                <div class="flex items-center space-x-2 text-sm">
+                    <div class="flex items-center">
+                        <div class="w-3 h-3 rounded-full bg-red-500 mr-1"></div>
+                        <span>Attack in Progress</span>
+                    </div>
+                    <div class="flex items-center ml-4">
+                        <div class="w-3 h-3 rounded-full bg-yellow-500 mr-1"></div>
+                        <span>Suspicious Activity</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="relative bg-gray-900 rounded-lg h-96 overflow-hidden" id="mapContainer">
+                <!-- Map will be inserted here via D3.js -->
+                
+                <!-- Sample Attack Indicators (These would be dynamically placed) -->
+                <div class="absolute top-[30%] left-[60%] w-3 h-3 bg-red-500 rounded-full pulse z-10"></div>
+                <div class="absolute top-[40%] left-[30%] w-4 h-4 bg-red-500 rounded-full pulse z-10"></div>
+                <div class="absolute top-[60%] left-[75%] w-3 h-3 bg-yellow-500 rounded-full pulse z-10"></div>
+                <div class="absolute top-[25%] left-[82%] w-3 h-3 bg-yellow-500 rounded-full pulse z-10"></div>
+                <div class="absolute top-[75%] left-[40%] w-3 h-3 bg-red-500 rounded-full pulse z-10"></div>
+                
+                <!-- Sample Attack Paths (These would be dynamically generated) -->
+                <svg class="absolute inset-0 w-full h-full" style="z-index: 5;">
+                    <path class="attack-path" d="M500,120 Q400,200 300,150" stroke="rgba(239, 68, 68, 0.7)" stroke-width="2" fill="none" />
+                    <path class="attack-path" d="M600,300 Q500,200 400,240" stroke="rgba(239, 68, 68, 0.7)" stroke-width="2" fill="none" />
+                    <path class="attack-path" d="M200,220 Q300,180 450,260" stroke="rgba(249, 115, 22, 0.7)" stroke-width="2" fill="none" />
+                </svg>
+                
+                <div class="absolute bottom-2 right-2 bg-gray-800/80 p-2 rounded text-xs">
+                    12 Active Attacks • 28 Suspicious Activities • Last updated: 2 mins ago
+                </div>
+            </div>
+        </div>
+        
+        <!-- Attack Statistics -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+            <!-- Top Attack Sources -->
+            <div class="bg-gray-800 p-6 rounded-lg">
+                <h3 class="text-lg font-semibold mb-4">Top Attack Sources</h3>
+                <div class="space-y-3">
+                    <div class="flex justify-between items-center">
+                        <div class="flex items-center">
+                            <span class="w-6 text-center mr-2">🇨🇳</span>
+                            <span>China</span>
+                        </div>
+                        <div class="flex items-center">
+                            <span class="font-medium mr-2">1,245</span>
+                            <div class="w-24 bg-gray-700 rounded-full h-2">
+                                <div class="bg-red-500 h-2 rounded-full" style="width: 85%"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <div class="flex items-center">
+                            <span class="w-6 text-center mr-2">🇷🇺</span>
+                            <span>Russia</span>
+                        </div>
+                        <div class="flex items-center">
+                            <span class="font-medium mr-2">982</span>
+                            <div class="w-24 bg-gray-700 rounded-full h-2">
+                                <div class="bg-red-500 h-2 rounded-full" style="width: 65%"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <div class="flex items-center">
+                            <span class="w-6 text-center mr-2">🇰🇵</span>
+                            <span>North Korea</span>
+                        </div>
+                        <div class="flex items-center">
+                            <span class="font-medium mr-2">745</span>
+                            <div class="w-24 bg-gray-700 rounded-full h-2">
+                                <div class="bg-red-500 h-2 rounded-full" style="width: 50%"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <div class="flex items-center">
+                            <span class="w-6 text-center mr-2">🇮🇷</span>
+                            <span>Iran</span>
+                        </div>
+                        <div class="flex items-center">
+                            <span class="font-medium mr-2">621</span>
+                            <div class="w-24 bg-gray-700 rounded-full h-2">
+                                <div class="bg-red-500 h-2 rounded-full" style="width: 40%"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <div class="flex items-center">
+                            <span class="w-6 text-center mr-2">🇧🇷</span>
+                            <span>Brazil</span>
+                        </div>
+                        <div class="flex items-center">
+                            <span class="font-medium mr-2">412</span>
+                            <div class="w-24 bg-gray-700 rounded-full h-2">
+                                <div class="bg-red-500 h-2 rounded-full" style="width: 30%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Top Attack Targets -->
+            <div class="bg-gray-800 p-6 rounded-lg">
+                <h3 class="text-lg font-semibold mb-4">Top Attack Targets</h3>
+                <div class="space-y-3">
+                    <div class="flex justify-between items-center">
+                        <span>Web Servers</span>
+                        <div class="flex items-center">
+                            <span class="font-medium mr-2">2,134</span>
+                            <div class="w-24 bg-gray-700 rounded-full h-2">
+                                <div class="bg-blue-500 h-2 rounded-full" style="width: 90%"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span>Database Servers</span>
+                        <div class="flex items-center">
+                            <span class="font-medium mr-2">1,876</span>
+                            <div class="w-24 bg-gray-700 rounded-full h-2">
+                                <div class="bg-blue-500 h-2 rounded-full" style="width: 75%"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span>Authentication Services</span>
+                        <div class="flex items-center">
+                            <span class="font-medium mr-2">1,245</span>
+                            <div class="w-24 bg-gray-700 rounded-full h-2">
+                                <div class="bg-blue-500 h-2 rounded-full" style="width: 60%"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span>API Gateways</span>
+                        <div class="flex items-center">
+                            <span class="font-medium mr-2">943</span>
+                            <div class="w-24 bg-gray-700 rounded-full h-2">
+                                <div class="bg-blue-500 h-2 rounded-full" style="width: 45%"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span>Email Services</span>
+                        <div class="flex items-center">
+                            <span class="font-medium mr-2">687</span>
+                            <div class="w-24 bg-gray-700 rounded-full h-2">
+                                <div class="bg-blue-500 h-2 rounded-full" style="width: 35%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Attack Type Distribution -->
+            <div class="bg-gray-800 p-6 rounded-lg">
+                <h3 class="text-lg font-semibold mb-4">Attack Type Distribution</h3>
+                <div class="space-y-3">
+                    <div class="flex justify-between items-center">
+                        <span>Brute Force</span>
+                        <div class="flex items-center">
+                            <span class="font-medium mr-2">32%</span>
+                            <div class="w-24 bg-gray-700 rounded-full h-2">
+                                <div class="bg-purple-500 h-2 rounded-full" style="width: 32%"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span>SQL Injection</span>
+                        <div class="flex items-center">
+                            <span class="font-medium mr-2">24%</span>
+                            <div class="w-24 bg-gray-700 rounded-full h-2">
+                                <div class="bg-purple-500 h-2 rounded-full" style="width: 24%"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span>XSS</span>
+                        <div class="flex items-center">
+                            <span class="font-medium mr-2">18%</span>
+                            <div class="w-24 bg-gray-700 rounded-full h-2">
+                                <div class="bg-purple-500 h-2 rounded-full" style="width: 18%"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span>DDoS</span>
+                        <div class="flex items-center">
+                            <span class="font-medium mr-2">15%</span>
+                            <div class="w-24 bg-gray-700 rounded-full h-2">
+                                <div class="bg-purple-500 h-2 rounded-full" style="width: 15%"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span>Other</span>
+                        <div class="flex items-center">
+                            <span class="font-medium mr-2">11%</span>
+                            <div class="w-24 bg-gray-700 rounded-full h-2">
+                                <div class="bg-purple-500 h-2 rounded-full" style="width: 11%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Recent Attack Alerts -->
+        <div class="bg-gray-800 p-6 rounded-lg">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-lg font-semibold">Recent Attack Alerts</h3>
+                <a href="#" class="text-blue-400 text-sm hover:underline">View All</a>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="min-w-full">
+                    <thead>
+                        <tr class="border-b border-gray-700">
+                            <th class="py-2 px-4 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Time</th>
+                            <th class="py-2 px-4 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Source</th>
+                            <th class="py-2 px-4 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Destination</th>
+                            <th class="py-2 px-4 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Attack Type</th>
+                            <th class="py-2 px-4 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="border-b border-gray-700">
+                            <td class="py-3 px-4 text-sm">2025-06-05 09:45:12</td>
+                            <td class="py-3 px-4 text-sm">🇨🇳 43.142.XX.XX</td>
+                            <td class="py-3 px-4 text-sm">API Gateway (10.0.1.15)</td>
+                            <td class="py-3 px-4 text-sm">Brute Force</td>
+                            <td class="py-3 px-4 text-sm"><span class="px-2 py-1 bg-red-900 text-red-200 rounded-full text-xs">Active</span></td>
+                        </tr>
+                        <tr class="border-b border-gray-700">
+                            <td class="py-3 px-4 text-sm">2025-06-05 09:42:38</td>
+                            <td class="py-3 px-4 text-sm">🇷🇺 91.219.XX.XX</td>
+                            <td class="py-3 px-4 text-sm">Web Server (10.0.2.8)</td>
+                            <td class="py-3 px-4 text-sm">SQL Injection</td>
+                            <td class="py-3 px-4 text-sm"><span class="px-2 py-1 bg-red-900 text-red-200 rounded-full text-xs">Active</span></td>
+                        </tr>
+                        <tr class="border-b border-gray-700">
+                            <td class="py-3 px-4 text-sm">2025-06-05 09:36:22</td>
+                            <td class="py-3 px-4 text-sm">🇮🇷 80.241.XX.XX</td>
+                            <td class="py-3 px-4 text-sm">Login Service (10.0.3.22)</td>
+                            <td class="py-3 px-4 text-sm">Brute Force</td>
+                            <td class="py-3 px-4 text-sm"><span class="px-2 py-1 bg-yellow-900 text-yellow-200 rounded-full text-xs">Mitigated</span></td>
+                        </tr>
+                        <tr class="border-b border-gray-700">
+                            <td class="py-3 px-4 text-sm">2025-06-05 09:30:17</td>
+                            <td class="py-3 px-4 text-sm">🇧🇷 187.32.XX.XX</td>
+                            <td class="py-3 px-4 text-sm">Web Server (10.0.2.12)</td>
+                            <td class="py-3 px-4 text-sm">XSS</td>
+                            <td class="py-3 px-4 text-sm"><span class="px-2 py-1 bg-yellow-900 text-yellow-200 rounded-full text-xs">Mitigated</span></td>
+                        </tr>
+                        <tr>
+                            <td class="py-3 px-4 text-sm">2025-06-05 09:22:41</td>
+                            <td class="py-3 px-4 text-sm">🇰🇵 175.45.XX.XX</td>
+                            <td class="py-3 px-4 text-sm">Multiple (10.0.0.0/24)</td>
+                            <td class="py-3 px-4 text-sm">DDoS</td>
+                            <td class="py-3 px-4 text-sm"><span class="px-2 py-1 bg-green-900 text-green-200 rounded-full text-xs">Blocked</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Basic world map implementation
+        document.addEventListener('DOMContentLoaded', function() {
+            const width = document.getElementById('mapContainer').offsetWidth;
+            const height = document.getElementById('mapContainer').offsetHeight;
+            
+            // This would be replaced with actual D3.js map code
+            // For this mockup, we'll just add a placeholder
+            const mapContainer = d3.select('#mapContainer');
+            
+            mapContainer.append('div')
+                .attr('class', 'absolute inset-0 flex items-center justify-center')
+                .html('<div class="text-gray-500">Interactive world map with attack vectors would render here</div>');
+            
+            // Note: In a real implementation, we would load world topojson data
+            // and render it with D3.js, along with attack vectors, points, etc.
+        });
+    </script>
+</body>
+</html>

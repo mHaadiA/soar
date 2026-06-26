@@ -1,0 +1,241 @@
+{
+  "uid": "cybersoc-day25-data-quality",
+  "title": "CyberSOC Day 25 Data Quality and Parser Hardening",
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "60s",
+  "panels": [
+    {
+      "type": "stat",
+      "title": "Data Quality Score",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "datasource": {
+        "type": "postgres",
+        "uid": "cybersoc-postgres"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "select data_quality_score from vw_day25_data_quality_score;"
+        }
+      ]
+    },
+    {
+      "type": "stat",
+      "title": "Events 24h",
+      "gridPos": {
+        "x": 4,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "datasource": {
+        "type": "postgres",
+        "uid": "cybersoc-postgres"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "select total_events_24h from vw_day25_data_quality_score;"
+        }
+      ]
+    },
+    {
+      "type": "stat",
+      "title": "Parsed Events 24h",
+      "gridPos": {
+        "x": 8,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "datasource": {
+        "type": "postgres",
+        "uid": "cybersoc-postgres"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "select parsed_events_24h from vw_day25_data_quality_score;"
+        }
+      ]
+    },
+    {
+      "type": "stat",
+      "title": "Avg Parser Quality",
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "datasource": {
+        "type": "postgres",
+        "uid": "cybersoc-postgres"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "select avg_parser_quality from vw_day25_data_quality_score;"
+        }
+      ]
+    },
+    {
+      "type": "stat",
+      "title": "Open Parser Findings",
+      "gridPos": {
+        "x": 16,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "datasource": {
+        "type": "postgres",
+        "uid": "cybersoc-postgres"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "select open_parser_findings from vw_day25_data_quality_score;"
+        }
+      ]
+    },
+    {
+      "type": "stat",
+      "title": "Regression Failed",
+      "gridPos": {
+        "x": 20,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "datasource": {
+        "type": "postgres",
+        "uid": "cybersoc-postgres"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "select parser_regression_failed from vw_day25_data_quality_score;"
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "title": "Data Quality by Source",
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 24,
+        "h": 10
+      },
+      "datasource": {
+        "type": "postgres",
+        "uid": "cybersoc-postgres"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "select source, normalized_source_type, vendor, product, parser_name, events_24h, parsed_events_24h, enriched_events_24h, with_src_ip, with_dst_ip, with_action, avg_parser_quality, last_seen from vw_data_quality_by_source limit 100;"
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "title": "Data Quality by Parser",
+      "gridPos": {
+        "x": 0,
+        "y": 14,
+        "w": 24,
+        "h": 8
+      },
+      "datasource": {
+        "type": "postgres",
+        "uid": "cybersoc-postgres"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "select parser_name, normalized_source_type, vendor, product, events_24h, enriched_events_24h, avg_parser_quality, missing_src_ip, missing_dst_ip, missing_action, last_seen from vw_data_quality_by_parser limit 100;"
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "title": "Source Normalization Coverage",
+      "gridPos": {
+        "x": 0,
+        "y": 22,
+        "w": 24,
+        "h": 8
+      },
+      "datasource": {
+        "type": "postgres",
+        "uid": "cybersoc-postgres"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "select normalized_source_type, vendor, product, events_24h, normalized_type_events, vendor_product_events, normalized_type_percent from vw_source_normalization_coverage;"
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "title": "Parser Hardening Queue",
+      "gridPos": {
+        "x": 0,
+        "y": 30,
+        "w": 24,
+        "h": 8
+      },
+      "datasource": {
+        "type": "postgres",
+        "uid": "cybersoc-postgres"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "select id, finding_area, finding_title, source_type, source_ip, parser_name, severity, finding_status, target_date, timeline_status, recommendation from vw_parser_hardening_queue;"
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "title": "Parser Regression Latest Results",
+      "gridPos": {
+        "x": 0,
+        "y": 38,
+        "w": 24,
+        "h": 8
+      },
+      "datasource": {
+        "type": "postgres",
+        "uid": "cybersoc-postgres"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "select test_name, source_type, parser_name, expected_fields, missing_fields, parser_quality, result_status, result_summary from vw_parser_regression_latest_results;"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+ enabled_test_cases | latest_total_tests | latest_passed_tests | latest_failed_tests | latest_warning_tests | mitre_coverage_items | unmapped_mitre_items | open_qa_findings 
+--------------------+--------------------+---------------------+---------------------+----------------------+----------------------+----------------------+------------------
+                  5 |                  5 |                   3 |                   1 |                    1 |                    0 |                    0 |                1
+(1 row)
+
