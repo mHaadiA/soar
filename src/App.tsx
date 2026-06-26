@@ -52,16 +52,34 @@ function App() {
   const [incidentDrawerNoteSaving, setIncidentDrawerNoteSaving] = useState(false);
 
   useEffect(() => {
-    const storedUser = window.localStorage.getItem('cybersoc_user');
-    const token = window.localStorage.getItem('cybersoc_token') || window.localStorage.getItem('token') || window.localStorage.getItem('authToken');
+    let cancelled = false;
 
-    if (storedUser && token) {
+    // Optimistically paint from the cached display user, then validate the
+    // session against the HttpOnly cookie (migrating any legacy localStorage
+    // token in the process).
+    const storedUser = window.localStorage.getItem('cybersoc_user');
+    if (storedUser) {
       try {
         setCurrentUser(JSON.parse(storedUser) as AuthUser);
       } catch {
-        api.logout();
+        window.localStorage.removeItem('cybersoc_user');
       }
     }
+
+    void (async () => {
+      const user = await api.restoreSession();
+      if (cancelled) {
+        return;
+      }
+
+      if (user) {
+        setCurrentUser(user);
+        window.localStorage.setItem('cybersoc_user', JSON.stringify(user));
+      } else {
+        setCurrentUser(null);
+        window.localStorage.removeItem('cybersoc_user');
+      }
+    })();
 
     const onKeyDown = (event: KeyboardEvent) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
@@ -76,7 +94,10 @@ function App() {
     };
 
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    return () => {
+      cancelled = true;
+      window.removeEventListener('keydown', onKeyDown);
+    };
   }, []);
 
   useEffect(() => {
@@ -549,7 +570,7 @@ function App() {
   };
 
   const handleSignOut = () => {
-    api.logout();
+    void api.logout();
     window.localStorage.removeItem('cybersoc_user');
     setCurrentUser(null);
     setCommandOpen(false);

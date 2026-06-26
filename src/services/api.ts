@@ -231,7 +231,19 @@ function normalizeIncident(row: ApiRow): Incident {
   };
 }
 
-function getAuthToken(): string {
+function getCookie(name: string): string {
+  if (typeof document === 'undefined') {
+    return '';
+  }
+
+  const prefix = `${name}=`;
+  const match = document.cookie.split('; ').find((row) => row.startsWith(prefix));
+  return match ? decodeURIComponent(match.slice(prefix.length)) : '';
+}
+
+// Legacy: tokens used to be stored in localStorage under three keys. We no longer
+// write them; these helpers exist only to read/clear them during migration.
+function readLegacyToken(): string {
   if (typeof window === 'undefined') {
     return '';
   }
@@ -244,12 +256,24 @@ function getAuthToken(): string {
   );
 }
 
+function clearLegacyTokens() {
+  if (typeof window === 'undefined') {
+    return;
+  }
+
+  window.localStorage.removeItem('cybersoc_token');
+  window.localStorage.removeItem('token');
+  window.localStorage.removeItem('authToken');
+}
+
 function buildHeaders(extra: HeadersInit = {}): HeadersInit {
-  const token = getAuthToken();
+  // Auth travels in the HttpOnly cookie (sent via credentials: 'include').
+  // We only attach the CSRF token; harmless on reads, required on mutations.
+  const csrfToken = getCookie('csrf_token');
 
   return {
     Accept: 'application/json',
-    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    ...(csrfToken ? { 'X-CSRF-Token': csrfToken } : {}),
     ...(extra as Record<string, string>),
   };
 }
@@ -259,14 +283,14 @@ function clearAuthState() {
     return;
   }
 
-  window.localStorage.removeItem('cybersoc_token');
-  window.localStorage.removeItem('token');
-  window.localStorage.removeItem('authToken');
+  clearLegacyTokens();
+  window.localStorage.removeItem('cybersoc_user');
   window.dispatchEvent(new Event('cybersoc-auth-change'));
 }
 
 async function fetchEnvelope(path: string): Promise<ApiEnvelope> {
   const response = await fetch(`${API_BASE_URL}${path}`, {
+    credentials: 'include',
     headers: buildHeaders(),
   });
 
@@ -285,6 +309,7 @@ async function fetchEnvelope(path: string): Promise<ApiEnvelope> {
 async function requestJson(path: string, init: RequestInit = {}): Promise<ApiEnvelope> {
   const response = await fetch(`${API_BASE_URL}${path}`, {
     ...init,
+    credentials: 'include',
     headers: buildHeaders(init.headers || {}),
   });
 
@@ -300,16 +325,15 @@ async function requestJson(path: string, init: RequestInit = {}): Promise<ApiEnv
   return response.json() as Promise<ApiEnvelope>;
 }
 
-function persistAuthToken(token: string) {
-  if (typeof window === 'undefined') {
-    return;
-  }
-
-  if (token) {
-    window.localStorage.setItem('cybersoc_token', token);
-    window.localStorage.setItem('token', token);
-    window.localStorage.setItem('authToken', token);
-  }
+function normalizeAuthUser(user: Record<string, unknown>): AuthUser {
+  return {
+    id: normalizeString(field(user, 'id')),
+    email: normalizeString(field(user, 'email')),
+    role: normalizeString(field(user, 'role')),
+    name: normalizeString(field(user, 'name')),
+    department: normalizeString(field(user, 'department')),
+    title: normalizeString(field(user, 'title'))
+  };
 }
 
 async function fetchRows(path: string, ...keys: string[]): Promise<ApiRow[]> {
@@ -332,28 +356,83 @@ export const api = {
     });
 
     const token = normalizeString(field(envelope as ApiRow, 'token'));
-    const user = normalizeJsonObject(field(envelope as ApiRow, 'user')) as Record<string, unknown>;
-    persistAuthToken(token);
+    const user = normalizeAuthUser(normalizeJsonObject(field(envelope as ApiRow, 'user')) as Record<string, unknown>);
+    // The JWT is delivered in an HttpOnly cookie set by the server — nothing is
+    // persisted client-side.
 
-    return {
-      token,
-      user: {
-        id: normalizeString(field(user, 'id')),
-        email: normalizeString(field(user, 'email')),
-        role: normalizeString(field(user, 'role')),
-        name: normalizeString(field(user, 'name')),
-        department: normalizeString(field(user, 'department')),
-        title: normalizeString(field(user, 'title'))
-      }
-    };
+    return { token, user };
   },
 
-  logout(): void {
-    if (typeof window === 'undefined') {
-      return;
+  async logout(): Promise<void> {
+    try {
+      await requestJson('/auth/logout', { method: 'POST' });
+    } catch {
+      // Ignore network/CSRF errors — local state is cleared regardless.
+    } finally {
+      clearAuthState();
+    }
+  },
+
+  // Restore an existing session from the HttpOnly cookie (returns null if none).
+  async getSession(): Promise<AuthUser | null> {
+    try {
+      const response = await fetch(`${API_BASE_URL}/auth/me`, {
+        credentials: 'include',
+        headers: buildHeaders()
+      });
+
+      if (!response.ok) {
+        return null;
+      }
+
+      const envelope = (await response.json()) as ApiEnvelope;
+      const user = normalizeJsonObject(field(envelope as ApiRow, 'user')) as Record<string, unknown>;
+      return field(user, 'id') ? normalizeAuthUser(user) : null;
+    } catch {
+      return null;
+    }
+  },
+
+  // Migration: swap a legacy localStorage Bearer token for a cookie session.
+  async exchangeLegacyToken(token: string): Promise<AuthUser | null> {
+    try {
+      const response = await fetch(`${API_BASE_URL}/auth/exchange`, {
+        method: 'POST',
+        credentials: 'include',
+        headers: { Accept: 'application/json', Authorization: `Bearer ${token}` }
+      });
+
+      if (!response.ok) {
+        return null;
+      }
+
+      const envelope = (await response.json()) as ApiEnvelope;
+      const user = normalizeJsonObject(field(envelope as ApiRow, 'user')) as Record<string, unknown>;
+      return field(user, 'id') ? normalizeAuthUser(user) : null;
+    } catch {
+      return null;
+    }
+  },
+
+  // Session bootstrap used by the shell on load: try the cookie first, then
+  // transparently migrate (and clear) any legacy localStorage token.
+  async restoreSession(): Promise<AuthUser | null> {
+    const existing = await this.getSession();
+    if (existing) {
+      clearLegacyTokens();
+      return existing;
     }
 
-    clearAuthState();
+    const legacy = readLegacyToken();
+    if (legacy) {
+      const migrated = await this.exchangeLegacyToken(legacy);
+      clearLegacyTokens();
+      if (migrated) {
+        return migrated;
+      }
+    }
+
+    return null;
   },
 
   async getThreatEvents(): Promise<ThreatEvent[]> {
